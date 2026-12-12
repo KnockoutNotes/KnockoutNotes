@@ -1,0 +1,162 @@
+/* ==========================================================================
+   KNOCKOUTNOTES CODE ROOM 2.0 (code-room-2.css)
+   Premium Medical Simulation Interface — Responsive 320px to Desktop
+   ========================================================================== */
+.cr2-hub {
+  margin: 0 0 22px 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--kn-glass, rgba(255, 255, 255, 0.88));
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.14));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-sizing: border-box;
+}
+
+.cr2-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cr2-tab {
+  padding: 8px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.14));
+  background: var(--kn-surface, #fff);
+  color: var(--kn-text-secondary, #475569);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cr2-tab.is-active {
+  background: linear-gradient(135deg, #dc2626, #0284c7);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.cr2-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.cr2-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--kn-surface, #fff);
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.14));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cr2-card h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--kn-text-primary, #0f172a);
+}
+
+.cr2-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--kn-text-secondary, #334155);
+}
+
+.cr2-btn-primary {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cr2-btn-danger {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cr2-btn-ghost {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.16));
+  background: var(--kn-surface, #fff);
+  color: var(--kn-text-primary, #0f172a);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cr2-beat-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  border: 2px solid var(--kn-border);
+  transition: transform 0.08s ease, background 0.08s ease;
+}
+
+.cr2-beat-dot.is-flash {
+  background: #ef4444;
+  transform: scale(1.25);
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.7);
+}
+
+.cr2-monitor-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #050b14;
+  color: #e2e8f0;
+  border: 1px solid #1e293b;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+}
+
+.cr2-ecg-svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  display: block;
+}
+
+.cr2-banner-warn {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  font-size: 12px;
+  color: var(--kn-text-primary);
+  margin-bottom: 10px;
+}
+
+.cr2-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 12000 !important;
+  overflow-y: auto !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 640px) {
+  .cr2-hub { padding: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr2-beat-dot { transition: none !important; }
+}
