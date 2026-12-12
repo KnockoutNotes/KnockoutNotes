@@ -1405,9 +1405,13 @@
   // 23. GLASGOW COMA SCALE (GCS)
   // ==========================================================================
   function calculateGCS(eye, verbal, motor) {
-    const e = parseInt(eye, 10) || 4;
-    const v = parseInt(verbal, 10) || 5;
-    const m = parseInt(motor, 10) || 6;
+    const e = (eye === undefined || eye === null || eye === "") ? 4 : parseInt(eye, 10);
+    const v = (verbal === undefined || verbal === null || verbal === "") ? 5 : parseInt(verbal, 10);
+    const m = (motor === undefined || motor === null || motor === "") ? 6 : parseInt(motor, 10);
+
+    if (isNaN(e) || isNaN(v) || isNaN(m) || e < 1 || e > 4 || v < 1 || v > 5 || m < 1 || m > 6) {
+      return { error: "Invalid GCS sub-scores: Eye must be 1–4, Verbal 1–5, and Motor 1–6." };
+    }
 
     const total = e + v + m;
 

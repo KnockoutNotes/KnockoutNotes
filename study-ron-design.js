@@ -30,6 +30,251 @@
   let activeItem = null;
   let searchFilter = "";
   let hoverPreviewTimeout = null;
+  let drugViewMode = "detailed"; // "detailed" | "quick" (synchronized via same drug ID)
+
+  const SRS_STORAGE_KEY = "kn_study_srs_v1";
+  const ACTIVITY_STORAGE_KEY = "kn_study_activity_v1";
+  const SEC_BM_STORAGE_KEY = "kn_section_bookmarks_v1";
+  const FONT_SIZE_KEY = "kn_reading_font_px";
+
+  function getReadingFontSize() {
+    try {
+      const v = parseInt(localStorage.getItem(FONT_SIZE_KEY) || "15", 10);
+      return (!isNaN(v) && v >= 13 && v <= 22) ? v : 15;
+    } catch (_) { return 15; }
+  }
+
+  function setReadingFontSize(px) {
+    const clamped = Math.max(13, Math.min(22, px));
+    try { localStorage.setItem(FONT_SIZE_KEY, String(clamped)); } catch (_) {}
+    const box = document.getElementById("ronActiveDescriptionBox");
+    if (box) box.style.fontSize = clamped + "px";
+  }
+
+  function getSrsMap() {
+    try { return JSON.parse(localStorage.getItem(SRS_STORAGE_KEY) || "{}"); } catch (_) { return {}; }
+  }
+
+  function recordSrsReview(itemId, rating) {
+    if (!itemId) return;
+    const map = getSrsMap();
+    const prev = map[itemId] || { intervalDays: 0, reps: 0 };
+    let nextDays = 1;
+    if (rating === "difficult") {
+      nextDays = 1;
+      toggleItemProgress(itemId, "revision");
+    } else if (rating === "understood") {
+      nextDays = prev.intervalDays >= 10 ? 21 : (prev.intervalDays >= 4 ? 10 : 4);
+      toggleItemProgress(itemId, "mastered");
+    }
+    map[itemId] = {
+      rating,
+      intervalDays: nextDays,
+      reps: (prev.reps || 0) + 1,
+      lastReviewed: Date.now(),
+      dueAt: Date.now() + nextDays * 86400000
+    };
+    try { localStorage.setItem(SRS_STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+  }
+
+  function recordTopicActivity(item) {
+    if (!item || !item.id) return;
+    try {
+      const raw = JSON.parse(localStorage.getItem(ACTIVITY_STORAGE_KEY) || "{}");
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const recent = Array.isArray(raw.recent) ? raw.recent.filter(r => r.id !== item.id) : [];
+      recent.unshift({ id: item.id, name: item.short || item.name, cat: item.cat, ts: Date.now() });
+      const dailyMap = raw.daily || {};
+      if (!Array.isArray(dailyMap[todayKey])) dailyMap[todayKey] = [];
+      if (!dailyMap[todayKey].includes(item.id)) dailyMap[todayKey].push(item.id);
+      localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify({
+        recent: recent.slice(0, 8),
+        daily: dailyMap
+      }));
+    } catch (_) {}
+  }
+
+  function getActivitySnapshot() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ACTIVITY_STORAGE_KEY) || "{}");
+      const todayKey = new Date().toISOString().slice(0, 10);
+      return {
+        recent: Array.isArray(raw.recent) ? raw.recent : [],
+        todayCount: (raw.daily && Array.isArray(raw.daily[todayKey])) ? raw.daily[todayKey].length : 0
+      };
+    } catch (_) { return { recent: [], todayCount: 0 }; }
+  }
+
+  function getSectionBookmarks() {
+    try { return JSON.parse(localStorage.getItem(SEC_BM_STORAGE_KEY) || "{}"); } catch (_) { return {}; }
+  }
+
+  function toggleSectionBookmark(key) {
+    const map = getSectionBookmarks();
+    if (map[key]) delete map[key];
+    else map[key] = Date.now();
+    try { localStorage.setItem(SEC_BM_STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+    return !!map[key];
+  }
+
+  function getDrugSafetyBadges(drug) {
+    const txt = ((drug.name || "") + " " + (drug.classification || "") + " " + (drug.dosage || "") + " " + (drug.pk || "") + " " + (drug.complications || "")).toLowerCase();
+    const badges = [];
+    if (/norepinephrine|noradrenaline|epinephrine|adrenaline|vasopressin|dopamine|dobutamine|phenylephrine|milrinone|insulin|heparin|warfarin|propofol|ketamine|etomidate|thiopentone|fentanyl|remifentanil|morphine|rocuronium|suxamethonium|vecuronium|atracurium|cisatracurium|bupivacaine|lignocaine|lidocaine|ropivacaine|potassium|hypertonic/i.test(txt)) {
+      badges.push({ cls: "is-high-alert", label: "⚠️ High-Alert Medication" });
+    }
+    if (/epinephrine|norepinephrine|dopamine|dobutamine|ephedrine|phenylephrine|hydralazine|hydroxyzine|morphine|hydromorphone|fentanyl|sufentanil|cisatracurium|atracurium|rocuronium|vecuronium|bupivacaine|ropivacaine/i.test(drug.name || "")) {
+      badges.push({ cls: "is-lasa", label: "🔀 LASA Caution" });
+    }
+    if (/digoxin|lithium|phenytoin|vancomycin|gentamicin|amikacin|warfarin|theophylline|carbamazepine|amiodarone/i.test(drug.name || "")) {
+      badges.push({ cls: "is-nti", label: "🎯 Narrow Therapeutic Index" });
+    }
+    if (/renal|crcl|gfr|creatinine clearance|nephro/i.test(txt)) {
+      badges.push({ cls: "is-renal", label: "🫘 Renal Adjustment Check" });
+    }
+    if (/hepatic|liver|child-pugh|cirrhosis|hepatotox/i.test(txt)) {
+      badges.push({ cls: "is-hepatic", label: "🫀 Hepatic Precaution" });
+    }
+    if (/pregnan|lactat|teratogen|placenta|fetal|obstetric/i.test(txt)) {
+      badges.push({ cls: "is-preg", label: "🤰 Pregnancy/Lactation Note" });
+    }
+    return badges;
+  }
+
+  function renderStudyDashboardHTML(data) {
+    const stats = getStudyProgressStats();
+    const act = getActivitySnapshot();
+    const srs = getSrsMap();
+    const now = Date.now();
+    const dueIds = Object.keys(srs).filter(id => srs[id] && srs[id].dueAt <= now);
+    const p = getStudyProgress();
+    const revIds = Object.keys(p.revision || {});
+    const continueItem = act.recent[0] ? findItem(act.recent[0].id) : null;
+
+    // Weak topics from MCQ/PYQ incorrect answers in kn_mcq_answers_v1
+    let weakTopicCount = 0;
+    try {
+      const ans = JSON.parse(localStorage.getItem("kn_mcq_answers_v1") || "{}");
+      weakTopicCount = Object.values(ans).filter(r => r && r.correct === false).length;
+    } catch (_) {}
+
+    const secBmCount = Object.keys(getSectionBookmarks()).length;
+
+    return `
+      <div class="kn-study-dashboard-hub" id="knStudyDashboardHub">
+        <div class="kn-dash-grid">
+          <div class="kn-dash-card">
+            <span class="kn-dash-k">Continue Learning</span>
+            ${continueItem
+              ? `<a href="study.html?topic=${encodeURIComponent(continueItem.id)}" class="kn-dash-link">${esc(continueItem.short || continueItem.name)} →</a>`
+              : `<span class="kn-dash-v">Select any topic below to start</span>`
+            }
+          </div>
+          <div class="kn-dash-card">
+            <span class="kn-dash-k">Daily Progress</span>
+            <span class="kn-dash-v">${act.todayCount} topic${act.todayCount === 1 ? "" : "s"} opened today</span>
+          </div>
+          <div class="kn-dash-card">
+            <span class="kn-dash-k">Spaced Repetition</span>
+            <span class="kn-dash-v">${dueIds.length} due · ${revIds.length} flagged</span>
+          </div>
+          <div class="kn-dash-card">
+            <span class="kn-dash-k">Weak / Missed MCQs</span>
+            <a href="study.html?view=pyq" class="kn-dash-link">${weakTopicCount} incorrect Qs to review →</a>
+          </div>
+          <div class="kn-dash-card">
+            <span class="kn-dash-k">Saved Bookmarks</span>
+            <span class="kn-dash-v">${secBmCount} section bookmark${secBmCount === 1 ? "" : "s"}</span>
+          </div>
+        </div>
+        ${act.recent.length > 1 ? `
+          <div class="kn-dash-recent-row">
+            <span class="kn-dash-recent-lbl">Recently Viewed:</span>
+            ${act.recent.slice(0, 4).map(r => `<a href="study.html?topic=${encodeURIComponent(r.id)}" class="kn-dash-chip">${esc(r.name)}</a>`).join("")}
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  function renderEducationalAlgorithmHTML(item) {
+    const txt = ((item.name || "") + " " + (item.tagline || "") + " " + (item.cat || "")).toLowerCase();
+    let title = "";
+    let steps = [];
+    if (/sepsis|septic/.test(txt)) {
+      title = "Sepsis Hour-1 Resuscitation Algorithm (Educational Summary)";
+      steps = [
+        "1. Immediate recognition (NEWS2/MEWS/SIRS screening + lactate + blood cultures prior to antimicrobials)",
+        "2. Broad-spectrum IV antimicrobials within 1 hour (septic shock) + rapid source control evaluation",
+        "3. Balanced crystalloids (up to 30 mL/kg if hypoperfused) guided by dynamic fluid responsiveness (PLR/PPV)",
+        "4. Early Norepinephrine for MAP >= 65 mmHg; add Vasopressin (0.03 units/min) +/- Hydrocortisone 200 mg/day if refractory"
+      ];
+    } else if (/ards|ventilation/.test(txt)) {
+      title = "ARDS Lung-Protective Ventilation Algorithm (Educational Summary)";
+      steps = [
+        "1. Calculate PBW -> Set Tidal Volume 4-8 mL/kg PBW; keep Plateau Pressure <= 30 cmH2O & Driving Pressure < 15 cmH2O",
+        "2. Titrate PEEP to oxygenation & compliance; avoid routine high-pressure staircase recruitment",
+        "3. Moderate-severe ARDS (PaO2/FiO2 < 150): Prone positioning >= 12-16 h/day + short-course cisatracurium if dyssynchronous",
+        "4. Refractory hypoxemia: Evaluate for VV-ECMO early at capable center"
+      ];
+    } else if (/airway|intubation/.test(txt)) {
+      title = "Difficult Airway Management Algorithm (Educational Summary)";
+      steps = [
+        "1. Pre-oxygenate (apneic oxygenation / HFNO) & optimize position (ear-to-sternal notch)",
+        "2. Plan A: Video/Direct laryngoscopy (<= 2-3 attempts, change blade/operator/bougie)",
+        "3. Plan B/C: Second-generation Supraglottic Airway (SGA) rescue & two-person facemask ventilation",
+        "4. Plan D (CICO): Immediate Emergency Front-of-Neck Airway (eFONA — scalpel-bougie-6.0 ETT cricothyroidotomy)"
+      ];
+    } else if (/shock|hemodynamic/.test(txt)) {
+      title = "Circulatory Shock Differential & Resuscitation Algorithm (Educational Summary)";
+      steps = [
+        "1. Rapid bedside POCUS (RUSH/heart/IVC/lungs) to classify Distributive vs Cardiogenic vs Hypovolemic vs Obstructive",
+        "2. Test fluid responsiveness dynamically (PLR/VTI/PPV) before giving extra fluid boluses",
+        "3. Restore perfusion pressure (MAP >= 65 mmHg) & optimize oxygen delivery (Hb, SaO2, Cardiac Output)",
+        "4. Trend capillary refill time (CRT) & lactate clearance q2-4h"
+      ];
+    }
+    if (!title) return "";
+    return `
+      <div class="kn-study-algo-box">
+        <div class="kn-study-algo-head">
+          <span>🧭 ${esc(title)}</span>
+          <span class="kn-study-algo-badge">Educational Summary · Not an Institutional Protocol</span>
+        </div>
+        <ol class="kn-study-algo-steps">
+          ${steps.map(s => `<li>${esc(s)}</li>`).join("")}
+        </ol>
+      </div>
+    `;
+  }
+
+  function renderChapterCrossLinksHTML(item) {
+    if (!window.KN_CONTENT_REGISTRY || typeof window.KN_CONTENT_REGISTRY.findCrossLinksForText !== "function") return "";
+    const data = getData();
+    const links = window.KN_CONTENT_REGISTRY.findCrossLinksForText(
+      (item.name || "") + " " + (item.tagline || "") + " " + (item.cat || ""),
+      data.topics || [],
+      data.drugs || []
+    );
+    const hasAny = links.drugs.length || links.calculators.length || links.guidelines.length || links.cases.length;
+    if (!hasAny && !links.pyqTopic) return "";
+    return `
+      <section class="kn-crosslink-dock" aria-label="Related Clinical Resources">
+        <div class="kn-crosslink-head">
+          <h4>🔗 Integrated Clinical Cross-Links</h4>
+          <span>Jump seamlessly across KnockoutNotes modules</span>
+        </div>
+        <div class="kn-crosslink-grid">
+          <a href="${esc(links.pyqUrl)}" class="kn-crosslink-pill is-pyq">🎯 Related PYQs${links.pyqTopic ? ` (${esc(links.pyqTopic)})` : ""} →</a>
+          <a href="${esc(links.mcqUrl)}" class="kn-crosslink-pill is-mcq">📝 High-Yield MCQs →</a>
+          ${links.drugs.slice(0, 3).map(d => `<a href="${esc(d.url)}" class="kn-crosslink-pill is-drug">💊 ${esc(d.title)} →</a>`).join("")}
+          ${links.calculators.slice(0, 3).map(c => `<a href="${esc(c.url)}" class="kn-crosslink-pill is-calc">🧮 ${esc(c.title)} →</a>`).join("")}
+          ${links.guidelines.length ? `<a href="recent-updates.html" class="kn-crosslink-pill is-guide">📘 Guidelines &amp; Radar (${links.guidelines.length}) →</a>` : ""}
+          ${links.cases.slice(0, 2).map(cs => `<a href="${esc(cs.url)}" class="kn-crosslink-pill is-case">🩺 Case: ${esc(cs.title)} →</a>`).join("")}
+        </div>
+      </section>
+    `;
+  }
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -1144,6 +1389,7 @@
         activeItem = findItem(itemParam);
       }
       if (activeItem) {
+      recordTopicActivity(activeItem);
         activeCat = activeItem.cat;
         activeDomain = inferDomainFromCat(activeItem.cat, activeItem);
       }
@@ -1168,6 +1414,7 @@
     const currentCatObj = getCategoryMeta(activeDomain, activeCat);
 
     if (activeItem) {
+      recordTopicActivity(activeItem);
       window.__ACTIVE_STUDY_ITEM = activeItem;
       renderSelectedTopicView(mount, activeItem, currentCatObj);
       mountAll3D(mount);
@@ -1787,6 +2034,9 @@
             `;
           })()}
 
+          <!-- Study Dashboard & Spaced Repetition Hub -->
+          ${renderStudyDashboardHTML(getData())}
+
           <!-- 3. Connected Cards Grid -->
           <div class="ron-flowchart-stage">
             <div class="ron-classification-stage-content">
@@ -1898,6 +2148,8 @@
                 <span class="ron-reading-section-sub" id="ronReadingSectionSub"></span>
               </div>
               <div class="ron-reading-actions">
+                <button type="button" class="ron-reading-action-btn" data-kn-font="dec" title="Decrease reading font size" aria-label="Decrease font size">A-</button>
+                <button type="button" class="ron-reading-action-btn" data-kn-font="inc" title="Increase reading font size" aria-label="Increase font size">A+</button>
                 <button type="button" class="ron-reading-action-btn kn-study-progress-btn kn-progress-master-btn ${prog === 'mastered' ? 'active-mastered' : ''}" data-kn-progress-target="${esc(item.id)}" data-kn-progress-action="mastered" title="Mark as Mastered" aria-label="Mark Mastered">
                   <span>${prog === 'mastered' ? '✓' : '○'}</span>
                 </button>
@@ -1984,6 +2236,15 @@
                     <div class="ron-topic-classification-hero">
                       <span class="ron-cls-hero-pill">STANDARD CLASSIFICATION</span>
                       <span class="ron-cls-hero-text">${esc(item.classification)}</span>
+                    </div>
+                  ` : ''}
+                  ${isDrug ? `
+                    <div class="kn-drug-safety-bar">
+                      ${getDrugSafetyBadges(item).map(b => `<span class="kn-drug-safety-pill ${b.cls}">${esc(b.label)}</span>`).join("")}
+                    </div>
+                    <div class="kn-drug-mode-toggle" role="group" aria-label="Drug View Mode">
+                      <button type="button" class="kn-drug-mode-btn ${drugViewMode === 'quick' ? 'is-active' : ''}" data-kn-drug-mode="quick">⚡ Quick Review Mode</button>
+                      <button type="button" class="kn-drug-mode-btn ${drugViewMode === 'detailed' ? 'is-active' : ''}" data-kn-drug-mode="detailed">📋 Detailed 18-Section Notes</button>
                     </div>
                   ` : ''}
                   ${item.tagline && (!isDrug || item.tagline !== item.classification) ? `<p style="margin:6px 0 0; font-size:14px; color:var(--ron-text-tagline); line-height:1.5;">${esc(item.tagline)}</p>` : ''}
@@ -2085,8 +2346,32 @@
             </div>
 
             <!-- Complete Clinical Description (All Subsections Point-Wise with Optimized Diagrams) -->
-            <div class="ron-description-container" id="ronActiveDescriptionBox">
+            <div class="ron-description-container" id="ronActiveDescriptionBox" style="font-size:${getReadingFontSize()}px;">
               ${completeDescriptionHTML}
+              ${!isDrug ? renderEducationalAlgorithmHTML(item) : ''}
+
+              <!-- Spaced Repetition Controls -->
+              <div class="kn-srs-bar">
+                <span class="kn-srs-label">🔁 Spaced Repetition Schedule:</span>
+                <button type="button" class="kn-srs-btn is-difficult" data-kn-srs-id="${esc(item.id)}" data-kn-srs-rating="difficult">Mark Difficult (Revise in 1d)</button>
+                <button type="button" class="kn-srs-btn is-understood" data-kn-srs-id="${esc(item.id)}" data-kn-srs-rating="understood">Mark Understood (Next Interval)</button>
+              </div>
+
+              ${renderChapterCrossLinksHTML(item)}
+
+              ${(() => {
+                const list = (isDrug ? (getData().drugs || []) : (getData().topics || [])).filter(x => x.cat === activeCat);
+                const idx = list.findIndex(x => x.id === item.id);
+                const prevIt = idx > 0 ? list[idx - 1] : null;
+                const nextIt = (idx >= 0 && idx < list.length - 1) ? list[idx + 1] : null;
+                if (!prevIt && !nextIt) return "";
+                return `
+                  <div class="kn-topic-prev-next">
+                    ${prevIt ? `<a href="study.html?topic=${encodeURIComponent(prevIt.id)}" class="kn-tpn-btn">← ${esc(prevIt.short || prevIt.name)}</a>` : '<span></span>'}
+                    ${nextIt ? `<a href="study.html?topic=${encodeURIComponent(nextIt.id)}" class="kn-tpn-btn">${esc(nextIt.short || nextIt.name)} →</a>` : ''}
+                  </div>
+                `;
+              })()}
 
               ${(() => {
                 const mappedChapter = STUDY_ITEM_TO_CHAPTER[item.id] || CAT_TO_CHAPTER[activeCat] || CAT_TO_CHAPTER[activeDomain];
@@ -2276,15 +2561,66 @@
     ` : "";
 
     if (isDrug) {
+      if (drugViewMode === "quick") {
+        const quickRows = [
+          { k: "Generic Name", v: item.name },
+          { k: "Drug Class", v: item.classification || item.tagline || "Clinical Monograph" },
+          { k: "Mechanism of Action", v: (item.pd || item.tagline || "See Detailed Notes for full receptor kinetics.").split(/\n/)[0] },
+          { k: "Main Indications", v: (item.tagline || item.offLabel || "See Detailed Notes").split(/\n/)[0] },
+          { k: "Dose & Route", v: (item.dosage || "Weight/indication dependent — verify institutional protocol.").split(/\n/).slice(0, 2).join(" | ") },
+          { k: "Onset & Duration", v: (item.pk || "See Pharmacokinetics section in Detailed Notes.").split(/\n/).slice(0, 2).join(" | ") },
+          { k: "Contraindications & Precautions", v: (item.complications || "Monitor haemodynamics, renal/hepatic function.").split(/\n/).slice(0, 2).join(" | ") }
+        ];
+        return sourceCalloutHTML + `
+          <div class="ron-card ron-notes-card" id="sec-quick-review">
+            <div class="ron-card-header">
+              <h3 class="ron-card-title" style="text-transform:uppercase; font-size:15px; letter-spacing:0.04em; color:var(--ron-accent); margin:0;">
+                ⚡ Quick Review Sheet — ${esc(item.name)} (ID: ${esc(item.id)})
+              </h3>
+              <button type="button" class="kn-drug-mode-btn" data-kn-drug-mode="detailed">Switch to Full 18-Section Notes →</button>
+            </div>
+            <div class="kn-quick-review-grid">
+              ${quickRows.map(r => `
+                <div class="kn-qr-row">
+                  <div class="kn-qr-key">${esc(r.k)}</div>
+                  <div class="kn-qr-val">${formatInlineContent(r.v)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
       const drugSections = [
-        { id: "sec-overview", title: "Overview & Clinical Indications", text: (item.tagline ? item.tagline + "\n\n" : "") + (item.desc || (item.brand ? `Brand: ${item.brand}\nClass: ${item.classification || ''}` : '')) },
-        { id: "sec-structure", title: "Chemical Structure & Formulation", text: item.structure },
-        { id: "sec-pd", title: "Pharmacodynamics & Receptor Targets", text: item.pd },
-        { id: "sec-pk", title: "Pharmacokinetics & Elimination", text: item.pk },
-        { id: "sec-dosage", title: "Dosage & Administration Guidelines", text: item.dosage },
-        { id: "sec-offLabel", title: "Off-Label & Perioperative Uses", text: item.offLabel },
-        { id: "sec-complications", title: "Complications & Boxed Warnings", text: item.complications }
+        { id: "sec-overview", title: "1–4. Drug Identification, Class & Indications", text: (item.tagline ? item.tagline + "\n\n" : "") + (item.desc || (item.brand ? `Brand: ${item.brand}\nClass: ${item.classification || ''}` : '')) },
+        { id: "sec-structure", title: "5. Chemical Structure & Formulation", text: item.structure },
+        { id: "sec-pd", title: "6–7. Mechanism of Action & Pharmacodynamics", text: item.pd },
+        { id: "sec-pk", title: "8–11. Pharmacokinetics, Renal & Hepatic Adjustment", text: item.pk },
+        { id: "sec-dosage", title: "12–15. Adult/Paediatric Dosing, Dilution & Infusion Preparation", text: item.dosage },
+        { id: "sec-offLabel", title: "16. Perioperative, ICU & Special Populations", text: item.offLabel },
+        { id: "sec-complications", title: "17–18. Adverse Effects, Interactions, Monitoring & Safety Warnings", text: item.complications }
       ];
+
+      const infusionCalcHTML = `
+        <div class="ron-card ron-notes-card" id="sec-infusion-calc">
+          <div class="ron-card-header">
+            <h3 class="ron-card-title" style="text-transform:uppercase; font-size:15px; letter-spacing:0.04em; color:var(--ron-accent); margin:0;">
+              🧮 Infusion, Dilution &amp; Weight-Based Dose Validator
+            </h3>
+          </div>
+          <p style="font-size:12.5px; color:var(--ron-text-muted); margin:6px 0 12px;">
+            Formula: Rate (mL/h) = [Dose (mcg/kg/min) × Weight (kg) × 60] ÷ Concentration (mcg/mL). Verify drug units &amp; institutional protocol before administration.
+          </p>
+          <div class="kn-drug-calc-grid">
+            <label>Weight (kg)<input type="number" id="knDrugCalcWt" value="70" min="1" max="300" step="0.5"></label>
+            <label>Drug Mass (mg)<input type="number" id="knDrugCalcMg" value="4" min="0.01" step="0.1"></label>
+            <label>Diluent Volume (mL)<input type="number" id="knDrugCalcMl" value="50" min="1" max="1000" step="1"></label>
+            <label>Target Dose (mcg/kg/min)<input type="number" id="knDrugCalcDose" value="0.05" min="0.001" step="0.01"></label>
+          </div>
+          <button type="button" class="kn-drug-calc-btn" data-kn-drug-calc="run">Calculate Infusion Rate</button>
+          <div id="knDrugCalcOut" class="kn-drug-calc-out" aria-live="polite"></div>
+        </div>
+      `;
 
       const cardsHTML = drugSections.filter(s => s.text).map(s => {
         // Chemical Structure: Wrap 2D/3D structure to fit tight with text
@@ -2385,7 +2721,7 @@
         </div>
       ` : "");
 
-      return sourceCalloutHTML + cardsHTML;
+      return sourceCalloutHTML + cardsHTML + infusionCalcHTML;
     }
 
     // Clinical Topics
@@ -3429,6 +3765,58 @@ function renderTopicsModal() {
       e.preventDefault();
       e.stopPropagation();
       resetStudyProgress();
+      return;
+    }
+
+    // 0b2. Font size adjuster
+    const fontBtn = e.target.closest("[data-kn-font]");
+    if (fontBtn) {
+      e.preventDefault();
+      const dir = fontBtn.getAttribute("data-kn-font");
+      setReadingFontSize(getReadingFontSize() + (dir === "inc" ? 1 : -1));
+      return;
+    }
+
+    // 0b3. Drug Quick Review vs Detailed Toggle
+    const drugModeBtn = e.target.closest("[data-kn-drug-mode]");
+    if (drugModeBtn) {
+      e.preventDefault();
+      drugViewMode = drugModeBtn.getAttribute("data-kn-drug-mode") === "quick" ? "quick" : "detailed";
+      renderRonBoard();
+      return;
+    }
+
+    // 0b4. Inline Drug Infusion & Dilution Calculator with Validation
+    if (e.target.closest("[data-kn-drug-calc='run']")) {
+      e.preventDefault();
+      const wt = parseFloat(document.getElementById("knDrugCalcWt")?.value || "");
+      const mg = parseFloat(document.getElementById("knDrugCalcMg")?.value || "");
+      const ml = parseFloat(document.getElementById("knDrugCalcMl")?.value || "");
+      const dose = parseFloat(document.getElementById("knDrugCalcDose")?.value || "");
+      const out = document.getElementById("knDrugCalcOut");
+      if (!out) return;
+      if (!(wt > 0 && wt <= 350) || !(mg > 0) || !(ml > 0 && ml <= 2000) || !(dose > 0)) {
+        out.innerHTML = '<span style="color:#dc2626; font-weight:700;">⚠ Invalid input: weight (1–350 kg), drug mass (>0 mg), diluent volume (1–2000 mL), and dose (>0) must all be positive numbers.</span>';
+        return;
+      }
+      const concMcgMl = (mg * 1000) / ml;
+      const rateMlHr = (dose * wt * 60) / concMcgMl;
+      if (!isFinite(rateMlHr) || rateMlHr > 1000) {
+        out.innerHTML = `<span style="color:#d97706; font-weight:700;">⚠ Calculated rate (${rateMlHr.toFixed(2)} mL/h) exceeds safe syringe/pump ceiling (1000 mL/h). Check concentration or units (mg vs mcg).</span>`;
+        return;
+      }
+      out.innerHTML = `<strong>Concentration:</strong> ${concMcgMl.toFixed(1)} mcg/mL (${(mg / ml).toFixed(3)} mg/mL) · <strong>Infusion Rate:</strong> <span style="color:var(--ron-accent); font-size:15px;">${rateMlHr.toFixed(2)} mL/h</span> (${(dose * wt).toFixed(2)} mcg/min)`;
+      return;
+    }
+
+    // 0b5. Spaced Repetition Schedule Action
+    const srsBtn = e.target.closest("[data-kn-srs-id]");
+    if (srsBtn) {
+      e.preventDefault();
+      const sId = srsBtn.getAttribute("data-kn-srs-id");
+      const rating = srsBtn.getAttribute("data-kn-srs-rating");
+      recordSrsReview(sId, rating);
+      renderRonBoard();
       return;
     }
 

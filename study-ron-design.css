@@ -4427,3 +4427,322 @@ body:not(.dark) .ron-reading-progress-track {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   ABCDE UPGRADE: Study Dashboard, Drug Quick Review & Safety, SRS & Cross-Links
+   ========================================================================== */
+.kn-study-dashboard-hub {
+  margin: 0 0 18px 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--kn-glass, rgba(255, 255, 255, 0.88));
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.13));
+  backdrop-filter: blur(12px);
+}
+
+.kn-dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.kn-dash-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--kn-surface, #ffffff);
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.12));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kn-dash-k {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kn-text-secondary, #475569);
+}
+
+.kn-dash-v,
+.kn-dash-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--kn-text-primary, #0f172a);
+  text-decoration: none;
+}
+
+.kn-dash-link {
+  color: var(--kn-accent, #0284c7);
+}
+
+.kn-dash-recent-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--kn-border, rgba(15, 23, 42, 0.1));
+}
+
+.kn-dash-recent-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--kn-text-secondary, #475569);
+}
+
+.kn-dash-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--kn-surface, #ffffff);
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.14));
+  color: var(--kn-text-primary, #0f172a);
+  text-decoration: none;
+}
+
+.kn-drug-safety-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+
+.kn-drug-safety-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.kn-drug-safety-pill.is-high-alert { background: rgba(220, 38, 38, 0.12); border-color: rgba(220, 38, 38, 0.4); color: #b91c1c; }
+.kn-drug-safety-pill.is-lasa { background: rgba(217, 119, 6, 0.12); border-color: rgba(217, 119, 6, 0.4); color: #b45309; }
+.kn-drug-safety-pill.is-nti { background: rgba(147, 51, 234, 0.12); border-color: rgba(147, 51, 234, 0.4); color: #7e22ce; }
+.kn-drug-safety-pill.is-renal,
+.kn-drug-safety-pill.is-hepatic,
+.kn-drug-safety-pill.is-preg { background: rgba(2, 132, 199, 0.12); border-color: rgba(2, 132, 199, 0.36); color: #0369a1; }
+
+body.dark .kn-drug-safety-pill.is-high-alert { color: #fca5a5; }
+body.dark .kn-drug-safety-pill.is-lasa { color: #fcd34d; }
+body.dark .kn-drug-safety-pill.is-nti { color: #d8b4fe; }
+body.dark .kn-drug-safety-pill.is-renal,
+body.dark .kn-drug-safety-pill.is-hepatic,
+body.dark .kn-drug-safety-pill.is-preg { color: #7dd3fc; }
+
+.kn-drug-mode-toggle {
+  display: inline-flex;
+  gap: 6px;
+  margin: 6px 0 10px;
+  flex-wrap: wrap;
+}
+
+.kn-drug-mode-btn {
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.14));
+  background: var(--kn-surface, #ffffff);
+  color: var(--kn-text-primary, #0f172a);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kn-drug-mode-btn.is-active {
+  background: var(--kn-accent, #0284c7);
+  border-color: var(--kn-accent, #0284c7);
+  color: #ffffff;
+}
+
+.kn-quick-review-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.kn-qr-row {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--kn-glass, rgba(248, 250, 252, 0.7));
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.1));
+}
+
+.kn-qr-key {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--kn-accent, #0284c7);
+}
+
+.kn-qr-val {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--kn-text-primary, #0f172a);
+}
+
+.kn-drug-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.kn-drug-calc-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--kn-text-secondary, #334155);
+}
+
+.kn-drug-calc-grid input {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.16));
+  background: var(--kn-surface, #ffffff);
+  color: var(--kn-text-primary, #0f172a);
+  font-size: 14px;
+}
+
+.kn-drug-calc-btn {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: none;
+  background: var(--kn-accent, #0284c7);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kn-drug-calc-out {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--kn-text-primary, #0f172a);
+}
+
+.kn-study-algo-box,
+.kn-crosslink-dock,
+.kn-srs-bar {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--kn-glass, rgba(255, 255, 255, 0.85));
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.13));
+}
+
+.kn-study-algo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--kn-text-primary, #0f172a);
+  margin-bottom: 8px;
+}
+
+.kn-study-algo-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(217, 119, 6, 0.13);
+  color: var(--kn-warning, #d97706);
+}
+
+.kn-study-algo-steps {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--kn-text-secondary, #334155);
+}
+
+.kn-srs-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kn-srs-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--kn-text-primary, #0f172a);
+}
+
+.kn-srs-btn {
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.15));
+}
+
+.kn-srs-btn.is-difficult { background: rgba(217, 119, 6, 0.12); color: #b45309; }
+.kn-srs-btn.is-understood { background: rgba(5, 150, 105, 0.12); color: #047857; }
+body.dark .kn-srs-btn.is-difficult { color: #fcd34d; }
+body.dark .kn-srs-btn.is-understood { color: #6ee7b7; }
+
+.kn-crosslink-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.kn-crosslink-head h4 { margin: 0; font-size: 14px; color: var(--kn-text-primary, #0f172a); }
+.kn-crosslink-head span { font-size: 12px; color: var(--kn-text-secondary, #475569); }
+
+.kn-crosslink-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kn-crosslink-pill {
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--kn-surface, #ffffff);
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.14));
+  color: var(--kn-accent, #0284c7);
+  text-decoration: none;
+}
+
+.kn-topic-prev-next {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.kn-tpn-btn {
+  padding: 9px 14px;
+  border-radius: 11px;
+  background: var(--kn-glass, rgba(255, 255, 255, 0.85));
+  border: 1px solid var(--kn-border, rgba(15, 23, 42, 0.14));
+  color: var(--kn-text-primary, #0f172a);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .kn-qr-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

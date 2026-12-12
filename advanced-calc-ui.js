@@ -852,6 +852,51 @@
     updateVisco();
   }
 
+  // Standardized Copy Result, Reset & Recent Calculations UX Enhancer (Module C)
+  function setupStandardCalcUX() {
+    const HISTORY_KEY = "kn_calc_history_v1";
+    document.querySelectorAll(".calc-card, .adv-calc-card").forEach((card, idx) => {
+      if (card.dataset.knUxBound) return;
+      card.dataset.knUxBound = "1";
+      const resultEl = card.querySelector(".calc-result, .adv-result-box, [id*='Result'], [id*='Out']");
+      if (!resultEl) return;
+
+      const bar = document.createElement("div");
+      bar.className = "kn-calc-ux-bar";
+      bar.style.cssText = "display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;";
+      bar.innerHTML = `
+        <button type="button" class="kn-calc-ux-btn kn-calc-copy-btn" style="padding:6px 12px; border-radius:8px; border:1px solid var(--kn-border, rgba(15,23,42,0.16)); background:var(--kn-surface, #fff); color:var(--kn-text-primary, #0f172a); font-size:12px; font-weight:700; cursor:pointer;">📋 Copy Result</button>
+        <button type="button" class="kn-calc-ux-btn kn-calc-reset-btn" style="padding:6px 12px; border-radius:8px; border:1px solid var(--kn-border, rgba(15,23,42,0.16)); background:transparent; color:var(--kn-text-secondary, #475569); font-size:12px; font-weight:700; cursor:pointer;">↺ Reset</button>
+        <a href="study.html" style="margin-left:auto; font-size:12px; font-weight:700; color:var(--kn-accent, #0284c7); text-decoration:none;">📚 Related Notes →</a>
+      `;
+      resultEl.insertAdjacentElement("afterend", bar);
+
+      bar.querySelector(".kn-calc-copy-btn").addEventListener("click", () => {
+        const txt = (resultEl.textContent || "").replace(/\s+/g, " ").trim();
+        if (!txt) return;
+        const title = (card.querySelector("h2, h3, .calc-title")?.textContent || `Calculator #${idx + 1}`).trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(`${title}: ${txt}`).catch(() => {});
+        }
+        try {
+          const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+          hist.unshift({ title, summary: txt.slice(0, 140), ts: Date.now() });
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(hist.slice(0, 12)));
+        } catch (_) {}
+      });
+
+      bar.querySelector(".kn-calc-reset-btn").addEventListener("click", () => {
+        card.querySelectorAll("input, select").forEach(inp => {
+          if (inp.type === "checkbox" || inp.type === "radio") inp.checked = false;
+          else if (inp.tagName === "SELECT") inp.selectedIndex = 0;
+          else inp.value = inp.defaultValue || "";
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+      });
+    });
+  }
+
   // Master Initializer
   function initAll() {
     try { setupVasopressorController(); } catch (e) { console.error("[VasoController Error]:", e); }
@@ -860,6 +905,7 @@
     try { setupMablController(); } catch (e) { console.error("[MablController Error]:", e); }
     try { setupMtpController(); } catch (e) { console.error("[MtpController Error]:", e); }
     try { setupViscoelasticController(); } catch (e) { console.error("[ViscoController Error]:", e); }
+    try { setupStandardCalcUX(); } catch (e) { console.error("[StandardCalcUX Error]:", e); }
   }
 
   window.KnockoutAdvancedCalcUI = {
