@@ -117,6 +117,14 @@
 
   // Comprehensive static index for instantaneous zero-delay search from the very first frame
   const STATIC_ENTRIES = [
+    // --- ECHO EXPERT PRO (BETA) ---
+    { Type: "Learning Guide", Category: "Echo Expert Pro • Cardiac Echo", Title: "PLAX — Parasternal Long Axis View", Aliases: ["PLAX", "parasternal long axis"], Summary: "LV systolic function, LVOT diameter, aortic root, mitral valve, descending aorta pericardial vs pleural differentiation.", href: "echo-expert-pro.html" },
+    { Type: "Learning Guide", Category: "Echo Expert Pro • Cardiac Echo", Title: "PSAX — Parasternal Short Axis Views", Aliases: ["PSAX", "D-sign", "papillary muscle level"], Summary: "AoV, Mitral Valve, Papillary Muscle ('D-sign'), and Apical PSAX echocardiographic views.", href: "echo-expert-pro.html" },
+    { Type: "Learning Guide", Category: "Echo Expert Pro • Cardiac Echo", Title: "A4C & A5C — Apical Four & Five Chamber Views", Aliases: ["A4C", "A5C", "A2C", "A3C", "apical four chamber"], Summary: "LV/RV size, TAPSE, E/e', Biplane Simpson's LVEF, and A5C LVOT VTI stroke volume.", href: "echo-expert-pro.html" },
+    { Type: "Measurement Calculator", Category: "Echo Expert Pro • Measurements", Title: "LVEF, LVOT VTI, TAPSE, RVSP & E/e' Calculators", Aliases: ["LVEF", "LVOT VTI", "TAPSE", "RVSP", "E/e'"], Summary: "ASE/EACVI validated LV, RV, Diastolic (E/A, E/e'), Valvular (AVA, MVA), and SVR/PVR calculators.", href: "echo-expert-pro.html" },
+    { Type: "Learning Guide", Category: "Echo Expert Pro • Venous & VExUS", Title: "IVC, Hepatic, Portal & Intrarenal Doppler + VExUS", Aliases: ["VExUS", "IVC", "Hepatic Doppler", "Portal Doppler", "Intrarenal Doppler"], Summary: "VExUS Grade 0–3 venous congestion scoring; distinguishes venous congestion from fluid responsiveness.", href: "echo-expert-pro.html" },
+    { Type: "Learning Guide", Category: "Echo Expert Pro • Lung POCUS", Title: "Lung POCUS: B-lines, Lung Sliding, Lung Point, BLUE & FALLS", Aliases: ["B-lines", "Lung sliding", "Lung point", "BLUE protocol", "FALLS protocol"], Summary: "Pleural physics, A-lines, B-lines, consolidation air bronchograms, pneumothorax, and pleural effusion.", href: "echo-expert-pro.html" },
+    { Type: "Measurement Calculator", Category: "Echo Expert Pro • Diaphragm", Title: "Diaphragm Excursion & Thickening Fraction", Aliases: ["Diaphragm excursion", "Thickening fraction", "DTF"], Summary: "Zone of apposition M-mode/B-mode assessment, SBT excursion & DTF calculator, and weaning confounders.", href: "echo-expert-pro.html" },
 // --- TOPICS & SUBTOPICS: DRUGS ---
     {
       Type: "Topic",
