@@ -36,6 +36,18 @@
   --border-glow: rgba(2, 132, 199, 0.35);
   --soft-accent: #e0f2fe;
   --nav-bg: rgba(255, 255, 255, 0.88);
+
+  /* Phase 1 Unified ABCDE Design Tokens (Light Mode — Crisp Frosted Clinical Surfaces) */
+  --kn-bg: #f4f7fb;
+  --kn-surface: #ffffff;
+  --kn-glass: rgba(255, 255, 255, 0.88);
+  --kn-border: rgba(15, 23, 42, 0.13);
+  --kn-text-primary: #0f172a;
+  --kn-text-secondary: #334155;
+  --kn-accent: #0284c7;
+  --kn-success: #059669;
+  --kn-warning: #d97706;
+  --kn-error: #dc2626;
   /* Claymorphic 3D Pop elevation tokens for light mode */
   --shadow-sm: 0 4px 12px -2px rgba(45, 35, 25, 0.05), inset 0 1.5px 1.5px #ffffff, inset 0 -1.5px 2px rgba(45, 35, 25, 0.03);
   --shadow-md: 0 12px 32px -4px rgba(45, 35, 25, 0.08), 0 4px 12px -2px rgba(45, 35, 25, 0.04), inset 0 2px 2px #ffffff, inset 0 -2px 3px rgba(45, 35, 25, 0.03);
@@ -100,6 +112,18 @@ html.dark,
   --panel-tint-1: rgba(0, 0, 0, 0.22);
   --panel-tint-2: rgba(0, 0, 0, 0.26);
   --panel-tint-3: rgba(0, 0, 0, 0.32);
+
+  /* Phase 1 Unified ABCDE Design Tokens (Dark Mode — Deep Charcoal & Translucent Glass) */
+  --kn-bg: #070c18;
+  --kn-surface: rgba(15, 23, 42, 0.86);
+  --kn-glass: rgba(17, 25, 45, 0.72);
+  --kn-border: rgba(255, 255, 255, 0.12);
+  --kn-text-primary: #f8fafc;
+  --kn-text-secondary: #cbd5e1;
+  --kn-accent: #38bdf8;
+  --kn-success: #34d399;
+  --kn-warning: #fbbf24;
+  --kn-error: #f87171;
 }
 
 /* ==========================================================================

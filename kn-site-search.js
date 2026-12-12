@@ -24,6 +24,39 @@
     .replace(/\s+/g, " ")
     .trim();
 
+  const MED_SYNONYMS = {
+    ards: ["acute respiratory distress syndrome", "lung protective"],
+    aki: ["acute kidney injury", "kdigo", "crrt"],
+    last: ["local anaesthetic systemic toxicity", "lipid emulsion", "intralipid"],
+    fona: ["cricothyroidotomy", "front of neck airway", "cico"],
+    adrenaline: ["epinephrine"],
+    epinephrine: ["adrenaline"],
+    noradrenaline: ["norepinephrine"],
+    norepinephrine: ["noradrenaline"],
+    lignocaine: ["lidocaine"],
+    lidocaine: ["lignocaine"],
+    suxamethonium: ["succinylcholine"],
+    succinylcholine: ["suxamethonium"],
+    ssc: ["surviving sepsis campaign", "sepsis"],
+    abg: ["arterial blood gas", "anion gap", "winters"]
+  };
+
+  function editDistance(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 99;
+    const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        dp[i][j] = Math.min(
+          dp[i - 1][j] + 1,
+          dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+        );
+      }
+    }
+    return dp[a.length][b.length];
+  }
+
   // Highlight matching query tokens in text snippets
   function highlightText(text, query) {
     if (!text || !query) return esc(text);
@@ -2932,6 +2965,7 @@
 
         const catalog = await buildSearchCatalog();
         const tokens = q.split(/\s+/).filter(t => t.length > 1);
+        const synTerms = MED_SYNONYMS[q] || [];
 
         // Multi-tier ranking match
         const scoredMatches = [];
@@ -3016,6 +3050,27 @@
           } else if (ref && ref.includes(q)) {
             score = 25;
             matchContext = "reference";
+          }
+
+          if (score === 0 && synTerms.length) {
+            for (const syn of synTerms) {
+              if (title.includes(syn) || summary.includes(syn) || tags.includes(syn)) {
+                score = 72;
+                matchContext = "alias";
+                break;
+              }
+            }
+          }
+
+          if (score === 0 && q.length >= 5 && !q.includes(" ")) {
+            const words = title.split(/\s+/);
+            for (const w of words) {
+              if (w.length >= 5 && editDistance(q, w) <= (q.length >= 7 ? 2 : 1)) {
+                score = 42;
+                matchContext = "title";
+                break;
+              }
+            }
           }
 
           if (score > 0) {
