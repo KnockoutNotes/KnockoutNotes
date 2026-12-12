@@ -60,6 +60,10 @@
           <svg class="adm-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
           3D Workstation Markers
         </button>
+        <button class="adm-nav-item" data-view="pyq-audit">
+          <svg class="adm-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+          Medical Audit (PYQ)
+        </button>
 
         <div class="adm-nav-group-title">Audience &amp; Comms</div>
         <button class="adm-nav-item" data-view="subscribers">
@@ -1076,6 +1080,120 @@
                 <tbody id="auditTableBody">
                   <tr><td colspan="6" class="adm-empty-state">Loading audit logs...</td></tr>
                 </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 9: MEDICAL AUDIT DASHBOARD (PYQ)
+             ========================================== -->
+        <section id="view-pyq-audit" class="adm-view">
+          <div class="adm-stats-grid" id="pyqAuditStatsGrid">
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">Total PYQs</span></div><div class="adm-stat-value" id="auditCountTotal">—</div></div>
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">Verified</span></div><div class="adm-stat-value" id="auditCountVerified" style="color:#10b981;">0</div></div>
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">With Clarification</span></div><div class="adm-stat-value" id="auditCountClarification" style="color:#38bdf8;">0</div></div>
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">Outdated / Ambiguous</span></div><div class="adm-stat-value" id="auditCountFlagged" style="color:#f59e0b;">0</div></div>
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">Incorrect Key</span></div><div class="adm-stat-value" id="auditCountIncorrect" style="color:#ef4444;">0</div></div>
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">Insufficient Evidence</span></div><div class="adm-stat-value" id="auditCountInsufficient" style="color:#94a3b8;">0</div></div>
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">Unreviewed</span></div><div class="adm-stat-value" id="auditCountUnreviewed">0</div></div>
+          </div>
+
+          <div class="adm-card" style="margin-bottom:18px;">
+            <div class="adm-card-header" style="flex-wrap:wrap; gap:10px;">
+              <span class="adm-card-title">PYQ Medical Evidence &amp; Answer Key Audit</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="auditChapterFilter" class="form-select" style="width:auto;"><option value="all">All Chapters</option></select>
+                <select id="auditExamFilter" class="form-select" style="width:auto;">
+                  <option value="all">All Exams / Years</option>
+                  <option value="NEET-SS">NEET-SS</option>
+                  <option value="INI-SS">INI-SS Nov 2025</option>
+                  <option value="INI-CET-SS-2026">INI-CET SS 2026</option>
+                </select>
+                <select id="auditStatusFilter" class="form-select" style="width:auto;">
+                  <option value="all">All Statuses</option>
+                  <option value="VERIFIED">Verified</option>
+                  <option value="VERIFIED WITH CLARIFICATION">Verified w/ Clarification</option>
+                  <option value="OUTDATED">Outdated</option>
+                  <option value="AMBIGUOUS">Ambiguous</option>
+                  <option value="INCORRECT ANSWER KEY">Incorrect Answer Key</option>
+                  <option value="INSUFFICIENT EVIDENCE">Insufficient Evidence</option>
+                  <option value="UNREVIEWED">Unreviewed</option>
+                </select>
+                <input id="auditSearchInput" type="search" class="form-input" placeholder="Search ID or stem..." style="width:200px;">
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Exam / Chapter</th>
+                    <th>Question</th>
+                    <th>Orig Key</th>
+                    <th>Validated Key</th>
+                    <th>Status</th>
+                    <th>Refs</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="pyqAuditTableBody">
+                  <tr><td colspan="8" style="text-align:center; padding:24px;">Open this tab to load PYQ audit records...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="adm-card" id="pyqAuditReviewDrawer" style="display:none; margin-bottom:18px;">
+            <div class="adm-card-header">
+              <span class="adm-card-title" id="auditReviewTitle">Review Question</span>
+              <button type="button" class="btn-secondary" onclick="document.getElementById('pyqAuditReviewDrawer').style.display='none'">Close</button>
+            </div>
+            <div class="adm-card-body">
+              <p id="auditReviewStem" style="margin-top:0; font-weight:600;"></p>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:12px;">
+                <div class="form-group">
+                  <label class="form-label">Original Answer</label>
+                  <input id="auditOrigAns" class="form-input" readonly>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Proposed / Validated Answer</label>
+                  <input id="auditValAns" class="form-input" maxlength="2" placeholder="A / B / C / D">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Validation Status</label>
+                  <select id="auditNewStatus" class="form-select">
+                    <option value="VERIFIED">VERIFIED</option>
+                    <option value="VERIFIED WITH CLARIFICATION">VERIFIED WITH CLARIFICATION</option>
+                    <option value="OUTDATED">OUTDATED</option>
+                    <option value="AMBIGUOUS">AMBIGUOUS</option>
+                    <option value="INCORRECT ANSWER KEY">INCORRECT ANSWER KEY</option>
+                    <option value="INSUFFICIENT EVIDENCE">INSUFFICIENT EVIDENCE</option>
+                    <option value="UNREVIEWED">UNREVIEWED</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Audit &amp; Clarification Notes</label>
+                <textarea id="auditNotesInput" class="form-input" rows="3" placeholder="Record guideline alignment, discrepancy notes, or editorial rationale..."></textarea>
+              </div>
+              <div id="auditRefsPreview" style="margin-bottom:12px; font-size:13px;"></div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-primary" id="auditApproveBtn">Approve Correction / Mark Verified</button>
+                <button type="button" class="btn-secondary" id="auditSaveStatusBtn">Save Status Change</button>
+                <button type="button" class="btn-danger" id="auditRejectBtn">Reject Proposed Correction</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-header"><span class="adm-card-title">Recent PYQ Editorial Audit Trail</span></div>
+            <div class="table-wrapper">
+              <table class="adm-table">
+                <thead>
+                  <tr><th>Time</th><th>Admin</th><th>Question</th><th>Action</th><th>Transition</th><th>Notes</th></tr>
+                </thead>
+                <tbody id="pyqAuditLogsBody"><tr><td colspan="6" style="text-align:center;">No audit actions recorded yet.</td></tr></tbody>
               </table>
             </div>
           </div>

@@ -1,0 +1,432 @@
+{
+  "last_updated": "2026-12-12T23:25:00+05:30",
+  "total_mcqs_in_bank": 817,
+  "total_pyqs": 312,
+  "batches_completed": [
+    {
+      "batch": 1,
+      "range": "1-25",
+      "count": 25,
+      "status": "completed"
+    },
+    {
+      "batch": 2,
+      "range": "26-50",
+      "count": 25,
+      "status": "completed"
+    }
+  ],
+  "summary_counts": {
+    "reviewed": 50,
+    "verified": 46,
+    "verified_with_clarification": 3,
+    "outdated": 1,
+    "ambiguous": 0,
+    "incorrect_answer_key": 0,
+    "insufficient_evidence": 0,
+    "unreviewed": 262
+  },
+  "remaining_pyqs_note": "Remaining 262 PYQs retain UNREVIEWED status pending subsequent batch audits (Batches 3-13).",
+  "items": [
+    {
+      "id": "INICET-SS-2026-CC-R013",
+      "sourceType": "ini-cet-ss-2026-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "INICET-SS-2026-CC-R020",
+      "sourceType": "ini-cet-ss-2026-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "B",
+      "references_count": 1
+    },
+    {
+      "id": "INICET-SS-2026-CC-R043",
+      "sourceType": "ini-cet-ss-2026-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 1
+    },
+    {
+      "id": "INICET-SS-2026-CC-R054",
+      "sourceType": "ini-cet-ss-2026-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "B",
+      "references_count": 2
+    },
+    {
+      "id": "INISS-CC-NOV2025-R037",
+      "sourceType": "ini-ss-nov2025-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R047",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED WITH CLARIFICATION",
+      "validated_answer": "D",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R066",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "B",
+      "references_count": 1
+    },
+    {
+      "id": "NEETSS-CC-2025-R021",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2025-R040",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2025-R046",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2025-R063",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2025-R068",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2025-R072",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 1,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R027",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 2,
+      "validation_status": "VERIFIED",
+      "validated_answer": "C",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R097",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 2,
+      "validation_status": "VERIFIED",
+      "validated_answer": "D",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2025-R055",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 2,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2025-R066",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 2,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "INICET-SS-2026-CC-R028",
+      "sourceType": "ini-cet-ss-2026-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED",
+      "validated_answer": "B",
+      "references_count": 2
+    },
+    {
+      "id": "INISS-CC-NOV2025-R045",
+      "sourceType": "ini-ss-nov2025-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "INISS-CC-NOV2025-R046",
+      "sourceType": "ini-ss-nov2025-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R042",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED WITH CLARIFICATION",
+      "validated_answer": "D",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R043",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R044",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED",
+      "validated_answer": "C",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R054",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED",
+      "validated_answer": "C",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R059",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R111",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED",
+      "validated_answer": "B",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2025-R019",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2025-R059",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2025-R073",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 3,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "INICET-SS-2026-CC-R026",
+      "sourceType": "ini-cet-ss-2026-recall",
+      "chapterId": 4,
+      "validation_status": "VERIFIED",
+      "validated_answer": "B",
+      "references_count": 2
+    },
+    {
+      "id": "INICET-SS-2026-CC-R031",
+      "sourceType": "ini-cet-ss-2026-recall",
+      "chapterId": 4,
+      "validation_status": "VERIFIED",
+      "validated_answer": "B",
+      "references_count": 2
+    },
+    {
+      "id": "INICET-SS-2026-CC-R032",
+      "sourceType": "ini-cet-ss-2026-recall",
+      "chapterId": 4,
+      "validation_status": "VERIFIED",
+      "validated_answer": "B",
+      "references_count": 2
+    },
+    {
+      "id": "INISS-CC-NOV2025-R008",
+      "sourceType": "ini-ss-nov2025-recall",
+      "chapterId": 4,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R014",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 4,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 1
+    },
+    {
+      "id": "NEETSS-CC-2024-R079",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 4,
+      "validation_status": "VERIFIED",
+      "validated_answer": "D",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R087",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 4,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 1
+    },
+    {
+      "id": "NEETSS-CC-2025-R006",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 4,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2025-R038",
+      "sourceType": "neet-ss-2025-recall",
+      "chapterId": 4,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "INICET-SS-2026-CC-R016",
+      "sourceType": "ini-cet-ss-2026-recall",
+      "chapterId": 5,
+      "validation_status": "VERIFIED WITH CLARIFICATION",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "INICET-SS-2026-CC-R022",
+      "sourceType": "ini-cet-ss-2026-recall",
+      "chapterId": 5,
+      "validation_status": "VERIFIED",
+      "validated_answer": "B",
+      "references_count": 2
+    },
+    {
+      "id": "INICET-SS-2026-CC-R030",
+      "sourceType": "ini-cet-ss-2026-recall",
+      "chapterId": 5,
+      "validation_status": "VERIFIED",
+      "validated_answer": "B",
+      "references_count": 2
+    },
+    {
+      "id": "INISS-CC-NOV2025-R004",
+      "sourceType": "ini-ss-nov2025-recall",
+      "chapterId": 5,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "INISS-CC-NOV2025-R005",
+      "sourceType": "ini-ss-nov2025-recall",
+      "chapterId": 5,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "INISS-CC-NOV2025-R030",
+      "sourceType": "ini-ss-nov2025-recall",
+      "chapterId": 5,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "INISS-CC-NOV2025-R039",
+      "sourceType": "ini-ss-nov2025-recall",
+      "chapterId": 5,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "INISS-CC-NOV2025-R049",
+      "sourceType": "ini-ss-nov2025-recall",
+      "chapterId": 5,
+      "validation_status": "VERIFIED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R012",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 5,
+      "validation_status": "VERIFIED",
+      "validated_answer": "D",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R048",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 5,
+      "validation_status": "VERIFIED",
+      "validated_answer": "D",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R049",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 5,
+      "validation_status": "OUTDATED",
+      "validated_answer": "A",
+      "references_count": 2
+    },
+    {
+      "id": "NEETSS-CC-2024-R050",
+      "sourceType": "neet-ss-2024-recall",
+      "chapterId": 5,
+      "validation_status": "VERIFIED",
+      "validated_answer": "B",
+      "references_count": 2
+    }
+  ]
+}
