@@ -328,8 +328,14 @@ async function run() {
     // Jump to Q1 via Navigator
     await evalJS(`document.querySelectorAll('.kn-pyq-nav-cell')[0].click()`);
     await delay(200);
+    for (let w = 0; w < 20; w++) {
+      const ready = await evalJS(`!!document.querySelector('.kn-pyq-qcounter')`);
+      if (ready) break;
+      await delay(250);
+    }
     assert.strictEqual(await evalJS(`!!document.querySelector('#knPyqNavigatorModal')`), false, 'Navigator closes on jump');
-    assert.ok((await evalJS(`document.querySelector('.kn-pyq-qcounter')?.textContent`)).includes('Question 1 of'), 'Jumped to Q1');
+    const qCounterAfterJump = await evalJS(`document.querySelector('.kn-pyq-qcounter')?.textContent || ''`);
+    assert.ok(qCounterAfterJump.includes('Question 1 of'), 'Jumped to Q1');
 
     // Reload page and confirm persistence
     await reloadAndWait();
@@ -365,10 +371,14 @@ async function run() {
     const evPanel = await evalJS(`(() => {
       const panel = document.querySelector('.kn-pyq-evidence-panel');
       const secIcons = Array.from(document.querySelectorAll('.kn-pyq-expl-sec-icon')).map(el => el.textContent.trim());
+      const topicDeep = document.querySelector('.kn-pyq-topic-deepdive');
+      const studyCta = document.querySelector('.kn-pyq-study-cta');
       return {
         open: !!panel,
         hasRefs: !!(panel && panel.textContent.includes('Authoritative References')),
-        secIcons
+        secIcons,
+        hasTopicDeepDive: !!(topicDeep && topicDeep.textContent.trim().length > 80),
+        studyHref: studyCta ? studyCta.getAttribute('href') : ''
       };
     })()`);
     console.log('[7b] Evidence Badge & Structured A-G Explanation:', { evState, evPanel });
@@ -376,6 +386,8 @@ async function run() {
     assert.strictEqual(evPanel.open, true, 'Clicking evidence badge opens Evidence Details panel');
     assert.strictEqual(evPanel.hasRefs, true, 'Evidence panel displays Authoritative References');
     assert.ok(evPanel.secIcons.includes('A') && evPanel.secIcons.includes('G'), 'Structured A-G explanation sections render');
+    assert.strictEqual(evPanel.hasTopicDeepDive, true, 'Comprehensive Topic Review renders after explanation');
+    assert.ok(evPanel.studyHref && evPanel.studyHref.includes('study.html?'), 'Study Mode chapter link renders');
     await evalJS(`document.querySelector('[data-action="pyq-toggle-evidence"]')?.click()`);
     await delay(100);
 
