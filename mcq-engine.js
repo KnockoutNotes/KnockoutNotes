@@ -2078,11 +2078,62 @@
     );
   }
 
+  function stripHtmlTags(str) {
+    return String(str || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function getStudyTopicContext(m) {
+    var studySlug = (m && m.topicId && TOPIC_TO_STUDY[m.topicId]) ? TOPIC_TO_STUDY[m.topicId] : "";
+    var studyObj = null;
+    if (studySlug && typeof window !== "undefined" && window.KN_STUDY && Array.isArray(window.KN_STUDY.topics)) {
+      for (var i = 0; i < window.KN_STUDY.topics.length; i++) {
+        if (window.KN_STUDY.topics[i] && window.KN_STUDY.topics[i].id === studySlug) {
+          studyObj = window.KN_STUDY.topics[i];
+          break;
+        }
+      }
+    }
+    var chapterTitle = (studyObj && studyObj.name) ? studyObj.name : getPYQTopic(m);
+    var overview = "";
+    if (m && m.structuredExplanation && m.structuredExplanation.topicOverview) {
+      overview = String(m.structuredExplanation.topicOverview).trim();
+    } else if (m && m.topicOverview) {
+      overview = String(m.topicOverview).trim();
+    }
+    if (!overview && studyObj) {
+      var parts = [];
+      if (studyObj.tagline) parts.push(stripHtmlTags(studyObj.tagline) + ".");
+      if (Array.isArray(studyObj.sections) && studyObj.sections.length) {
+        var headings = studyObj.sections.map(function (s) { return s && s.h ? stripHtmlTags(s.h) : ""; }).filter(Boolean);
+        if (headings.length) {
+          parts.push("Core curriculum pillars covered in this chapter include: " + headings.slice(0, 6).join("; ") + ".");
+        }
+        for (var sIdx = 0; sIdx < Math.min(2, studyObj.sections.length); sIdx++) {
+          var sec = studyObj.sections[sIdx];
+          if (sec && Array.isArray(sec.b) && sec.b.length) {
+            var bText = stripHtmlTags(sec.b.slice(0, 2).join(" "));
+            if (bText) parts.push(bText);
+          } else if (sec && typeof sec.b === "string" && sec.b.trim()) {
+            parts.push(stripHtmlTags(sec.b).slice(0, 320));
+          }
+        }
+      }
+      overview = parts.join(" ");
+    }
+    return {
+      studySlug: studySlug,
+      chapterTitle: chapterTitle,
+      overview: overview
+    };
+  }
+
   function renderPyqExplanationHTML(m, ans, isAttempted, isRevealed) {
     var cIdx = correctIndex(m);
     var ansLetter = cIdx >= 0 ? letterAt(cIdx) : (m.answer ? String(m.answer).trim().toUpperCase() : "");
     var topicName = getPYQTopic(m);
     var se = (m && typeof m.structuredExplanation === "object" && m.structuredExplanation) ? m.structuredExplanation : {};
+    var studyLinkUrl = getStudyLink(m.topicId, m.chapterId);
+    var topicCtx = getStudyTopicContext(m);
 
     // A. Correct Answer & Fundamental Reasoning
     var correctRationale = se.correctAnswer || ((m.whyWrong && ansLetter && m.whyWrong[ansLetter]) ? m.whyWrong[ansLetter] : "");
@@ -2102,14 +2153,24 @@
       '</section>'
     );
 
-    if (explanationText) {
+    if (explanationText || topicCtx.overview) {
       html += (
         '<section class="kn-pyq-expl-section">' +
           '<div class="kn-pyq-expl-sec-head">' +
             '<span class="kn-pyq-expl-sec-icon">B</span>' +
-            '<h4>Detailed Conceptual Explanation</h4>' +
+            '<h4>Detailed Conceptual Explanation &amp; Topic Review</h4>' +
           '</div>' +
-          '<div class="kn-pyq-expl-body">' + esc(explanationText).replace(/\n\n+/g, '</p><p class="kn-pyq-expl-body">').replace(/\n/g, '<br>') + '</div>' +
+          (explanationText ? '<div class="kn-pyq-expl-body">' + esc(explanationText).replace(/\n\n+/g, '</p><p class="kn-pyq-expl-body">').replace(/\n/g, '<br>') + '</div>' : '') +
+          (topicCtx.overview
+            ? '<div class="kn-pyq-topic-deepdive">' +
+                '<div class="kn-pyq-topic-deepdive-label">📚 Comprehensive Topic Review — ' + esc(topicCtx.chapterTitle) + '</div>' +
+                '<p class="kn-pyq-expl-body">' + esc(topicCtx.overview) + '</p>' +
+                (studyLinkUrl
+                  ? '<div class="kn-pyq-study-cta-row"><a href="' + esc(studyLinkUrl) + '" target="_blank" rel="noopener noreferrer" class="kn-pyq-study-cta">📖 Open Full Chapter in Study Mode: ' + esc(topicCtx.chapterTitle) + ' ↗</a></div>'
+                  : '') +
+              '</div>'
+            : (studyLinkUrl ? '<div class="kn-pyq-study-cta-row" style="margin-top:10px;"><a href="' + esc(studyLinkUrl) + '" target="_blank" rel="noopener noreferrer" class="kn-pyq-study-cta">📖 Open Full Chapter in Study Mode: ' + esc(topicCtx.chapterTitle) + ' ↗</a></div>' : '')
+          ) +
         '</section>'
       );
     }

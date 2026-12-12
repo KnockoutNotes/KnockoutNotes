@@ -4007,5 +4007,55 @@ body:not(.dark) .kn-pyq-expl-section {
   }
 }
 
+/* Comprehensive Topic Deep-Dive Paragraph & Study Mode CTA */
+.kn-pyq-topic-deepdive {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: var(--pyq-accent-soft);
+  border: 1px solid var(--pyq-border-strong);
+}
+
+body:not(.dark) .kn-pyq-topic-deepdive {
+  background: rgba(240, 249, 255, 0.92);
+  border-color: rgba(2, 132, 199, 0.28);
+}
+
+.kn-pyq-topic-deepdive-label {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pyq-accent);
+  margin-bottom: 6px;
+}
+
+.kn-pyq-study-cta-row {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kn-pyq-study-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.kn-pyq-study-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+}
+
 
 
