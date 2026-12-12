@@ -339,8 +339,10 @@ async function run() {
 
     // Reload page and confirm persistence
     await reloadAndWait();
-    await delay(200);
-    await delay(250);
+    for (let w = 0; w < 20; w++) {
+      if (await evalJS(`!!document.querySelector('.kn-pyq-qcounter')`)) break;
+      await delay(200);
+    }
     const afterReload = await evalJS(`(() => ({
       counter: document.querySelector('.kn-pyq-qcounter')?.textContent?.trim(),
       hasBanner: !!document.querySelector('.kn-pyq-verified-banner'),
