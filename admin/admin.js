@@ -160,6 +160,7 @@ function switchView(viewName) {
     files: 'File & Asset Manager (R2)',
     regional: 'Regional Anaesthesia — Real Images',
     workstation: '3D Workstation Markers',
+    'pyq-audit': 'Medical Audit & PYQ Verification',
     subscribers: 'Subscribers Directory',
     email: 'Email Broadcasts & Delivery',
     pricing: 'Chapter Pricing & Commerce',
@@ -176,6 +177,7 @@ function switchView(viewName) {
   if (viewName === 'files') loadFiles();
   if (viewName === 'regional') loadRegionalImages();
   if (viewName === 'workstation' && typeof window.loadWorkstationAdmin === 'function') window.loadWorkstationAdmin();
+  if (viewName === 'pyq-audit') loadPyqAuditDashboard();
   if (viewName === 'subscribers') loadSubscribers();
   if (viewName === 'email') loadLogs();
   if (viewName === 'pricing') loadPricingData();
@@ -2471,5 +2473,227 @@ function formatDate(iso) {
   } catch (_) {
     return iso;
   }
+}
+
+// ==========================================
+// MEDICAL AUDIT DASHBOARD (PYQ EVIDENCE)
+// ==========================================
+const pyqAuditState = {
+  questions: [],
+  overrides: {},
+  logs: [],
+  activeQid: ''
+};
+
+function isAdminPyqItem(m) {
+  if (!m) return false;
+  if (['neet-ss-2025-recall', 'neet-ss-2024-recall', 'ini-ss-nov2025-recall', 'ini-cet-ss-2026-recall'].includes(m.sourceType)) return true;
+  return Array.isArray(m.tags) && m.tags.some(t => /NEET SS CC|INI SS CC|INI-CET SS|Recall/i.test(t));
+}
+
+function getAuditExamTag(m) {
+  if (m.sourceType === 'ini-cet-ss-2026-recall') return 'INI-CET-SS-2026';
+  if (m.sourceType === 'ini-ss-nov2025-recall') return 'INI-SS';
+  return 'NEET-SS';
+}
+
+async function loadPyqAuditDashboard() {
+  const tbody = document.getElementById('pyqAuditTableBody');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px;">Loading PYQ bank &amp; audit trail...</td></tr>';
+
+  try {
+    const [mcqRes, auditRes] = await Promise.all([
+      fetch('/criticalCare/mcqs.json'),
+      fetch('/api/admin/pyq-audit', { credentials: 'include' })
+    ]);
+    const mcqData = await mcqRes.json();
+    const auditData = auditRes.ok ? await auditRes.json() : { overrides: [], logs: [] };
+
+    const allMcqs = Array.isArray(mcqData) ? mcqData : (mcqData.mcqs || mcqData.questions || []);
+    pyqAuditState.questions = allMcqs.filter(isAdminPyqItem);
+    pyqAuditState.overrides = {};
+    (auditData.overrides || []).forEach(ov => { pyqAuditState.overrides[ov.question_id] = ov; });
+    pyqAuditState.logs = auditData.logs || [];
+
+    const chSel = document.getElementById('auditChapterFilter');
+    if (chSel && chSel.options.length <= 1) {
+      const chapters = [...new Set(pyqAuditState.questions.map(q => q.chapterId).filter(Boolean))].sort((a, b) => Number(a) - Number(b));
+      chapters.forEach(ch => {
+        const opt = document.createElement('option');
+        opt.value = String(ch);
+        opt.textContent = `Chapter ${ch}`;
+        chSel.appendChild(opt);
+      });
+    }
+
+    ['auditChapterFilter', 'auditExamFilter', 'auditStatusFilter', 'auditSearchInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.dataset.bound) {
+        el.dataset.bound = '1';
+        el.addEventListener(id === 'auditSearchInput' ? 'input' : 'change', renderPyqAuditTable);
+      }
+    });
+
+    bindAuditReviewActions();
+    renderPyqAuditTable();
+    renderPyqAuditLogs();
+  } catch (err) {
+    if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#ef4444;">Failed to load audit data: ${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+
+function getMergedAuditRow(q) {
+  const ov = pyqAuditState.overrides[q.id];
+  const status = (ov?.validation_status || q.validation_status || 'UNREVIEWED').toUpperCase();
+  const origAns = ov?.original_answer || q.original_answer || q.answer || '';
+  const valAns = ov?.validated_answer || q.validated_answer || origAns;
+  const notes = ov?.review_notes || q.review_notes || q.answer_verification_note || '';
+  return { q, status, origAns, valAns, notes, refs: Array.isArray(q.references) ? q.references : [] };
+}
+
+function renderPyqAuditTable() {
+  const counts = { total: 0, VERIFIED: 0, CLARIFICATION: 0, FLAGGED: 0, INCORRECT: 0, INSUFFICIENT: 0, UNREVIEWED: 0 };
+  const merged = pyqAuditState.questions.map(getMergedAuditRow);
+  merged.forEach(r => {
+    counts.total++;
+    if (r.status === 'VERIFIED') counts.VERIFIED++;
+    else if (r.status === 'VERIFIED WITH CLARIFICATION') counts.CLARIFICATION++;
+    else if (r.status === 'OUTDATED' || r.status === 'AMBIGUOUS') counts.FLAGGED++;
+    else if (r.status === 'INCORRECT ANSWER KEY') counts.INCORRECT++;
+    else if (r.status === 'INSUFFICIENT EVIDENCE') counts.INSUFFICIENT++;
+    else counts.UNREVIEWED++;
+  });
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+  setTxt('auditCountTotal', counts.total);
+  setTxt('auditCountVerified', counts.VERIFIED);
+  setTxt('auditCountClarification', counts.CLARIFICATION);
+  setTxt('auditCountFlagged', counts.FLAGGED);
+  setTxt('auditCountIncorrect', counts.INCORRECT);
+  setTxt('auditCountInsufficient', counts.INSUFFICIENT);
+  setTxt('auditCountUnreviewed', counts.UNREVIEWED);
+
+  const chF = document.getElementById('auditChapterFilter')?.value || 'all';
+  const exF = document.getElementById('auditExamFilter')?.value || 'all';
+  const stF = document.getElementById('auditStatusFilter')?.value || 'all';
+  const sqF = (document.getElementById('auditSearchInput')?.value || '').trim().toLowerCase();
+
+  const filtered = merged.filter(r => {
+    if (chF !== 'all' && String(r.q.chapterId) !== chF) return false;
+    if (exF !== 'all' && getAuditExamTag(r.q) !== exF) return false;
+    if (stF !== 'all' && r.status !== stF) return false;
+    if (sqF && !(r.q.id.toLowerCase().includes(sqF) || (r.q.question || '').toLowerCase().includes(sqF))) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('pyqAuditTableBody');
+  if (!tbody) return;
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px;">No questions match current filters.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.slice(0, 100).map(r => `
+    <tr>
+      <td><code>${escapeHtml(r.q.id)}</code></td>
+      <td>${escapeHtml(getAuditExamTag(r.q))} · Ch ${escapeHtml(String(r.q.chapterId || '—'))}</td>
+      <td style="max-width:320px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(r.q.question || '')}</td>
+      <td><strong>${escapeHtml(r.origAns)}</strong></td>
+      <td><strong>${escapeHtml(r.valAns)}</strong></td>
+      <td><span class="badge">${escapeHtml(r.status)}</span></td>
+      <td>${r.refs.length}</td>
+      <td><button type="button" class="btn-secondary" onclick="openPyqAuditReview(${safeJsArg(r.q.id)})">Review</button></td>
+    </tr>
+  `).join('');
+}
+
+window.openPyqAuditReview = function(encodedId) {
+  const qid = decodeURIComponent(encodedId || '');
+  const q = pyqAuditState.questions.find(item => item.id === qid);
+  if (!q) return;
+  const row = getMergedAuditRow(q);
+  pyqAuditState.activeQid = qid;
+
+  const drawer = document.getElementById('pyqAuditReviewDrawer');
+  if (drawer) drawer.style.display = 'block';
+  document.getElementById('auditReviewTitle').textContent = `Review ${q.id} (${getAuditExamTag(q)})`;
+  document.getElementById('auditReviewStem').textContent = q.question || '';
+  document.getElementById('auditOrigAns').value = row.origAns;
+  document.getElementById('auditValAns').value = row.valAns;
+  document.getElementById('auditNewStatus').value = row.status;
+  document.getElementById('auditNotesInput').value = row.notes;
+  document.getElementById('auditRefsPreview').innerHTML = row.refs.length
+    ? `<strong>Attached References (${row.refs.length}):</strong> ` + row.refs.map(rf => escapeHtml(`${rf.title || ''} (${rf.year || ''})`)).join(' · ')
+    : '<em>No structured references attached in mcqs.json for this question yet.</em>';
+  drawer?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+
+function bindAuditReviewActions() {
+  const submitReview = async (action, forcedStatus) => {
+    const q = pyqAuditState.questions.find(item => item.id === pyqAuditState.activeQid);
+    if (!q) return;
+    const status = forcedStatus || document.getElementById('auditNewStatus').value;
+    const valAns = document.getElementById('auditValAns').value.trim().toUpperCase();
+    const origAns = document.getElementById('auditOrigAns').value.trim().toUpperCase();
+    const notes = document.getElementById('auditNotesInput').value.trim();
+
+    const res = await fetch('/api/admin/pyq-audit/review', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question_id: q.id,
+        action,
+        previous_status: getMergedAuditRow(q).status,
+        validation_status: status,
+        original_answer: origAns,
+        proposed_answer: valAns,
+        validated_answer: action === 'reject' ? origAns : valAns,
+        review_notes: notes,
+        references: q.references || []
+      })
+    });
+    if (res.ok) {
+      await loadPyqAuditDashboard();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      alert(err.error || 'Failed to save audit review.');
+    }
+  };
+
+  const approveBtn = document.getElementById('auditApproveBtn');
+  if (approveBtn && !approveBtn.dataset.bound) {
+    approveBtn.dataset.bound = '1';
+    approveBtn.addEventListener('click', () => submitReview('approve', 'VERIFIED'));
+  }
+  const saveBtn = document.getElementById('auditSaveStatusBtn');
+  if (saveBtn && !saveBtn.dataset.bound) {
+    saveBtn.dataset.bound = '1';
+    saveBtn.addEventListener('click', () => submitReview('set_status'));
+  }
+  const rejectBtn = document.getElementById('auditRejectBtn');
+  if (rejectBtn && !rejectBtn.dataset.bound) {
+    rejectBtn.dataset.bound = '1';
+    rejectBtn.addEventListener('click', () => submitReview('reject', 'AMBIGUOUS'));
+  }
+}
+
+function renderPyqAuditLogs() {
+  const body = document.getElementById('pyqAuditLogsBody');
+  if (!body) return;
+  if (!pyqAuditState.logs.length) {
+    body.innerHTML = '<tr><td colspan="6" style="text-align:center;">No audit actions recorded yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = pyqAuditState.logs.map(l => `
+    <tr>
+      <td>${escapeHtml(formatDate(l.created_at))}</td>
+      <td>${escapeHtml(l.admin_username)}</td>
+      <td><code>${escapeHtml(l.question_id)}</code></td>
+      <td>${escapeHtml(l.action)}</td>
+      <td>${escapeHtml(l.previous_status || 'UNREVIEWED')} → <strong>${escapeHtml(l.new_status)}</strong></td>
+      <td>${escapeHtml(l.review_notes || '—')}</td>
+    </tr>
+  `).join('');
 }
 

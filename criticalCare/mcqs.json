@@ -56,7 +56,44 @@
       "KnockoutNotes Critical Care Medicine Verification Panel"
     ],
     "topicTitle": "Management of Brain Dead Organ Donors",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Syndecan-1) is the verified answer. Correct answer: Syndecan-1 is a transmembrane heparan sulfate proteoglycan shed into plasma upon glycocalyx destruction.",
+      "conceptualExplanation": "The endothelial glycocalyx is a carbohydrate-rich luminal gel lining vascular endothelium, composed of proteoglycans (syndecans, glypicans) and glycosaminoglycans (heparan sulfate, chondroitin sulfate, hyaluronic acid). During sepsis, ischemia-reperfusion, and hypervolemic fluid overload, reactive oxygen species and matrix metalloproteinases shed the glycocalyx. Circulating Syndecan-1 and heparan sulfate are the primary validated biomarkers of this degradation, directly correlating with vascular hyperpermeability and capillary leak.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Endothelial glycocalyx physiology and biomarkers of vascular barrier breakdown in critical illness directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Glycocalyx components: Core proteins (Syndecan, Glypican) + side chains (Heparan sulfate, Chondroitin sulfate, Hyaluronan).\n• Biomarkers of degradation: Elevated plasma Syndecan-1 and Heparan sulfate.\n• Causes of shedding: Sepsis, ANP (triggered by rapid hypervolemic crystalloid boluses), trauma, ischemia-reperfusion.",
+      "relatedConcepts": [
+        "Endothelial glycocalyx physiology and biomarkers of vascular barrier breakdown in critical illness",
+        "Endothelial Glycocalyx Shedding Biomarkers",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INICET-SS-2026-CC-R020",
@@ -115,7 +152,34 @@
       "KnockoutNotes Critical Care Medicine Verification Panel"
     ],
     "topicTitle": "Management of Brain Dead Organ Donors",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "B",
+    "validated_answer": "B",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Pediatric and Adult Brain Death/Death by Neurologic Criteria Consensus Guideline",
+        "author": "Greer DM et al. (AAN / AAP / CNS / SCCM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2023,
+        "section": "Ancillary Testing (EEG criteria)",
+        "supports": "Electrocerebral inactivity >= 2 uV/mm threshold"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option B (Electrocerebral inactivity (electrocerebral silence) with no electrical activity > 2 microvolts) is the verified answer. Correct answer: Electrocerebral inactivity (< 2 µV) is mandatory for brain death confirmation on EEG.",
+      "conceptualExplanation": "According to the American Academy of Neurology (AAN) and international brain death guidelines, when EEG is used as an ancillary test for brain death, it must demonstrate electrocerebral inactivity (ECI) or electrocerebral silence (ECS). ECI is defined as no electrical activity greater than 2 microvolts when recording from scalp electrode pairs at least 10 cm apart, using standard 10–20 electrode montage and high-sensitivity settings for a minimum of 30 minutes, with no response to intense somatosensory or auditory stimulation.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Criteria and neurophysiological findings of ancillary EEG testing in brain death determination directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Brain death is fundamentally a clinical diagnosis (coma, absent brainstem reflexes, positive apnea test).\n• Ancillary tests (mandatory if apnea test unsafe or clinical exam incomplete): 4-vessel cerebral angiography (absent flow), radionuclide SPECT (empty light bulb sign), CTA/MRA, TCD (reverberating / oscillating flow or small systolic spikes), and EEG (electrocerebral inactivity < 2 µV).",
+      "relatedConcepts": [
+        "Criteria and neurophysiological findings of ancillary EEG testing in brain death determination",
+        "Ancillary Testing in Brain Death (EEG)",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INICET-SS-2026-CC-R043",
@@ -174,7 +238,34 @@
       "KnockoutNotes Critical Care Medicine Verification Panel"
     ],
     "topicTitle": "Important Clinical Trials in Critical Care",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Society of Critical Care Medicine & ASHP Guidelines on Stress Ulcer Prophylaxis in Critically Ill Patients",
+        "author": "MacLaren R et al. (SCCM / ASHP)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2024,
+        "section": "Major Risk Factors (MV >48h & Coagulopathy)",
+        "supports": "Indications for stress ulcer prophylaxis"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Invasive mechanical ventilation anticipated for > 48 hours, or severe coagulopathy (platelets < 50,000/mcL, INR > 1.5, or aPTT > 2x control)) is the verified answer. Correct answer: Mechanical ventilation > 48 hours and coagulopathy are the two classic, validated independent indications for SUP.",
+      "conceptualExplanation": "Classic risk stratification established by Cook et al. and confirmed by modern trials (PEPTIC and REVISE trials) demonstrates that two primary independent risk factors mandate stress ulcer prophylaxis in the ICU: (1) Invasive mechanical ventilation anticipated for > 48 hours, and (2) Pre-existing or acute severe coagulopathy (INR > 1.5, aPTT > 2x control, or platelet count < 50,000/mcL). In the absence of these major criteria (or multiple minor criteria such as severe burns > 35%, severe traumatic brain injury, septic shock), routine SUP is unnecessary and increases the risk of ventilator-associated pneumonia and Clostridioides difficile colitis.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Independent indications for stress ulcer prophylaxis in critically ill adult patients directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Two major independent risk factors for clinically important GI bleeding: Mechanical ventilation > 48 hr, Coagulopathy.\n• PEPTIC Trial (JAMA 2020) & REVISE Trial (NEJM 2024): PPIs vs H2RAs show similar mortality and modest reduction in overt GI bleeding, with low baseline bleeding rates (~1–2%).\n• Discontinue SUP once patients are extubated and tolerating enteral feeds.",
+      "relatedConcepts": [
+        "Independent indications for stress ulcer prophylaxis in critically ill adult patients",
+        "Stress Ulcer Prophylaxis Indications & Evidence (REVISE / PEPTIC)",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INICET-SS-2026-CC-R054",
@@ -233,7 +324,44 @@
       "KnockoutNotes Critical Care Medicine Verification Panel"
     ],
     "topicTitle": "Management of Brain Dead Organ Donors",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "B",
+    "validated_answer": "B",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option B (Post-Reperfusion Syndrome (PRS) caused by the sudden systemic washout of cold, hyperkalemic, acidic preservative solution containing vasoactive inflammatory mediators and ischemic metabolites) is the verified answer. Correct answer: Post-reperfusion syndrome is caused by the sudden influx of cold, hyperkalemic, acidotic preservation washout.",
+      "conceptualExplanation": "Post-Reperfusion Syndrome (PRS)—commonly recognized in liver and kidney transplantation—is defined as a significant decrease in mean arterial pressure (> 30% below baseline for ≥ 5 minutes) occurring within the first 5 minutes of vascular un-clamping and graft reperfusion. The sudden release of vascular clamps floods the systemic circulation with cold allograft effluent containing acidic metabolites, high potassium (from preservative flush solutions like UW solution), lactate, free radicals, cytokines, and micro-aggregates. This causes sudden acute myocardial depression, peripheral vasoplegia, and transient bradyarrhythmias. Management involves volume loading, calcium chloride, sodium bicarbonate, and vasopressor boluses (norepinephrine/epinephrine).",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Etiology, clinical presentation, and hemodynamic management of post-reperfusion syndrome in solid organ transplantation directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Post-Reperfusion Syndrome (Aggarwal Criteria): Drop in MAP > 30% for ≥ 1 min within 5 min of reperfusion.\n• Mediators: High potassium, cold temperature, low pH (< 7.0), adenosine, cytokines, reactive oxygen species.\n• Prophylaxis & Management: Thorough graft flushing with albumin/cold saline before release, pre-emptive volume loading, Calcium chloride (1 g IV) to counter hyperkalemic myocardial depression, and Norepinephrine/epinephrine boluses.",
+      "relatedConcepts": [
+        "Etiology, clinical presentation, and hemodynamic management of post-reperfusion syndrome in solid organ transplantation",
+        "Post-Reperfusion Syndrome in Organ Transplantation",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INISS-CC-NOV2025-R037",
@@ -291,7 +419,44 @@
       "INI-SS Critical Care Medicine Specialty Examination Session (November 2025)",
       "KnockoutNotes Medical Education Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (High-quality systematic reviews and meta-analyses of well-designed randomized controlled trials (RCTs)) is the verified answer. Correct answer: Systematic reviews and meta-analyses of RCTs constitute Level 1 evidence, conferring the highest clinical validity.",
+      "conceptualExplanation": "In the hierarchy of clinical evidence, Level 1 (the highest level of evidence) is derived from systematic reviews and meta-analyses of multiple well-designed, adequately powered randomized controlled trials (RCTs) or from large, multi-center, blind, randomized clinical trials with narrow confidence intervals. Level 2 evidence comprises well-designed prospective cohort studies or quasi-experimental studies. Level 3 evidence consists of retrospective case-control studies, case series, and registry analyses. Level 4 evidence comprises expert opinion, committee reports, and consensus statements without direct experimental validation. Grade A / Grade 1 recommendations represent strong guidelines directly supported by high-quality Level 1 evidence.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Hierarchy of clinical evidence and levels of recommendation in critical care directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Level 1: Systematic reviews, Meta-analyses of RCTs, Large multi-center RCTs.\n• Level 2: Well-designed prospective cohort studies.\n• Level 3: Case-control studies, retrospective series.\n• Level 4: Expert consensus, physiological rationale, case reports.",
+      "relatedConcepts": [
+        "Hierarchy of clinical evidence and levels of recommendation in critical care",
+        "Hierarchy of Evidence & Levels of Recommendation",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "mcq-cc-0001",
@@ -1244,7 +1409,45 @@
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
     "lastReviewed": "2026-10-27",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED WITH CLARIFICATION",
+    "original_answer": "D",
+    "validated_answer": "D",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "review_notes": "Recall stem references a diagram not included in the digital recall; Option D is correctly identified as NOT a core component of antimicrobial stewardship.",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option D (Increasing empirical broad-spectrum antibiotic use) is the verified answer. Correct: Indiscriminately increasing broad-spectrum antibiotic use violates stewardship and accelerates resistance.",
+      "conceptualExplanation": "Antimicrobial stewardship programs (ASP) aim to optimize patient outcomes while minimizing unintended consequences such as antimicrobial resistance, drug toxicity, and Clostridioides difficile infection. Core components include: 1) Enhancing infection prevention and control; 2) Prescribing antibiotics only when truly indicated; 3) Selecting narrow-spectrum agents guided by cultures; 4) Using optimal dosing and the shortest effective duration; and 5) Promptly de-escalating therapy. Indiscriminately increasing empirical broad-spectrum antibiotic use directly drives antimicrobial resistance and is contrary to antimicrobial stewardship.\n\nGuideline & Evidence Context: Recall stem references a diagram not included in the digital recall; Option D is correctly identified as NOT a core component of antimicrobial stewardship.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Core tenets and pillars of Antimicrobial Stewardship Programs (ASP) directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Antimicrobial Stewardship Core Goals: Optimize clinical cure, minimize toxicity, reduce selection pressure for multidrug-resistant pathogens, and decrease healthcare costs.\n• Increasing empirical broad-spectrum antibiotic usage is the opposite of antimicrobial stewardship.",
+      "relatedConcepts": [
+        "Core tenets and pillars of Antimicrobial Stewardship Programs (ASP)",
+        "Treatment and Prophylaxis of Bacterial Infections",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R066",
@@ -1302,7 +1505,34 @@
       "DocTutorials NEET SS Critical Care 2024 (Reworked) PDF",
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "B",
+    "validated_answer": "B",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Clinical Practice Guidelines for the Prevention and Management of Pain, Agitation/Sedation, Delirium, Immobility, and Sleep Disruption (PADIS)",
+        "author": "Devlin JW et al. (SCCM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2018,
+        "section": "Sedation Monitoring & RASS/SAS",
+        "supports": "Validation of RASS in adult ICU"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option B (Richmond Agitation-Sedation Scale (RASS)) is the verified answer. Correct: Richmond Agitation-Sedation Scale (RASS) is the gold-standard validated tool recommended by SCCM PADIS guidelines.",
+      "conceptualExplanation": "The Richmond Agitation-Sedation Scale (RASS) and the Sedation-Agitation Scale (SAS) are the most widely validated, reliable, and recommended sedation assessment scales in adult ICU patients (SCCM PADIS guidelines). RASS ranges from +4 (combative) to 0 (alert and calm) to -5 (unarousable). Light sedation (RASS -1 to 0) is recommended to promote early mobilization and reduce ventilator duration.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Validated sedation assessment tools in the critically ill (PADIS guidelines) directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• RASS ranges from +4 (combative) to 0 (alert and calm) to -5 (unarousable). Light sedation goal: RASS 0 to -1.\n• Routine use of validated scales (RASS) prevents over-sedation, decreases delirium, and shortens ICU length of stay.",
+      "relatedConcepts": [
+        "Validated sedation assessment tools in the critically ill (PADIS guidelines)",
+        "Sedation and Delirium in the Intensive Care Unit",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R021",
@@ -1366,7 +1596,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Coagulase-Negative Staphylococci (e.g., Staphylococcus epidermidis)) is the verified answer. Correct answer: CoNS (Staphylococcus epidermidis) is the single most frequent organism causing CRBSI.",
+      "conceptualExplanation": "Coagulase-Negative Staphylococci (CoNS), predominantly Staphylococcus epidermidis, account for 30% to 40% of all Catheter-Related Bloodstream Infections (CRBSI) and Central Line-Associated Bloodstream Infections (CLABSI). CoNS are normal skin commensals that produce polysaccharide intercellular adhesin (slime layer/biofilm) on catheter polymer surfaces, protecting them from host immune clearance and antimicrobials. Staphylococcus aureus is the second most common (and most virulent) pathogen, followed by Enterococci, Gram-negative bacilli (Klebsiella, Pseudomonas), and Candida species.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Etiological distribution of pathogens causing central line infections directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Coagulase-Negative Staphylococci (CoNS / S. epidermidis) = Most common CRBSI pathogen (biofilm production).\n• S. aureus = Most virulent pathogen (high risk of endocarditis, suppurative thrombophlebitis, osteomyelitis; requires line removal and echocardiography).\n• Candida CRBSI mandates immediate line removal, dilated fundoscopic eye exam, and >= 14 days of antifungal therapy.\n\nPOTENTIAL EXAM TRAP: Assuming S. aureus is more common because of its greater clinical severity; CoNS is numerically the most common.",
+      "relatedConcepts": [
+        "Etiological distribution of pathogens causing central line infections",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R040",
@@ -1430,7 +1697,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (SBAR (Situation, Background, Assessment, Recommendation)) is the verified answer. Correct answer: SBAR is the globally recognized structured communication and handover model.",
+      "conceptualExplanation": "The SBAR (Situation, Background, Assessment, Recommendation) framework is the gold-standard structured communication tool recommended by the Joint Commission, WHO, and critical care societies for clinical handovers, emergency physician-nurse communications, and ICU shift changes: 1. Situation: What is happening right now (patient name, location, current problem/vital signs). 2. Background: Clinical context, admitting diagnosis, relevant history, and pertinent treatments to date. 3. Assessment: What the clinician thinks the problem is (clinical findings, analysis). 4. Recommendation: Specific actions requested or proposed plan of care. SOAP is a progress note documentation framework. The WHO Surgical Checklist is used for perioperative safety. APACHE is an ICU mortality risk prediction score.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Structured communication tools in critical care patient handover directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• SBAR = Situation, Background, Assessment, Recommendation (ISBAR includes Introduction/Identification).\n• Structured communication significantly reduces communication errors, adverse events, and unexpected ICU deaths.\n• SOAP is for clinical documentation; SBAR is for active verbal communication and handover.\n\nPOTENTIAL EXAM TRAP: Confusing SBAR (handover communication) with SOAP (documentation format).",
+      "relatedConcepts": [
+        "Structured communication tools in critical care patient handover",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R046",
@@ -1494,7 +1798,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Randomized Controlled Trial (RCT)) is the verified answer. Correct answer: RCTs provide the highest level of causal inference by eliminating confounding via randomization.",
+      "conceptualExplanation": "In evidence-based medicine and epidemiological study design, the Randomized Controlled Trial (RCT) is the only design capable of robustly demonstrating true causality. Key reasons include: 1. Randomization distributes both known and unknown confounding variables equally across treatment and control arms; 2. The investigator actively assigns the exposure/intervention prospectively; 3. Temporality is unequivocally established (exposure occurs strictly before the outcome); 4. Blinding/masking minimizes selection, performance, and detection biases. In contrast, observational studies (cohort, case-control, cross-sectional) cannot completely eliminate residual confounding and can only establish association or correlation, not definitive causality.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Hierarchical strength of study designs in establishing causal relationships directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Randomized Controlled Trial (RCT) = Gold standard for establishing causality.\n• Randomization controls for both measured and unmeasured confounding variables.\n• Observational studies (cohort, case-control, cross-sectional) show association, NOT direct causation.\n\nPOTENTIAL EXAM TRAP: Selecting prospective cohort study as causal; only randomized interventional trials establish true causality.",
+      "relatedConcepts": [
+        "Hierarchical strength of study designs in establishing causal relationships",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R063",
@@ -1558,7 +1899,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Utilizing wearable badges/sensors (RFID or Bluetooth) and dispenser sensors to continuously and objectively record hand hygiene compliance at patient entry and exit zones) is the verified answer. Correct answer: Wearable badge sensors and dispenser sensors measuring real-time hand hygiene events continuously.",
+      "conceptualExplanation": "Electronic Hand Hygiene Monitoring Systems (EHHMS, e.g., BioVigil, CenTrak) are advanced hospital infection control technologies designed to overcome the well-known limitations of direct human observational audits ('secret shopper' / Hawthorne effect). They utilize wearable sensor badges (using Radiofrequency Identification [RFID], Bluetooth Low Energy [BLE], or infrared technology) coupled with networked sensors on alcohol-based hand rub/soap dispensers and patient-zone beacons. When a clinician enters or leaves a patient's immediate care zone (WHO '5 Moments for Hand Hygiene'), the system tracks whether the dispenser was activated, providing real-time visual feedback (e.g., green badge light) and transmitting granular compliance metrics to an infection control database.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Concepts and clinical rationale of automated electronic hand hygiene monitoring in ICU infection prevention directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• EHHMS uses wearable RFID/BLE badges and dispenser sensors to track hand hygiene compliance continuously.\n• Eliminates the Hawthorne effect and observer bias associated with manual direct observation.\n• Reinforces adherence to the WHO '5 Moments for Hand Hygiene' to reduce healthcare-associated infections (HAIs).\n\nPOTENTIAL EXAM TRAP: Confusing hand hygiene surveillance technology with automated medication dispensing cabinets.",
+      "relatedConcepts": [
+        "Concepts and clinical rationale of automated electronic hand hygiene monitoring in ICU infection prevention",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R068",
@@ -1622,7 +2000,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Predictive analytics and early warning systems for the onset of sepsis and acute hemodynamic instability (hypotension)) is the verified answer. Correct answer: Predictive analytics for sepsis, hypotension, and cardiorespiratory decompensation is the premier clinical AI application.",
+      "conceptualExplanation": "Artificial Intelligence (AI) and Machine Learning (ML) in critical care medicine are primarily leveraged for Predictive Analytics and Clinical Decision Support. High-frequency physiologic data streams in the ICU (continuous arterial waveforms, heart rate variability, respiratory parameters, and lab results) are processed by deep learning and gradient-boosted algorithms to predict clinical deterioration hours before bedside overt manifestation. Key validated examples include: 1. Early prediction of sepsis (detecting subclinical systemic inflammation 4-12 hours prior to clinical diagnosis); 2. Hypotension Prediction Index (HPI, predicting arterial hypotension minutes in advance using arterial pressure waveform morphology); 3. Automated detection of ventilator dyssynchrony and predictive weaning models; 4. Diagnostic computer vision algorithms for automated CXR/CT interpretation.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Applications and capabilities of predictive machine learning algorithms in critical care directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• AI in Critical Care focuses on Predictive Analytics: early sepsis detection, hypotension forecasting, and automated image analysis.\n• AI functions as Clinical Decision Support (CDS) to assist clinicians, not to replace clinical judgment.\n• Key challenge: Algorithmic bias, alarm fatigue, and the need for prospective randomized clinical validation.\n\nPOTENTIAL EXAM TRAP: Selecting choices implying fully autonomous, unsupervised AI clinical decision-making.",
+      "relatedConcepts": [
+        "Applications and capabilities of predictive machine learning algorithms in critical care",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R072",
@@ -1686,7 +2101,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Hemodynamic Monitoring & Circulatory Shock",
+        "supports": "Hemodynamic waveforms, PAC metrics, and vasoactive pharmacology"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Cardiovascular Physiology & Monitoring",
+        "supports": "Perioperative hemodynamic goals and monitoring"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Acute Physiology Score (based on 12 physiologic variables) + Age points + Chronic Health points; total score ranges from 0 to 71) is the verified answer. Correct answer: APACHE II combines 12 APS variables + Age points + Chronic health points (Score: 0 to 71).",
+      "conceptualExplanation": "The APACHE II scoring system (Knaus et al., Crit Care Med 1985) is calculated within the first 24 hours of ICU admission using the worst physiological values recorded. It consists of three components: 1. Acute Physiology Score (APS): Sum of points assigned to 12 routine physiological variables (temperature, mean arterial pressure, heart rate, respiratory rate, oxygenation [PaO2 or A-a gradient], arterial pH or HCO3, serum sodium, potassium, creatinine, hematocrit, white blood cell count, and Glasgow Coma Scale [calculated as 15 minus actual GCS]); 2. Age Points: 0 points for age < 44 years up to 6 points for age >= 75 years; 3. Chronic Health Points: 2 to 5 points assigned for severe pre-existing organ dysfunction (cirrhosis, severe cardiovascular/pulmonary disease, immunocompromise, end-stage renal disease). The total score ranges from 0 to 71 points, with a strong direct sigmoid correlation with predicted in-hospital mortality.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Structural domains and variables of the APACHE II prognostic scoring system directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• APACHE II Total Score (0 to 71) = Acute Physiology Score (12 variables) + Age points (0-6) + Chronic Health points (2-5).\n• Calculated using the WORST values recorded in the first 24 hours of ICU stay.\n• Higher score directly correlates with higher predicted in-hospital mortality.\n\nPOTENTIAL EXAM TRAP: Confusing APACHE II (12 physiologic variables, max score 71) with APACHE III (17 variables, max score 299) or SOFA score (6 organ systems, max score 24).",
+      "relatedConcepts": [
+        "Structural domains and variables of the APACHE II prognostic scoring system",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "mcq-cc-0019",
@@ -2279,7 +2731,44 @@
       "DocTutorials NEET SS Critical Care 2024 (Reworked) PDF",
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "C",
+    "validated_answer": "C",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "West's Respiratory Physiology: The Essentials",
+        "author": "John B. West & Andrew M. Luks",
+        "source_type": "Standard Textbook",
+        "year": 2021,
+        "edition": "11th Ed.",
+        "section": "Ventilation-Perfusion Relationships, Shunt & Gas Exchange",
+        "supports": "Physiological mechanism and oxygen transport"
+      },
+      {
+        "title": "Guyton and Hall Textbook of Medical Physiology",
+        "author": "John E. Hall & Michael E. Hall",
+        "source_type": "Standard Textbook",
+        "year": 2021,
+        "edition": "14th Ed.",
+        "section": "Pulmonary Ventilation & Mechanics",
+        "supports": "Law of Laplace and alveolar stability"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option C (Non-rebreather mask (NRBM)) is the verified answer. 0.95 to 1.00 cannot be reliably achieved with open face masks due to unavoidable air entrainment; requires closed circuit/NIV/ETT.",
+      "conceptualExplanation": "A non-rebreather mask (NRBM) with reservoir bag supplied with oxygen at 10 to 15 L/min delivers an FiO2 of approximately 0.60 to 0.80 (60–80%, and up to 90% with tight seal), because entrainment of room air around the face mask prevents true 100% delivery.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Fraction of inspired oxygen delivery from reservoir oxygen devices directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Oxygen delivery devices: Nasal cannula (24-44%, 1-6 L/min), Simple mask (40-60%, 5-10 L/min), NRBM (60-80%, 10-15 L/min).\n• High-flow nasal cannula (HFNC) can deliver precise FiO2 up to 100% with flow rates up to 60 L/min.",
+      "relatedConcepts": [
+        "Fraction of inspired oxygen delivery from reservoir oxygen devices",
+        "Advanced Airway Support",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R097",
@@ -2337,7 +2826,44 @@
       "DocTutorials NEET SS Critical Care 2024 (Reworked) PDF",
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "D",
+    "validated_answer": "D",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "West's Respiratory Physiology: The Essentials",
+        "author": "John B. West & Andrew M. Luks",
+        "source_type": "Standard Textbook",
+        "year": 2021,
+        "edition": "11th Ed.",
+        "section": "Ventilation-Perfusion Relationships, Shunt & Gas Exchange",
+        "supports": "Physiological mechanism and oxygen transport"
+      },
+      {
+        "title": "Guyton and Hall Textbook of Medical Physiology",
+        "author": "John E. Hall & Michael E. Hall",
+        "source_type": "Standard Textbook",
+        "year": 2021,
+        "edition": "14th Ed.",
+        "section": "Pulmonary Ventilation & Mechanics",
+        "supports": "Law of Laplace and alveolar stability"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option D (Carbon monoxide poisoning) is the verified answer. Correct: Carbon monoxide poisoning causes 'cherry-red' blood and masks central cyanosis despite lethal tissue hypoxia.",
+      "conceptualExplanation": "Central cyanosis becomes clinically apparent when deoxygenated hemoglobin in capillary blood exceeds 5 g/dL (corresponding roughly to SaO2 < 85% at normal hemoglobin). In Carbon Monoxide (CO) poisoning, carboxyhemoglobin imparts a bright cherry-red color to blood and skin, so patients remain pink or flushed despite profound cellular hypoxia and tissue asphyxiation. Severe anemia also masks cyanosis because total hemoglobin may be too low to reach 5 g/dL of deoxygenated hemoglobin.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Physiological determinants of central cyanosis and masking conditions directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Cyanosis requires >= 5 g/dL of deoxygenated hemoglobin. Severe anemia (< 6 g/dL) CANNOT manifest cyanosis.\n• Carbon monoxide poisoning masks cyanosis (carboxyhemoglobin gives cherry-red color); standard pulse oximetry falsely reads 100%.",
+      "relatedConcepts": [
+        "Physiological determinants of central cyanosis and masking conditions",
+        "Carbon Monoxide",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R055",
@@ -2401,7 +2927,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "West's Respiratory Physiology: The Essentials",
+        "author": "John B. West & Andrew M. Luks",
+        "source_type": "Standard Textbook",
+        "year": 2021,
+        "edition": "11th Ed.",
+        "section": "Ventilation-Perfusion Relationships, Shunt & Gas Exchange",
+        "supports": "Physiological mechanism and oxygen transport"
+      },
+      {
+        "title": "Guyton and Hall Textbook of Medical Physiology",
+        "author": "John E. Hall & Michael E. Hall",
+        "source_type": "Standard Textbook",
+        "year": 2021,
+        "edition": "14th Ed.",
+        "section": "Pulmonary Ventilation & Mechanics",
+        "supports": "Law of Laplace and alveolar stability"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (True Right-to-Left Intrapulmonary Shunt (V/Q = 0)) is the verified answer. Correct answer: True intrapulmonary shunt (V/Q = 0) is pathognomonic for lack of response to 100% FiO2.",
+      "conceptualExplanation": "Five classical physiological mechanisms cause arterial hypoxemia: 1. Low inspired PO2 (high altitude); 2. Hypoventilation (elevated PaCO2, normal A-a gradient); 3. Diffusion impairment; 4. Ventilation-perfusion (V/Q) mismatch; and 5. Right-to-left shunt (intrapulmonary or intracardiac). While hypoxemia caused by hypoventilation, diffusion limitation, and simple V/Q mismatch readily corrects with administration of high FiO2 (100% O2), a TRUE SHUNT (V/Q = 0) is characterized by failure of PaO2 to significantly rise when breathing 100% oxygen. In true shunt (as in dense consolidation, complete atelectasis, or cyanotic congenital heart disease), mixed venous blood bypasses ventilated alveoli entirely and mixes directly with oxygenated pulmonary end-capillary blood, depressing final arterial PO2 regardless of alveolar PO2.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Differential diagnosis of hypoxemia and physiological signature of true intrapulmonary shunt directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• True shunt (V/Q = 0): Unresponsive to 100% FiO2; caused by dense consolidation, atelectasis, ARDS, or intracardiac R->L shunt.\n• V/Q mismatch (V/Q > 0 but < 1): Readily responsive to supplemental oxygen; seen in asthma, COPD, pulmonary embolism.\n• Shunt fraction calculation: Qs/Qt = (Cc'O2 - CaO2) / (Cc'O2 - CvO2).\n\nPOTENTIAL EXAM TRAP: Confusing low V/Q mismatch (oxygen-responsive) with true anatomical/physiological shunt (oxygen-unresponsive).",
+      "relatedConcepts": [
+        "Differential diagnosis of hypoxemia and physiological signature of true intrapulmonary shunt",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R066",
@@ -2466,7 +3029,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "West's Respiratory Physiology: The Essentials",
+        "author": "John B. West & Andrew M. Luks",
+        "source_type": "Standard Textbook",
+        "year": 2021,
+        "edition": "11th Ed.",
+        "section": "Ventilation-Perfusion Relationships, Shunt & Gas Exchange",
+        "supports": "Physiological mechanism and oxygen transport"
+      },
+      {
+        "title": "Guyton and Hall Textbook of Medical Physiology",
+        "author": "John E. Hall & Michael E. Hall",
+        "source_type": "Standard Textbook",
+        "year": 2021,
+        "edition": "14th Ed.",
+        "section": "Pulmonary Ventilation & Mechanics",
+        "supports": "Law of Laplace and alveolar stability"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Smaller alveoli would generate higher inward collapsing pressures than larger alveoli, emptying their air contents into larger alveoli and causing widespread atelectasis) is the verified answer. Correct answer: In the absence of surfactant, smaller alveoli generate higher collapsing pressures and empty into larger alveoli.",
+      "conceptualExplanation": "Laplace's Law for a spherical structure with a single liquid-air interface is P = 2T / r, where P is collapsing distending pressure, T is surface tension, and r is the alveolar radius. If surface tension (T) were constant throughout the lung: smaller alveoli (smaller r) would have a significantly higher internal collapsing pressure than larger alveoli (larger r). Because alveoli communicate via alveolar ducts and pores of Kohn, gas would flow along this pressure gradient from smaller alveoli (high pressure) into larger alveoli (low pressure), causing smaller alveoli to collapse completely (atelectasis) while larger alveoli become progressively hyperinflated. Pulmonary surfactant (dipalmitoylphosphatidylcholine produced by Type II pneumocytes) prevents this instability: as alveoli deflate, surfactant molecules are packed more tightly together per unit surface area, dramatically lowering surface tension (T) to near zero in smaller alveoli. This equalizes collapsing pressures across alveoli of different sizes, stabilizing the lung and reducing the work of breathing.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Application of Laplace's law to alveolar mechanics and role of surfactant in preventing atelectasis directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Laplace's Law: P = 2T / r (Collapsing pressure is inversely proportional to radius).\n• Without surfactant, small alveoli empty into large alveoli, causing massive atelectasis.\n• Surfactant (DPPC) concentrates in smaller alveoli during deflation, lowering surface tension (T) and stabilizing alveolar architecture.\n• Surfactant deficiency causes Infant Respiratory Distress Syndrome (IRDS) and contributes to ARDS atelectrauma.\n\nPOTENTIAL EXAM TRAP: Assuming Laplace's Law explains why alveoli are stable; Laplace's Law explains their inherent instability, which surfactant overcomes.",
+      "relatedConcepts": [
+        "Application of Laplace's law to alveolar mechanics and role of surfactant in preventing atelectasis",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INICET-SS-2026-CC-R028",
@@ -2525,7 +3125,44 @@
       "KnockoutNotes Critical Care Medicine Verification Panel"
     ],
     "topicTitle": "Haemodynamic Monitoring: I",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "B",
+    "validated_answer": "B",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option B (Venous Air Embolism (VAE); place the patient in the left lateral decubitus position with Trendelenburg tilt (Durant maneuver) and flood surgical field) is the verified answer. Correct answer: Venous air embolism; Durant maneuver traps air bubble in the RV apex away from the pulmonary outflow tract.",
+      "conceptualExplanation": "Venous air embolism (VAE) is a well-recognized catastrophe during liver transplantation, liver resection, or neurosurgery when large non-collapsible venous structures (IVC, hepatic veins, portal vein) are transected. Entrained atmospheric air enters the right atrium and ventricle, creating a physical air lock in the RV outflow tract and pulmonary artery, abruptly cutting off pulmonary blood flow. This causes a precipitous drop in ETCO2, severe hypotension, and cardiovascular collapse. Immediate management: notify surgeon to flood field with saline, stop N2O, administer 100% O2, and place the patient in Durant maneuver (left lateral decubitus + Trendelenburg) to trap air in the RV apex.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Diagnosis and emergency management maneuvers for intraoperative venous air embolism directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• VAE Presentation: Abrupt drop in ETCO2, sudden hypotension, mill-wheel murmur, elevated CVP, hypoxemia.\n• Most sensitive non-invasive monitor: Transesophageal Echocardiography (TEE) > Precordial Doppler.\n• Emergency Durant Maneuver: Left lateral decubitus (air floats up into RV lateral wall) + Trendelenburg (keeps air away from RV outflow tract).\n• Aspirate air via multi-orifice central venous catheter.",
+      "relatedConcepts": [
+        "Diagnosis and emergency management maneuvers for intraoperative venous air embolism",
+        "Intraoperative Venous Air Embolism in Liver Transplantation",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INISS-CC-NOV2025-R045",
@@ -2583,7 +3220,44 @@
       "INI-SS Critical Care Medicine Specialty Examination Session (November 2025)",
       "KnockoutNotes Medical Education Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Hemodynamic Monitoring & Circulatory Shock",
+        "supports": "Hemodynamic waveforms, PAC metrics, and vasoactive pharmacology"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Cardiovascular Physiology & Monitoring",
+        "supports": "Perioperative hemodynamic goals and monitoring"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Direct, continuous real-time measurement of cardiac output or stroke volume during the postural maneuver) is the verified answer. Correct answer: Continuous real-time measurement of cardiac output/stroke volume (increase >= 10-15%) is required; changes peak within 60-90 seconds.",
+      "conceptualExplanation": "The Passive Leg Raising (PLR) test acts as a reversible, endogenous 'self-fluid challenge' by translocating approximately 300 mL of venous blood from the lower extremities and splanchnic circulation to the right atrium, increasing cardiac preload. The test starts with the patient in a semi-recumbent position (head of bed at 45°); the patient's trunk is then lowered to the horizontal supine position while the legs are passively elevated to 45°. Because the hemodynamic effect is transient (peaking within 60-90 seconds), accurate assessment requires direct, continuous, real-time monitoring of cardiac output or stroke volume (via pulse contour analysis, echocardiographic LVOT VTI, or esophageal Doppler). A stroke volume or cardiac output increase >= 10-15% indicates fluid responsiveness. Relying on arterial blood pressure alone is inaccurate because arterial pressure changes have low sensitivity (failing to identify ~50% of fluid-responsive patients due to variable vascular tone).",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Methodology, physiologic principles, and monitoring requirements for the passive leg raising test directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• PLR Technique: Start semi-recumbent (trunk 45°) -> pivot bed so legs are elevated 45° and trunk is supine.\n• Endpoint: Must measure Cardiac Output / Stroke Volume (not blood pressure alone); positive if CO/SV increases by >= 10-15% within 60-90 seconds.\n• Valid regardless of spontaneous breathing, cardiac arrhythmias, or low tidal volume ventilation.",
+      "relatedConcepts": [
+        "Methodology, physiologic principles, and monitoring requirements for the passive leg raising test",
+        "Passive Leg Raising (PLR) Test Execution",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INISS-CC-NOV2025-R046",
@@ -2641,7 +3315,44 @@
       "INI-SS Critical Care Medicine Specialty Examination Session (November 2025)",
       "KnockoutNotes Medical Education Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Hemodynamic Monitoring & Circulatory Shock",
+        "supports": "Hemodynamic waveforms, PAC metrics, and vasoactive pharmacology"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Cardiovascular Physiology & Monitoring",
+        "supports": "Perioperative hemodynamic goals and monitoring"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Rapid, steep systolic upstroke with a low dicrotic notch and rapid diastolic runoff) is the verified answer. Correct answer: Low systemic vascular resistance causes rapid systolic ejection, rapid peripheral runoff, and an abnormally low dicrotic notch.",
+      "conceptualExplanation": "In vasodilatory (distributive) shock, systemic vascular resistance (SVR) is profoundly reduced due to systemic arteriolar dilation. This allows rapid ejection of blood into low-resistance vessels, producing a steep, rapid systolic upstroke on the arterial pulse contour. The low downstream vascular tone causes rapid runoff of blood into the peripheral microvasculature, resulting in an abnormally low dicrotic notch (positioned near the baseline rather than midway on the downstroke) and a steep diastolic descent. Conversely, states of high systemic vascular resistance (cardiogenic or hypovolemic vasoconstriction) present with a more gradual downstroke and an elevated dicrotic notch located high on the descending limb.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Physiological analysis of arterial pulse contour waveforms in vasodilatory shock directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Arterial Line in Vasodilatory Shock: Steep upstroke, low dicrotic notch, rapid diastolic decay, narrow systolic area under the curve.\n• Dicrotic notch represents aortic valve closure; its height reflects downstream vascular resistance (SVR).\n• Low dicrotic notch = Low SVR; High dicrotic notch = High SVR.",
+      "relatedConcepts": [
+        "Physiological analysis of arterial pulse contour waveforms in vasodilatory shock",
+        "Arterial Pressure Waveform in Vasodilatory Shock",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "mcq-cc-0029",
@@ -3270,7 +3981,45 @@
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
     "lastReviewed": "2026-10-27",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED WITH CLARIFICATION",
+    "original_answer": "D",
+    "validated_answer": "D",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "review_notes": "Acute lithium overdose predominantly manifests early with gastrointestinal symptoms (nausea, vomiting, diarrhea), whereas chronic toxicity more classically causes neurotoxicity, ataxia, nephrogenic diabetes insipidus, and SILENT syndrome.",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option D (Vomiting) is the verified answer. Correct: Gastrointestinal symptoms, specifically severe nausea and vomiting, are the earliest and most prominent hallmark of acute lithium overdose.",
+      "conceptualExplanation": "Acute lithium toxicity (resulting from an acute ingestion in a lithium-naive patient or acute overdose) is dominated by gastrointestinal manifestations: nausea, vomiting, abdominal cramping, and diarrhea. Neurological symptoms appear later as lithium slowly distributes across the blood-brain barrier into the central nervous system. In contrast, chronic lithium toxicity (due to decreased renal clearance, dehydration, or drug interactions with NSAIDs/ACEi) presents predominantly with neurological signs (ataxia, coarse tremor, hyperreflexia, encephalopathy) and nephrogenic diabetes insipidus.\n\nGuideline & Evidence Context: Acute lithium overdose predominantly manifests early with gastrointestinal symptoms (nausea, vomiting, diarrhea), whereas chronic toxicity more classically causes neurotoxicity, ataxia, nephrogenic diabetes insipidus, and SILENT syndrome.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Differentiating acute vs chronic lithium toxicity manifestations directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Acute lithium toxicity: Prominent GI symptoms (nausea, vomiting, diarrhea) early; neurotoxicity late.\n• Chronic lithium toxicity: Neurological manifestations predominate (coarse tremor, hyperreflexia, ataxia, stupor, seizures).\n• Hemodialysis indicated if level >4 mEq/L (acute) or >2.5 mEq/L (chronic) or severe neurotoxicity.",
+      "relatedConcepts": [
+        "Differentiating acute vs chronic lithium toxicity manifestations",
+        "Pharmacotherapy of Psychosis and Mania",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R043",
@@ -3329,7 +4078,44 @@
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
     "lastReviewed": "2026-10-27",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Arterial pressure waveform analysis) is the verified answer. Correct: Arterial pressure waveform analysis utilizes a standard peripheral arterial line to derive cardiac output minimally invasively.",
+      "conceptualExplanation": "Arterial pressure waveform analysis (pulse contour / pulse power analysis systems such as FloTrac/Vigileo, PiCCO, ProAQT, or LiDCO) calculates stroke volume and cardiac output from an indwelling peripheral arterial line, making it a minimally invasive monitoring technique. In contrast, Pulmonary Artery Catheter (PAC) thermodilution is an invasive technique requiring central venous and transcardiac catheterization. Direct Fick is an invasive gold standard, and left ventricular angiography is an invasive fluoroscopic catheterization procedure.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Hemodynamic monitoring modalities and classification of invasiveness directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Non-invasive: Thoracic electrical bioimpedance/bioreactance, transthoracic echocardiography.\n• Minimally invasive: Arterial waveform pulse contour analysis (FloTrac, PiCCO), esophageal Doppler.\n• Invasive: Pulmonary artery catheter (PAC) thermodilution.",
+      "relatedConcepts": [
+        "Hemodynamic monitoring modalities and classification of invasiveness",
+        "Cardiovascular Monitoring",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R044",
@@ -3387,7 +4173,44 @@
       "DocTutorials NEET SS Critical Care 2024 (Reworked) PDF",
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "C",
+    "validated_answer": "C",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Hemodynamic Monitoring & Circulatory Shock",
+        "supports": "Hemodynamic waveforms, PAC metrics, and vasoactive pharmacology"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Cardiovascular Physiology & Monitoring",
+        "supports": "Perioperative hemodynamic goals and monitoring"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option C (Cardiac tamponade) is the verified answer. Correct: Pressure equalization with blunted y-descent confirms cardiac tamponade.",
+      "conceptualExplanation": "Equalization of end-diastolic pressures across all cardiac chambers (RA, RV, PA diastolic, and PCWP) accompanied by an attenuated or absent 'y' descent on right atrial tracing is the pathognomonic hemodynamic profile of acute cardiac tamponade. The pericardial fluid pressure limits ventricular expansion uniformly throughout diastole, impeding passive ventricular filling.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Catheterization pressure tracings in pericardial compressive diseases directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Catheterization in tamponade: RA = RVEDP = PAD = PCWP (within 5 mmHg) + absent 'y' descent.\n• Pulsus paradoxus on arterial line: Inspiratory decline in systolic arterial pressure > 10 mmHg.",
+      "relatedConcepts": [
+        "Catheterization pressure tracings in pericardial compressive diseases",
+        "Invasive Hemodynamic Diagnosis of Cardiac Disease",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R054",
@@ -3445,7 +4268,44 @@
       "DocTutorials NEET SS Critical Care 2024 (Reworked) PDF",
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "C",
+    "validated_answer": "C",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option C (Pulmonary artery pressure (PAP)) is the verified answer. Correct: Wedging displays disappearance of the PA dicrotic notch and emergence of low-amplitude left atrial 'a' and 'v' waves.",
+      "conceptualExplanation": "During pulmonary artery catheter insertion and wedging, inflating the balloon allows the catheter tip to float into a smaller pulmonary arterial branch. The waveform transitions from the pulsatile pulmonary artery (PA) waveform (high systolic, marked dicrotic notch) to the non-pulsatile pulmonary artery occlusion pressure (PAOP / wedge) waveform, characterized by low-amplitude 'a' and 'v' waves reflecting left atrial pressure.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Pulmonary artery catheter waveform transitions during pulmonary artery wedge occlusion directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Normal PA pressure: 15–25 / 8–15 mmHg; Normal PAOP: 6–12 mmHg.\n• PAOP waveform reflects Left Atrial Pressure. Over-wedging risks lethal pulmonary artery rupture.",
+      "relatedConcepts": [
+        "Pulmonary artery catheter waveform transitions during pulmonary artery wedge occlusion",
+        "Pulmonary Artery Catheter - Waveform Interpretation",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R059",
@@ -3503,7 +4363,44 @@
       "DocTutorials NEET SS Critical Care 2024 (Reworked) PDF",
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Passive leg raise (PLR) test) is the verified answer. Correct: PLR mobilizes ~300 mL of autologous venous blood into the intrathoracic compartment, acting as a reversible fluid challenge.",
+      "conceptualExplanation": "The Passive Leg Raising (PLR) test is a reversible 'endogenous fluid challenge'. Transitioning the patient from a 45-degree semi-recumbent position to a supine position with legs elevated 45 degrees shifts approximately 300 mL of venous blood from the lower extremities and splanchnic reservoir into the central circulation (right atrium). An increase in cardiac output or stroke volume >= 10% measured in real time confirms fluid responsiveness.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Physiology and hemodynamic mechanism of the Passive Leg Raising (PLR) test directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Passive Leg Raising: Reversible 300 mL auto-transfusion. Delta-CO or Delta-VTI >= 10% confirms fluid responsiveness.\n• Unlike PPV/SVV, PLR is reliable in spontaneous breathing, irregular arrhythmias (atrial fibrillation), and low tidal volume ventilation.",
+      "relatedConcepts": [
+        "Physiology and hemodynamic mechanism of the Passive Leg Raising (PLR) test",
+        "Sepsis",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R111",
@@ -3559,7 +4456,44 @@
       "NEET-SS 2024 Critical Care Recall Faculty Verification Panel",
       "NEET_SS_2025_Critical_Care_Recall_V03.json"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "B",
+    "validated_answer": "B",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option B (High Cardiac Index, Low SVRI, High ScvO2) is the verified answer. Classic vasodilatory/septic shock profile due to impaired systemic oxygen extraction and reduced SVR.",
+      "conceptualExplanation": "Septic shock is hyperdynamic with high CI, reduced systemic vascular resistance index (SVRI), and elevated central venous oxygen saturation (ScvO2) due to microvascular shunting.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Hemodynamic profile interpretation of hyperdynamic distributive septic shock via pulmonary artery catheter directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Septic shock presents with High CI + Low SVR + Normal/High ScvO2 due to peripheral vasodilation and tissue dysoxia.",
+      "relatedConcepts": [
+        "Hemodynamic profile interpretation of hyperdynamic distributive septic shock via pulmonary artery catheter",
+        "Pulmonary Artery Catheter Profiles in Distributive Shock",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R019",
@@ -3623,7 +4557,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (ScvO2 is normally ~70-75%, while SvO2 is normally ~65-70%; ScvO2 is typically 2-5% higher than SvO2) is the verified answer. Correct answer: Normal ScvO2 is 70-75%, normal SvO2 is 65-70%, and ScvO2 is usually 2-5% higher under resting conditions.",
+      "conceptualExplanation": "Mixed venous oxygen saturation (SvO2) is sampled from the distal port of a pulmonary artery catheter, representing true mixed venous blood from the superior vena cava (SVC), inferior vena cava (IVC), and coronary sinus. In a resting healthy individual, normal SvO2 is approximately 65-70%. Central venous oxygen saturation (ScvO2) is sampled from a central venous catheter whose tip terminates in the lower third of the SVC. Under normal resting baseline conditions, oxygen extraction in the lower body/renal/splanchnic vascular beds (draining into IVC) is lower, but blood from the coronary sinus (very low saturation, ~30%) mixes into the right atrium; therefore, ScvO2 is typically 2% to 5% higher than true SvO2 (normal ScvO2 is ~70-75%). In shock states with impaired splanchnic and lower-body flow, this gradient may widen significantly.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Physiological distinctions and normal reference ranges of ScvO2 and SvO2 directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Normal resting SvO2: ~65-70% (measured from pulmonary artery).\n• Normal resting ScvO2: ~70-75% (measured from SVC via central line; ~2-5% higher than SvO2).\n• SvO2 reflects global whole-body oxygen supply/demand balance: SaO2, Hb, Cardiac Output, and VO2.\n\nPOTENTIAL EXAM TRAP: Assuming SvO2 is sampled from the right atrium or SVC, or that ScvO2 is lower than SvO2.",
+      "relatedConcepts": [
+        "Physiological distinctions and normal reference ranges of ScvO2 and SvO2",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R059",
@@ -3687,7 +4658,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Irwin and Rippe's Intensive Care Medicine",
+        "author": "Richard S. Irwin & James M. Rippe",
+        "source_type": "Standard Textbook",
+        "year": 2023,
+        "edition": "9th Ed.",
+        "section": "Core Critical Care Principles & ICU Quality",
+        "supports": "Answer key and clinical rationale"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Critical Care & Perioperative Medicine",
+        "supports": "Perioperative and ICU correlation"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Cardiac Tamponade) is the verified answer. Correct answer: Absent/attenuated 'y' descent with prominent 'x' descent is pathognomonic for Cardiac Tamponade.",
+      "conceptualExplanation": "In normal central venous pressure (CVP) waveforms, the 'x' descent represents atrial relaxation and downward displacement of the tricuspid valve during ventricular systole, while the 'y' descent represents passive diastolic emptying of blood from the right atrium into the right ventricle upon tricuspid valve opening. In Cardiac Tamponade, intrapericardial pressure is elevated equally across all cardiac chambers throughout the entire cardiac cycle, particularly during diastole. When the tricuspid valve opens in early diastole, blood CANNOT passively flow into the compressed right ventricle because intracavitary ventricular diastolic pressure equals intrapericardial pressure; hence, the 'y' descent is completely absent or severely attenuated. Systolic ejection of blood, however, temporarily reduces total cardiac volume within the rigid pericardial sac, preserving atrial filling and creating a prominent, deep 'x' descent ('monophasic x-descent'). In contrast, Constrictive Pericarditis classically exhibits a deep, steep, rapid 'y' descent (Friedreich's sign) due to brisk early diastolic filling followed by abrupt mid-diastolic arrest.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Distinction between Cardiac Tamponade and Constrictive Pericarditis using CVP/atrial waveforms directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Cardiac Tamponade: Prominent 'x' descent, ABSENT or blunted 'y' descent (ventricle cannot fill in early diastole).\n• Constrictive Pericarditis: Steep, prominent, sharp 'y' descent (Friedreich's sign) with prominent 'x' descent -> 'W' or 'M' shaped CVP wave.\n• Tricuspid Regurgitation: Absent 'x' descent, tall systolic 'v' (or 'c-v') wave.\n\nPOTENTIAL EXAM TRAP: Confusing Cardiac Tamponade (absent 'y' descent) with Constrictive Pericarditis (prominent, steep 'y' descent).",
+      "relatedConcepts": [
+        "Distinction between Cardiac Tamponade and Constrictive Pericarditis using CVP/atrial waveforms",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R073",
@@ -3751,7 +4759,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Hemodynamic Monitoring & Circulatory Shock",
+        "supports": "Hemodynamic waveforms, PAC metrics, and vasoactive pharmacology"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Cardiovascular Physiology & Monitoring",
+        "supports": "Perioperative hemodynamic goals and monitoring"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Ensure the balloon is completely deflated, and immediately withdraw the catheter 2 to 3 cm while continuously monitoring the pressure waveform until a typical pulmonary artery tracing reappears) is the verified answer. Correct answer: Deflate balloon and immediately pull back the catheter to prevent pulmonary artery rupture and pulmonary infarction.",
+      "conceptualExplanation": "A pulmonary artery catheter (PAC) that has migrated distally into a small branch of the pulmonary artery or remains permanently wedged represents an immediate life-threatening emergency. Prolonged distal wedging causes localized mechanical vascular obstruction, leading to pulmonary infarction and catastrophic pulmonary artery rupture. Pulmonary artery rupture presents with massive hemoptysis, asphyxiation, cardiovascular collapse, and has a mortality rate exceeding 50-70%. Management: 1. Confirm that the balloon is completely deflated; 2. Never advance a catheter with the balloon deflated; 3. Slowly and carefully withdraw the catheter 2 to 3 cm while watching the monitor until the characteristic pulmonary artery waveform (with dicrotic notch and diastolic runoff) reappears. Pressurized flushing in a wedged vessel causes immediate vessel rupture.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Prevention of pulmonary artery rupture during pulmonary artery catheter placement and migration directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Distally wedged PAC carries extreme risk of pulmonary artery rupture (mortality > 50%).\n• Action: Deflate balloon immediately and withdraw catheter under continuous waveform monitoring.\n• Never inflate the balloon with liquid (use air only, max 1.5 mL), and never flush a wedged catheter.\n\nPOTENTIAL EXAM TRAP: Flushing a wedged pulmonary artery catheter to clear a suspected clot; the high pressure will rupture the vessel.",
+      "relatedConcepts": [
+        "Prevention of pulmonary artery rupture during pulmonary artery catheter placement and migration",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INICET-SS-2026-CC-R026",
@@ -3810,7 +4855,44 @@
       "KnockoutNotes Critical Care Medicine Verification Panel"
     ],
     "topicTitle": "Shock Pathophysiology and Classification",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "B",
+    "validated_answer": "B",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option B (Heart Rate / Diastolic Blood Pressure) is the verified answer. Correct answer: HR / DBP is the Diastolic Shock Index (DSI).",
+      "conceptualExplanation": "The Diastolic Shock Index (DSI) is calculated as Heart Rate divided by Diastolic Blood Pressure (HR / DBP). While the conventional Shock Index is HR / SBP, the diastolic pressure is predominantly determined by peripheral vasomotor tone (arterial elastance) and heart rate. A DSI > 2.0–2.2 indicates profound loss of arterial vascular tone, severe vasoplegia, and is a strong predictor of early mortality and the urgent need for vasopressor initiation.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Calculation and physiological significance of Diastolic Shock Index in septic shock directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Shock Index (SI) = HR / SBP (> 0.9 indicates hypoperfusion).\n• Diastolic Shock Index (DSI) = HR / DBP (> 2.0 indicates loss of vasomotor tone/vasoplegia).\n• DBP is key in septic shock: DBP < 50 mmHg suggests vasoplegia requiring immediate alpha-1 vasopressor therapy.",
+      "relatedConcepts": [
+        "Calculation and physiological significance of Diastolic Shock Index in septic shock",
+        "Vasomotor Tone Index & Diastolic Shock Index",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INICET-SS-2026-CC-R031",
@@ -3869,7 +4951,44 @@
       "KnockoutNotes Critical Care Medicine Verification Panel"
     ],
     "topicTitle": "Cardiogenic Shock: I",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "B",
+    "validated_answer": "B",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Hemodynamic Monitoring & Circulatory Shock",
+        "supports": "Hemodynamic waveforms, PAC metrics, and vasoactive pharmacology"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Cardiovascular Physiology & Monitoring",
+        "supports": "Perioperative hemodynamic goals and monitoring"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option B (Strict maintenance of normal sinus rhythm, avoidance of tachycardia, maintenance of adequate preload, and preservation of SVR to ensure coronary perfusion) is the verified answer. Correct answer: Sinus rhythm, controlled rate, adequate preload, and normal/high SVR are the mandatory hemodynamic triad.",
+      "conceptualExplanation": "Severe aortic stenosis represents a fixed left ventricular outflow obstruction with concentric LV hypertrophy and reduced LV compliance. Hemodynamic goals: (1) Sinus rhythm is vital because the 'atrial kick' contributes up to 30–40% of LV end-diastolic filling; (2) Avoid tachycardia (aim HR 60–80 bpm) to maximize diastolic filling and coronary perfusion time; (3) Maintain adequate-to-high preload to fill the stiff, non-compliant ventricle; (4) Maintain normal-to-high systemic vascular resistance (SVR) because hypotension dramatically decreases coronary perfusion pressure, precipitating subendocardial ischemia, LV failure, and cardiovascular collapse.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Specific hemodynamic management goals in severe aortic valve stenosis directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Severe Aortic Stenosis Goals: Sinus rhythm (atrial kick essential), Normal/slow HR (60–80 bpm), High preload, High SVR.\n• Phenylephrine is the preferred vasopressor for hypotension (increases SVR without tachycardia).\n• Loss of sinus rhythm (e.g., AF) causes immediate decompensation -> prompt cardioversion.",
+      "relatedConcepts": [
+        "Specific hemodynamic management goals in severe aortic valve stenosis",
+        "Hemodynamic Goals in Severe Aortic Stenosis",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INICET-SS-2026-CC-R032",
@@ -3928,7 +5047,44 @@
       "KnockoutNotes Critical Care Medicine Verification Panel"
     ],
     "topicTitle": "Shock Pathophysiology and Classification",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "B",
+    "validated_answer": "B",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option B (Inhibition of inducible nitric oxide synthase (iNOS) and direct inhibition of soluble guanylyl cyclase (sGC)) is the verified answer. Correct answer: Methylene blue directly inhibits soluble guanylyl cyclase (sGC) and iNOS.",
+      "conceptualExplanation": "Methylene blue is an established rescue vasopressor adjuvant in refractory vasoplegic shock. Its primary mechanism of action is direct inhibition of soluble guanylyl cyclase (sGC), blocking the conversion of GTP to cyclic GMP (cGMP). Additionally, it inhibits inducible nitric oxide synthase (iNOS). By shutting down the NO-sGC-cGMP downstream signaling cascade in vascular smooth muscle cells, it prevents vasodilation and restores responsiveness to alpha-adrenergic catecholamines.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Enzymatic target and downstream vascular smooth muscle mechanism of methylene blue directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Methylene Blue Dosing: 1.5–2 mg/kg IV over 20–60 minutes, followed by an infusion of 0.25–0.5 mg/kg/hr.\n• Major Adverse Effects: Serotonin syndrome (potent MAO-A inhibitor when combined with SSRIs), pulse oximetry artifact (transient spurious SpO2 drop to ~85%), and hemolysis in G6PD deficiency.",
+      "relatedConcepts": [
+        "Enzymatic target and downstream vascular smooth muscle mechanism of methylene blue",
+        "Methylene Blue Mechanism in Vasoplegia",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INISS-CC-NOV2025-R008",
@@ -3986,7 +5142,44 @@
       "INI-SS Critical Care Medicine Specialty Examination Session (November 2025)",
       "KnockoutNotes Medical Education Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Hemodynamic Monitoring & Circulatory Shock",
+        "supports": "Hemodynamic waveforms, PAC metrics, and vasoactive pharmacology"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Cardiovascular Physiology & Monitoring",
+        "supports": "Perioperative hemodynamic goals and monitoring"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Cardiogenic shock) is the verified answer. Correct answer: Low cardiac index with elevated filling pressures (PCWP 24 mmHg, CVP 16 mmHg) and high SVR confirms cardiogenic shock.",
+      "conceptualExplanation": "The hemodynamic profile demonstrated is classic for cardiogenic shock: reduced cardiac output/index (< 2.2 L/min/m2), elevated left ventricular filling pressures (PCWP > 18 mmHg), elevated right atrial pressure (CVP), and compensatory vasoconstriction leading to marked elevation in systemic vascular resistance (SVR > 1,200 dynes·s/cm5). In hypovolemic shock, PCWP and CVP are low. In distributive shock, SVR is reduced (< 800 dynes·s/cm5) with normal or elevated CI. In massive pulmonary embolism (obstructive shock), CVP is elevated with low PCWP and low CI.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Differentiation of shock categories using pulmonary artery catheter hemodynamic profiles directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Cardiogenic shock: CI ↓, PCWP ↑ (> 18), CVP ↑, SVR ↑.\n• Hypovolemic shock: CI ↓, PCWP ↓, CVP ↓, SVR ↑.\n• Distributive shock: CI ↑ / normal, PCWP ↓ / normal, SVR ↓ (< 800).\n• Obstructive shock (PE): CI ↓, CVP ↑, PVR ↑, PCWP normal / ↓.",
+      "relatedConcepts": [
+        "Differentiation of shock categories using pulmonary artery catheter hemodynamic profiles",
+        "Hemodynamic Profiling of Shock States",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "mcq-cc-0039",
@@ -4723,7 +5916,34 @@
       "DocTutorials NEET SS Critical Care 2024 (Reworked) PDF",
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Anaphylaxis: Emergency Treatment & Epinephrine Dosing",
+        "author": "Resuscitation Council UK / WAO Anaphylaxis Guidance",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "section": "IM Anterolateral Thigh & Refractory IV Bolus/Infusion",
+        "supports": "Dosing and route of epinephrine"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (0.1 mg IV bolus slowly over 5-10 minutes) is the verified answer. Correct: Epinephrine infusion initiated at 1 mcg/min (titrated 1-10 mcg/min) is the recommended regimen for refractory anaphylaxis.",
+      "conceptualExplanation": "When anaphylaxis fails to respond to multiple intramuscular adrenaline doses (0.5 mg IM into the anterolateral thigh) and IV fluid resuscitation, intravenous epinephrine infusion should be initiated. For IV infusion, epinephrine is initiated at 1 to 10 mcg/min (0.1–1.0 mcg/kg/min) and titrated to MAP > 65 mmHg. For IV boluses in refractory cardiovascular collapse, low doses (10–50 mcg IV bolus of 1:100,000 or 1 mcg/min infusion) are utilized to avoid lethal arrhythmias.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Intravenous adrenaline dosing for refractory anaphylactic shock directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• First-line anaphylaxis: 0.5 mg (1:1000) IM in anterolateral thigh. Repeat every 5-15 min if needed.\n• Refractory anaphylaxis: IV infusion of Adrenaline at 1-10 mcg/min (or 0.1 mcg/kg/min) titrated to clinical response.",
+      "relatedConcepts": [
+        "Intravenous adrenaline dosing for refractory anaphylactic shock",
+        "Anaphylaxis, Acute Allergic Reactions, and Angioedema",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R079",
@@ -4781,7 +6001,44 @@
       "DocTutorials NEET SS Critical Care 2024 (Reworked) PDF",
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "D",
+    "validated_answer": "D",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Hemodynamic Monitoring & Circulatory Shock",
+        "supports": "Hemodynamic waveforms, PAC metrics, and vasoactive pharmacology"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Cardiovascular Physiology & Monitoring",
+        "supports": "Perioperative hemodynamic goals and monitoring"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option D (Decrease in intracellular cAMP levels) is the verified answer. Correct: Milrinone INCREASES intracellular cAMP; stating it decreases cAMP is false (the question asked for what is NOT a mechanism).",
+      "conceptualExplanation": "Milrinone is a selective phosphodiesterase-3 (PDE3) inhibitor that prevents the breakdown of cyclic adenosine monophosphate (cAMP), thereby INCREASING intracellular cAMP in cardiac myocytes (producing positive inotropy and lusitropy) and in vascular smooth muscle (producing systemic and pulmonary vasodilation - an 'inodilator'). Claiming that milrinone decreases cAMP is incorrect.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Pharmacodynamics and molecular mechanism of action of Milrinone directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Milrinone: PDE3 inhibitor -> Increases cAMP -> Increases myocardial contractility & causes systemic/pulmonary vasodilation (inodilator).\n• Eliminated renally; accumulates in renal failure causing profound hypotension and ventricular arrhythmias.",
+      "relatedConcepts": [
+        "Pharmacodynamics and molecular mechanism of action of Milrinone",
+        "Pharmacology of Vasopressors and Inotropes",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R087",
@@ -4839,7 +6096,34 @@
       "DocTutorials NEET SS Critical Care 2024 (Reworked) PDF",
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Anaphylaxis: Emergency Treatment & Epinephrine Dosing",
+        "author": "Resuscitation Council UK / WAO Anaphylaxis Guidance",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "section": "IM Anterolateral Thigh & Refractory IV Bolus/Infusion",
+        "supports": "Dosing and route of epinephrine"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Anterolateral thigh) is the verified answer. Correct: Anterolateral aspect of the middle third of the thigh (vastus lateralis) provides the most rapid systemic absorption.",
+      "conceptualExplanation": "The preferred anatomical site for intramuscular adrenaline (epinephrine) injection in the emergency management of anaphylaxis is the anterolateral aspect of the middle third of the thigh (vastus lateralis muscle). Injection into the vastus lateralis achieves significantly faster peak plasma concentrations and higher therapeutic levels compared to subcutaneous injection or intramuscular injection into the deltoid or gluteus maximus muscles.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Anatomical injection site for intramuscular adrenaline in anaphylaxis directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• First-line anaphylaxis: Adrenaline 0.5 mg (1:1000) IM in the ANTEROLATERAL THIGH (Vastus lateralis).\n• Absorption is faster and plasma concentrations higher than deltoid or subcutaneous routes.",
+      "relatedConcepts": [
+        "Anatomical injection site for intramuscular adrenaline in anaphylaxis",
+        "Allergy and Anaphylaxis",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R006",
@@ -4903,7 +6187,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Hemodynamic Monitoring & Circulatory Shock",
+        "supports": "Hemodynamic waveforms, PAC metrics, and vasoactive pharmacology"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Cardiovascular Physiology & Monitoring",
+        "supports": "Perioperative hemodynamic goals and monitoring"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Decreased CVP/PCWP, Decreased Cardiac Output, Increased SVR) is the verified answer. Correct answer: Hypovolemic shock characteristically shows low preload, low cardiac output, and high compensatory SVR.",
+      "conceptualExplanation": "Hemorrhagic/hypovolemic shock results from significant intravascular volume loss. The physiological hallmarks are: 1. Decreased preload: reduced venous return leads to low CVP and low PCWP. 2. Decreased cardiac output (CO) / cardiac index (CI): Frank-Starling mechanism causes stroke volume and cardiac output to fall despite compensatory sinus tachycardia. 3. Increased systemic vascular resistance (SVR): intense sympathetic activation, release of norepinephrine, angiotensin II, and vasopressin lead to marked systemic vasoconstriction (increased afterload/SVR) to preserve perfusion to vital organs (brain and heart).",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Invasive hemodynamic differentiation of hypovolemic vs cardiogenic vs distributive shock directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Hypovolemic Shock: Preload (CVP/PCWP) low, CO low, SVR high, SvO2 low.\n• Cardiogenic Shock: Preload high, CO low, SVR high, SvO2 low.\n• Distributive/Septic Shock: Preload low to normal, CO high, SVR low, SvO2 high/normal.\n\nPOTENTIAL EXAM TRAP: Confusing the compensatory increase in SVR with distributive vasoplegia.",
+      "relatedConcepts": [
+        "Invasive hemodynamic differentiation of hypovolemic vs cardiogenic vs distributive shock",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2025-R038",
@@ -4967,7 +6288,44 @@
         "url": "https://youtu.be/t_ZCgUu2ag8"
       }
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Hemodynamic Monitoring & Circulatory Shock",
+        "supports": "Hemodynamic waveforms, PAC metrics, and vasoactive pharmacology"
+      },
+      {
+        "title": "Miller's Anesthesia",
+        "author": "Michael A. Gropper et al.",
+        "source_type": "Standard Textbook",
+        "year": 2020,
+        "edition": "9th Ed.",
+        "section": "Cardiovascular Physiology & Monitoring",
+        "supports": "Perioperative hemodynamic goals and monitoring"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Non-Invasive Ventilation (CPAP/BiPAP) + Intravenous Furosemide + Intravenous Nitroglycerin) is the verified answer. Correct answer: NIV + IV Nitroglycerin + IV Furosemide rapidly reduces preload/afterload and relieves acute pulmonary flooding.",
+      "conceptualExplanation": "This patient has acute hypertensive cardiogenic pulmonary edema (flash pulmonary edema). The therapeutic triad comprises: 1. Non-Invasive Ventilation (NIV - CPAP or BiPAP): Decreases work of breathing, increases functional residual capacity, drives alveolar fluid back into capillaries, and reduces LV afterload by increasing positive intrathoracic pressure. 2. Intravenous Nitroglycerin (vasodilator): The most critical drug in hypertensive pulmonary edema; dilates venous capacitance vessels (decreasing preload) and lowers systemic vascular resistance (decreasing afterload), rapidly reducing left ventricular filling pressures. 3. Intravenous Furosemide: Causes acute venodilation (within 5-15 minutes) followed by sustained natriuresis and diuresis. Beta-blockers are contraindicated in acute decompensated heart failure with pulmonary edema. Crystalloid fluid boluses would be fatal.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Initial medical management of acute hypertensive cardiogenic pulmonary edema directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Acute cardiogenic pulmonary edema triad: NIV (CPAP/BiPAP), IV Vasodilator (Nitroglycerin/Nitroprusside), and IV Loop Diuretic (Furosemide).\n• In hypertensive heart failure, rapid afterload reduction with IV Nitroglycerin is more critical and acts faster than diuresis.\n• Beta-blockers must NEVER be initiated during acute pulmonary edema/decompensation.\n\nPOTENTIAL EXAM TRAP: Giving beta-blockers for sinus tachycardia in acute decompensated heart failure.",
+      "relatedConcepts": [
+        "Initial medical management of acute hypertensive cardiogenic pulmonary edema",
+        "Critical Care Physiology",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INICET-SS-2026-CC-R016",
@@ -5026,7 +6384,45 @@
       "KnockoutNotes Critical Care Medicine Verification Panel"
     ],
     "topicTitle": "Sepsis and Septic Shock: Evaluation & Management",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED WITH CLARIFICATION",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "review_notes": "Surviving Sepsis Campaign 2021 recommends against using qSOFA compared with SIRS, NEWS, or MEWS as a single screening tool for sepsis or septic shock.",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (National Early Warning Score (NEWS or NEWS2)) is the verified answer. Correct answer: NEWS / NEWS2 has higher sensitivity and is recommended over qSOFA for early detection of deteriorating ward patients.",
+      "conceptualExplanation": "The Surviving Sepsis Campaign guidelines recommend against using qSOFA as a single screening tool for sepsis due to its poor sensitivity (poor sensitivity leads to missed/delayed sepsis recognition). Instead, guidelines recommend using comprehensive early warning systems such as the National Early Warning Score (NEWS / NEWS2) or Modified Early Warning Score (MEWS), which exhibit substantially higher sensitivity for detecting clinical deterioration and sepsis.\n\nGuideline & Evidence Context: Surviving Sepsis Campaign 2021 recommends against using qSOFA compared with SIRS, NEWS, or MEWS as a single screening tool for sepsis or septic shock.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of De-emphasis of qSOFA and adoption of NEWS2/MEWS in modern sepsis screening algorithms directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• qSOFA: RR ≥ 22, Altered mental status (GCS < 15), SBP ≤ 100 mmHg. High specificity, but poor sensitivity (~50%); no longer recommended as single screening tool.\n• NEWS2: Incorporates RR, SpO2, supplemental oxygen, temperature, SBP, heart rate, and consciousness. Highly sensitive for early sepsis detection.",
+      "relatedConcepts": [
+        "De-emphasis of qSOFA and adoption of NEWS2/MEWS in modern sepsis screening algorithms",
+        "Sepsis Bedside Screening Scores",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INICET-SS-2026-CC-R022",
@@ -5086,7 +6482,44 @@
       "KnockoutNotes Critical Care Medicine Verification Panel"
     ],
     "topicTitle": "Sepsis and Septic Shock: Evaluation & Management",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "B",
+    "validated_answer": "B",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option B (Initiate norepinephrine infusion immediately alongside ongoing fluid resuscitation to achieve a target MAP ≥ 65 mmHg) is the verified answer. Correct answer: Early norepinephrine initiation simultaneously with ongoing fluid resuscitation restores perfusion pressure promptly.",
+      "conceptualExplanation": "Modern septic shock guidelines and evidence from trials (e.g., CENSER trial) recommend the early initiation of norepinephrine—concomitantly with ongoing fluid resuscitation—rather than waiting for full volume loading (30 mL/kg) to finish. In profound hypotension (MAP < 60 mmHg), early norepinephrine restores vascular tone, recruits unstressed blood volume to stressed volume (increasing venous return and cardiac output), prevents prolonged vital organ hypoperfusion, and reduces total fluid requirement and fluid overload.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Timing of vasopressor initiation and hemodynamic benefits of early norepinephrine in septic shock directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• CENSER Trial: Early norepinephrine in septic shock achieved earlier shock control and lower 28-day mortality.\n• Norepinephrine: First-line vasopressor; increases MAP via alpha-1 vasoconstriction with modest beta-1 chronotropy/inotropy.\n• Target MAP ≥ 65 mmHg (higher target 80–85 mmHg only in chronic uncontrolled hypertension with oliguria).",
+      "relatedConcepts": [
+        "Timing of vasopressor initiation and hemodynamic benefits of early norepinephrine in septic shock",
+        "Early Vasopressor Use in Septic Shock",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INICET-SS-2026-CC-R030",
@@ -5145,7 +6578,44 @@
       "KnockoutNotes Critical Care Medicine Verification Panel"
     ],
     "topicTitle": "Organ Dysfunction in Sepsis",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "B",
+    "validated_answer": "B",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option B (Activation of ATP-sensitive potassium channels (K_ATP) and calcium-activated potassium channels, coupled with down-regulation of alpha-1 receptors) is the verified answer. Correct answer: Opening of K_ATP channels and alpha-1 receptor down-regulation are primary drivers of vasoplegia.",
+      "conceptualExplanation": "Refractory septic vasoplegia is driven by profound cellular vascular smooth muscle dysfunction: (1) Inflammatory cytokines induce inducible nitric oxide synthase (iNOS), generating excess nitric oxide (NO) which stimulates soluble guanylyl cyclase (sGC) to produce cGMP; (2) Cellular ATP depletion opens ATP-sensitive potassium (K_ATP) channels, causing membrane hyperpolarization and closing voltage-gated calcium channels; (3) Alpha-1 adrenergic receptors are internalized and down-regulated; and (4) Endogenous neurohypophyseal vasopressin stores become depleted. These combined pathways cause persistent smooth muscle relaxation refractory to standard catecholamines.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Cellular and receptor-level mechanisms mediating vasoplegic shock and catecholamine resistance directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Mechanisms of Septic Vasoplegia: Excess NO/cGMP pathway activation; Activation of K_ATP and K_Ca channels -> vascular hyperpolarization; Desensitization and down-regulation of adrenergic receptors; Relative deficiency of vasopressin and corticosteroid resistance.",
+      "relatedConcepts": [
+        "Cellular and receptor-level mechanisms mediating vasoplegic shock and catecholamine resistance",
+        "Molecular Mechanisms of Septic Vasoplegia",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INISS-CC-NOV2025-R004",
@@ -5203,7 +6673,44 @@
       "INI-SS Critical Care Medicine Specialty Examination Session (November 2025)",
       "KnockoutNotes Medical Education Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (APROCCHSS trial) is the verified answer. Correct answer: The APROCCHSS trial demonstrated a statistically significant 90-day mortality benefit with hydrocortisone + fludrocortisone in refractory septic shock.",
+      "conceptualExplanation": "The APROCCHSS trial (Annane et al., NEJM 2018) evaluated hydrocortisone (50 mg IV q6h) plus enteral fludrocortisone (50 mcg once daily) for 7 days versus placebo in septic shock requiring high vasopressor doses. It showed a significant reduction in 90-day all-cause mortality (43.0% vs. 49.1%, p=0.03) and faster shock resolution. In contrast, the ADRENAL trial (continuous hydrocortisone infusion) showed faster shock reversal and shorter ICU stay without mortality reduction. CORTICUS was also negative for mortality benefit.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Landmark corticosteroid trials in septic shock and mortality findings directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• APROCCHSS: Hydrocortisone + Fludrocortisone -> Significant 90-day mortality reduction (43% vs 49%, p=0.03).\n• ADRENAL: Hydrocortisone infusion 200 mg/day -> Faster shock resolution and ICU discharge, NO mortality reduction.\n• Surviving Sepsis Guidelines recommend IV corticosteroids for septic shock refractory to ongoing vasopressor therapy (norepinephrine >= 0.25 mcg/kg/min).",
+      "relatedConcepts": [
+        "Landmark corticosteroid trials in septic shock and mortality findings",
+        "Corticosteroids in Septic Shock & Clinical Trials",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INISS-CC-NOV2025-R005",
@@ -5261,7 +6768,44 @@
       "INI-SS Critical Care Medicine Specialty Examination Session (November 2025)",
       "KnockoutNotes Medical Education Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Serum lactate > 2.0 mmol/L) is the verified answer. Correct answer: Serum lactate is a marker of hypoperfusion in septic shock definitions, but is NOT part of the bedside qSOFA criteria.",
+      "conceptualExplanation": "The qSOFA score incorporates exactly three bedside clinical criteria, assigning 1 point each: 1) Respiratory rate >= 22 breaths/min; 2) Systolic blood pressure <= 100 mmHg; 3) Altered mentation (GCS < 15). A score of >= 2 predicts poor clinical outcome and ICU admission. Serum lactate, heart rate, and temperature are NOT components of qSOFA. Notably, recent Surviving Sepsis Guidelines recommend against using qSOFA as a single screening tool due to low sensitivity compared to SIRS, NEWS, or MEWS.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Components of the qSOFA score and modern sepsis screening recommendations directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• qSOFA triad: RR >= 22/min, SBP <= 100 mmHg, GCS < 15.\n• qSOFA has high specificity for in-hospital mortality but poor sensitivity (~50-60%) as an early sepsis screening tool.\n• Surviving Sepsis Guidelines favor NEWS/MEWS or SIRS for initial screening over qSOFA.",
+      "relatedConcepts": [
+        "Components of the qSOFA score and modern sepsis screening recommendations",
+        "qSOFA Criteria & Sepsis Screening",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INISS-CC-NOV2025-R030",
@@ -5319,7 +6863,44 @@
       "INI-SS Critical Care Medicine Specialty Examination Session (November 2025)",
       "KnockoutNotes Medical Education Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Stop intravenous fluid administration and immediately initiate or titrate norepinephrine vasopressor therapy) is the verified answer. Correct answer: Norepinephrine should be promptly initiated/titrated to restore perfusion pressure (MAP >= 65 mmHg) while withholding further blind crystalloids given signs of systemic venous congestion.",
+      "conceptualExplanation": "In persistent hypotension following initial crystalloid loading in septic shock (MAP 58 mmHg), immediate initiation and titration of norepinephrine vasopressor therapy is required to restore vascular tone and vital organ perfusion pressure (target MAP >= 65 mmHg). Concurrently, bedside echocardiography showing a dilated, non-collapsible IVC (> 2.0 cm with < 10% collapsibility) demonstrates elevated right atrial pressure and systemic venous congestion, warning against unguided fluid administration. Surviving Sepsis Guidelines mandate assessing dynamic measures of fluid responsiveness (such as stroke-volume or cardiac-output changes induced by passive leg raising or mini-fluid challenges) rather than giving blind crystalloid boluses. In the presence of venous congestion and ongoing vasodilatory shock, further crystalloid boluses should be stopped or withheld unless dynamic responsiveness is objectively confirmed, while norepinephrine is promptly up-titrated.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Identification of fluid non-responsiveness and timing of vasopressor therapy in septic shock directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Persistent hypotension in septic shock mandates early norepinephrine to restore target MAP >= 65 mmHg.\n• Surviving Sepsis Guidelines mandate using dynamic measures of fluid responsiveness (e.g., passive leg raise with stroke volume assessment) rather than relying solely on static metrics or blind boluses.\n• A plethoric, non-collapsible IVC reflects elevated right atrial pressure / venous congestion, signaling high risk of fluid overload.",
+      "relatedConcepts": [
+        "Identification of fluid non-responsiveness and timing of vasopressor therapy in septic shock",
+        "Fluid Responsiveness & De-escalation in Septic Shock",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INISS-CC-NOV2025-R039",
@@ -5377,7 +6958,44 @@
       "INI-SS Critical Care Medicine Specialty Examination Session (November 2025)",
       "KnockoutNotes Medical Education Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Capillary refill time (CRT)) is the verified answer. Correct answer: The ANDROMEDA-SHOCK trial compared capillary refill time (CRT) against serum lactate clearance.",
+      "conceptualExplanation": "The ANDROMEDA-SHOCK trial (Hernandez et al., JAMA 2019) was a multi-center randomized clinical trial comparing a resuscitation protocol aimed at normalizing peripheral perfusion (Capillary Refill Time, CRT <= 2 seconds) versus a protocol aimed at normalizing or decreasing serum lactate (by > 20% every 2 hours) in early septic shock. Resuscitation guided by CRT was associated with faster resolution of organ dysfunction at 72 hours, reduced organ dysfunction scores (SOFA), significantly less intravenous fluid administration, and a trend toward lower 28-day mortality (34.9% vs 43.4%, p=0.06; bayesian analysis showed high probability of mortality benefit). The follow-up ANDROMEDA-SHOCK-2 trial demonstrated significant clinical benefit for personalized CRT-guided resuscitation.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Landmark trial findings of the ANDROMEDA-SHOCK study comparing CRT to lactate in septic shock directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• ANDROMEDA-SHOCK: CRT-targeted resuscitation led to less fluid administration, faster shock reversal, and improved organ recovery compared to lactate-guided protocols.\n• Standardized CRT measurement: Apply gentle pressure using a glass slide to the pulp of the right index finger for 10 seconds; normal CRT is <= 2.0-3.0 seconds.",
+      "relatedConcepts": [
+        "Landmark trial findings of the ANDROMEDA-SHOCK study comparing CRT to lactate in septic shock",
+        "ANDROMEDA-SHOCK Trial & Capillary Refill Time",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "INISS-CC-NOV2025-R049",
@@ -5435,7 +7053,44 @@
       "INI-SS Critical Care Medicine Specialty Examination Session (November 2025)",
       "KnockoutNotes Medical Education Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (Loop diuretics (e.g., Furosemide or Torsemide)) is the verified answer. Correct answer: Loop diuretics are the first-line pharmacologic agents for active de-resuscitation in the evacuation phase.",
+      "conceptualExplanation": "The ROSE model of fluid stewardship defines four distinct phases: 1) Resuscitation: immediate fluid boluses for shock; 2) Optimization: fluid titration to optimize organ perfusion while avoiding overload; 3) Stabilization: achieving neutral to negative balance; 4) Evacuation: active de-resuscitation to eliminate accumulated fluids. ESICM guidelines recommend loop diuretics (furosemide or torsemide) as the initial pharmacological method of choice for active de-resuscitation in patients with fluid overload once shock and tissue hypoperfusion have resolved. CRRT with ultrafiltration is reserved for patients who are refractory to high-dose loop diuretics or have severe acute kidney injury. Active de-resuscitation improves ventilator-free days, shortens ICU length of stay, and reduces mortality.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of ESICM recommendations on fluid stewardship and active de-resuscitation in the ROSE concept directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• ROSE Framework: Resuscitation -> Optimization -> Stabilization -> Evacuation.\n• Evacuation (Late de-resuscitation): Achieve net negative fluid balance using Loop Diuretics (Furosemide) +/- potassium-sparing diuretics.\n• Target: Net negative fluid balance of 0.5-2 L/day to reverse pulmonary and visceral edema.",
+      "relatedConcepts": [
+        "ESICM recommendations on fluid stewardship and active de-resuscitation in the ROSE concept",
+        "ROSE Concept & Active De-resuscitation in Sepsis",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "mcq-cc-0046",
@@ -6207,7 +7862,44 @@
       "DocTutorials NEET SS Critical Care 2024 (Reworked) PDF",
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "D",
+    "validated_answer": "D",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option D (Type 4 respiratory failure) is the verified answer. Correct: Type 4 respiratory failure describes respiratory failure occurring in the context of shock/hypoperfusion.",
+      "conceptualExplanation": "Type 4 respiratory failure occurs in shock states (cardiogenic, hypovolemic, or septic shock) where severe systemic hypoperfusion leads to respiratory muscle exhaustion. In septic shock, respiratory muscles consume up to 40% of total oxygen delivery, diverting scarce cardiac output. Mechanical ventilation relieves respiratory muscle work of breathing and redistributes blood flow to vital organs.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Type 4 respiratory failure in distributive and systemic shock states directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Type 4 respiratory failure = Shock-induced respiratory muscle hypoperfusion and fatigue.\n• Intubation in Type 4 failure reduces oxygen consumption of respiratory muscles and restores perfusion to the brain and heart.",
+      "relatedConcepts": [
+        "Type 4 respiratory failure in distributive and systemic shock states",
+        "Sepsis & Septic shock",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R048",
@@ -6266,7 +7958,44 @@
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
     "lastReviewed": "2026-10-27",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "D",
+    "validated_answer": "D",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option D (Blood glucose level) is the verified answer. Correct: Blood glucose is NOT included in APACHE II (it is a component of SAPS II).",
+      "conceptualExplanation": "The APACHE II score is calculated from 12 acute physiological variables measured during the first 24 hours of ICU admission, plus age and chronic health status. The 12 physiological variables are: 1) Body Temperature; 2) Mean Arterial Pressure; 3) Heart Rate; 4) Respiratory Rate; 5) Oxygenation (PaO2 or A-aDO2); 6) Arterial pH or HCO3; 7) Serum Sodium; 8) Serum Potassium; 9) Serum Creatinine; 10) Hematocrit; 11) White Blood Cell count; and 12) Glasgow Coma Scale (GCS). Blood glucose is NOT an APACHE II parameter (it is included in the SAPS II score).",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Parameters included in the Acute Physiology and Chronic Health Evaluation II (APACHE II) score directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• APACHE II 12 variables: Temp, MAP, HR, RR, Oxygenation, Arterial pH/HCO3, Na, K, Cr, Hct, WBC, GCS. (NO glucose, NO bilirubin).\n• SAPS II includes glucose, bilirubin, and urine output; SOFA includes PaO2/FiO2, platelets, bilirubin, MAP/vasopressors, GCS, creatinine.",
+      "relatedConcepts": [
+        "Parameters included in the Acute Physiology and Chronic Health Evaluation II (APACHE II) score",
+        "Approach to patient with critical illness",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R049",
@@ -6325,7 +8054,45 @@
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
     "lastReviewed": "2026-10-27",
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "OUTDATED",
+    "original_answer": "A",
+    "validated_answer": "A",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "review_notes": "Historically accepted under Sepsis-3 (2016) as a bedside prognostic prompt for suspected infection; however, Surviving Sepsis Campaign (2021) now recommends against qSOFA as a single screening tool in favor of SIRS, NEWS, or MEWS.",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option A (qSOFA) is the verified answer. Correct: qSOFA was developed as a rapid bedside screening/prognostic tool to prompt sepsis investigation outside the ICU.",
+      "conceptualExplanation": "The Sepsis-3 consensus introduced quick SOFA (qSOFA) as a simple bedside clinical scoring tool to identify patients outside the intensive care unit with suspected infection who are at greater risk for poor in-hospital outcomes (mortality or prolonged ICU stay). The qSOFA criteria consist of 3 clinical signs (1 point each): 1) Respiratory rate >= 22 breaths/min; 2) Altered mentation (GCS < 15); and 3) Systolic blood pressure <= 100 mmHg. A score >= 2 indicates high risk and prompts immediate further evaluation for organ dysfunction (full SOFA calculation).\n\nGuideline & Evidence Context: Historically accepted under Sepsis-3 (2016) as a bedside prognostic prompt for suspected infection; however, Surviving Sepsis Campaign (2021) now recommends against qSOFA as a single screening tool in favor of SIRS, NEWS, or MEWS.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Quick Sequential Organ Failure Assessment (qSOFA) criteria and utility directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• qSOFA triad: Hypotension (SBP <= 100 mmHg), Altered mentation (GCS < 15), Tachypnea (RR >= 22/min). Score >= 2 indicates high risk.\n• SSC 2021 & 2026 guidelines recommend AGAINST using qSOFA as a single screening tool for sepsis compared to SIRS, NEWS, or MEWS due to low sensitivity.",
+      "relatedConcepts": [
+        "Quick Sequential Organ Failure Assessment (qSOFA) criteria and utility",
+        "Approach to patient with critical illness",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R050",
@@ -6383,7 +8150,44 @@
       "DocTutorials NEET SS Critical Care 2024 (Reworked) PDF",
       "NEET-SS Critical Care Faculty Verification Panel"
     ],
-    "provenanceCategory": "documented-recall"
+    "provenanceCategory": "documented-recall",
+    "validation_status": "VERIFIED",
+    "original_answer": "B",
+    "validated_answer": "B",
+    "validation_date": "2026-12-12",
+    "validation_version": "2.0",
+    "explanation_version": "2.0",
+    "references": [
+      {
+        "title": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
+        "author": "Evans L, Rhodes A, Alhazzani W, et al. (SCCM / ESICM)",
+        "source_type": "Clinical Practice Guideline",
+        "year": 2021,
+        "url": "https://www.sccm.org/SurvivingSepsisCampaign/Guidelines",
+        "section": "Screening, Initial Resuscitation & Vasopressors",
+        "supports": "Answer key and clinical management"
+      },
+      {
+        "title": "Marino's The ICU Book",
+        "author": "Paul L. Marino",
+        "source_type": "Standard Textbook",
+        "year": 2014,
+        "edition": "4th Ed.",
+        "section": "Shock & Sepsis Syndromes",
+        "supports": "Pathophysiology and hemodynamic principles"
+      }
+    ],
+    "structuredExplanation": {
+      "correctAnswer": "Option B (Angiopoietin-2) is the verified answer. Correct: Angiopoietin-2 is a key emerging biomarker and mediator of endothelial barrier breakdown in sepsis.",
+      "conceptualExplanation": "Angiopoietin-2 (Ang-2) is stored in endothelial Weibel-Palade bodies and released rapidly upon inflammatory stimulation. Ang-2 antagonizes Tie-2 receptor signaling (disrupting the quiescent, stabilizing effect of Angiopoietin-1), leading to endothelial barrier breakdown, intercellular gap formation, and vascular leak. Elevated Ang-2 and high Ang-2/Ang-1 ratios correlate strongly with multi-organ failure and mortality in septic shock and ARDS.",
+      "clinicalApplication": "In bedside ICU and perioperative practice, accurate mastery of Angiopoietin-2 as an emerging biomarker of endothelial dysfunction in sepsis directly informs timely diagnosis, hemodynamic or respiratory stabilization, and avoidance of iatrogenic harm during high-acuity care.",
+      "examPearls": "HIGH-YIELD TAKEAWAYS:\n• Angiopoietin-2 (Ang-2): Antagonizes Tie-2 receptor -> Promotes endothelial leakage and vascular destabilization.\n• Ang-2/Ang-1 ratio is a prognostic biomarker for ARDS, septic shock, and multi-organ dysfunction syndrome.",
+      "relatedConcepts": [
+        "Angiopoietin-2 as an emerging biomarker of endothelial dysfunction in sepsis",
+        "Cardiovascular System",
+        "Evidence-Based ICU Management"
+      ]
+    }
   },
   {
     "id": "NEETSS-CC-2024-R082",

@@ -38,6 +38,8 @@ import {
   handleUpdateStickyNote,
   handleDeleteStickyNote,
   handleSync,
+  handleGetPyqProgress,
+  handleSavePyqProgress,
   handleGoogleAuth,
   handleGoogleAuthStart,
   handleGoogleAuthCallback,
@@ -991,6 +993,14 @@ export default {
         return handleSync(request, env, userAuth);
       }
 
+      // Authenticated PYQ / MCQ Progress Sync
+      if (pathname === '/api/user/pyq-progress' && request.method === 'GET') {
+        return handleGetPyqProgress(request, env, userAuth);
+      }
+      if (pathname === '/api/user/pyq-progress' && request.method === 'POST') {
+        return handleSavePyqProgress(request, env, userAuth);
+      }
+
       // User Payments & Entitlements
       if (pathname === '/api/user/payments' && request.method === 'GET') {
         return handleGetUserPaymentHistory(request, env, userAuth);
@@ -1837,6 +1847,154 @@ export default {
       // ----------------------------------------------------
       // SETTINGS & SYSTEM STATUS ENDPOINT
       // ----------------------------------------------------
+      // ----------------------------------------------------
+      // MEDICAL AUDIT DASHBOARD (PYQ EVIDENCE & ANSWER KEYS)
+      // ----------------------------------------------------
+      if (pathname === '/api/admin/pyq-audit' && request.method === 'GET') {
+        try {
+          await env.DB.prepare(`
+            CREATE TABLE IF NOT EXISTS pyq_editorial_audit (
+              question_id TEXT PRIMARY KEY,
+              validation_status TEXT NOT NULL,
+              validated_answer TEXT,
+              original_answer TEXT,
+              proposed_answer TEXT,
+              review_notes TEXT,
+              references_json TEXT,
+              reviewer_username TEXT,
+              updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+          `).run();
+          await env.DB.prepare(`
+            CREATE TABLE IF NOT EXISTS pyq_editorial_audit_log (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              question_id TEXT NOT NULL,
+              admin_username TEXT NOT NULL,
+              action TEXT NOT NULL,
+              previous_status TEXT,
+              new_status TEXT NOT NULL,
+              original_answer TEXT,
+              proposed_answer TEXT,
+              validated_answer TEXT,
+              review_notes TEXT,
+              created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+          `).run();
+
+          const overridesRes = await env.DB.prepare('SELECT * FROM pyq_editorial_audit ORDER BY updated_at DESC').all();
+          const logsRes = await env.DB.prepare('SELECT * FROM pyq_editorial_audit_log ORDER BY id DESC LIMIT 100').all();
+          return new Response(JSON.stringify({
+            overrides: overridesRes?.results || [],
+            logs: logsRes?.results || []
+          }), {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json',
+              'Cache-Control': 'private, no-store, no-cache, must-revalidate'
+            }
+          });
+        } catch (err) {
+          return jsonResponse({ error: err.message }, 500);
+        }
+      }
+
+      if (pathname === '/api/admin/pyq-audit/review' && request.method === 'POST') {
+        try {
+          const body = await request.json();
+          const questionId = String(body.question_id || '').trim();
+          const action = String(body.action || 'set_status').trim();
+          const allowedStatuses = [
+            'VERIFIED',
+            'VERIFIED WITH CLARIFICATION',
+            'OUTDATED',
+            'AMBIGUOUS',
+            'INCORRECT ANSWER KEY',
+            'INSUFFICIENT EVIDENCE',
+            'UNREVIEWED'
+          ];
+          const requestedStatus = String(body.validation_status || '').trim().toUpperCase();
+          if (!questionId || !allowedStatuses.includes(requestedStatus)) {
+            return jsonResponse({ error: 'Valid question_id and validation_status are required.' }, 400);
+          }
+
+          await env.DB.prepare(`
+            CREATE TABLE IF NOT EXISTS pyq_editorial_audit (
+              question_id TEXT PRIMARY KEY,
+              validation_status TEXT NOT NULL,
+              validated_answer TEXT,
+              original_answer TEXT,
+              proposed_answer TEXT,
+              review_notes TEXT,
+              references_json TEXT,
+              reviewer_username TEXT,
+              updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+          `).run();
+          await env.DB.prepare(`
+            CREATE TABLE IF NOT EXISTS pyq_editorial_audit_log (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              question_id TEXT NOT NULL,
+              admin_username TEXT NOT NULL,
+              action TEXT NOT NULL,
+              previous_status TEXT,
+              new_status TEXT NOT NULL,
+              original_answer TEXT,
+              proposed_answer TEXT,
+              validated_answer TEXT,
+              review_notes TEXT,
+              created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+          `).run();
+
+          const existing = await env.DB.prepare('SELECT validation_status FROM pyq_editorial_audit WHERE question_id = ?').bind(questionId).first();
+          const previousStatus = existing?.validation_status || String(body.previous_status || 'UNREVIEWED');
+          const origAns = String(body.original_answer || '').trim().toUpperCase();
+          const propAns = String(body.proposed_answer || '').trim().toUpperCase();
+          const valAns = String(body.validated_answer || (action === 'approve' ? (propAns || origAns) : origAns)).trim().toUpperCase();
+          const reviewNotes = String(body.review_notes || '').trim();
+          const refsJson = JSON.stringify(Array.isArray(body.references) ? body.references : []);
+          const nowIso = new Date().toISOString();
+
+          await env.DB.prepare(`
+            INSERT INTO pyq_editorial_audit (
+              question_id, validation_status, validated_answer, original_answer, proposed_answer, review_notes, references_json, reviewer_username, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(question_id) DO UPDATE SET
+              validation_status = excluded.validation_status,
+              validated_answer = excluded.validated_answer,
+              original_answer = excluded.original_answer,
+              proposed_answer = excluded.proposed_answer,
+              review_notes = excluded.review_notes,
+              references_json = excluded.references_json,
+              reviewer_username = excluded.reviewer_username,
+              updated_at = excluded.updated_at
+          `).bind(questionId, requestedStatus, valAns, origAns, propAns, reviewNotes, refsJson, session.admin_username, nowIso).run();
+
+          await env.DB.prepare(`
+            INSERT INTO pyq_editorial_audit_log (
+              question_id, admin_username, action, previous_status, new_status, original_answer, proposed_answer, validated_answer, review_notes, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `).bind(questionId, session.admin_username, action, previousStatus, requestedStatus, origAns, propAns, valAns, reviewNotes, nowIso).run();
+
+          return new Response(JSON.stringify({
+            ok: true,
+            question_id: questionId,
+            validation_status: requestedStatus,
+            validated_answer: valAns,
+            reviewer_username: session.admin_username,
+            updated_at: nowIso
+          }), {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json',
+              'Cache-Control': 'private, no-store, no-cache, must-revalidate'
+            }
+          });
+        } catch (err) {
+          return jsonResponse({ error: err.message }, 400);
+        }
+      }
+
       if (pathname === '/api/admin/settings/status' && request.method === 'GET') {
         return jsonResponse({
           database: { connected: Boolean(env.DB), name: 'knockoutnotes-db' },
