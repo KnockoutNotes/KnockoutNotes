@@ -23,6 +23,7 @@
   var STORAGE_PROGRESS_KEY = "kn_cc_mcq_progress_v2";
   var STORAGE_BOOKMARKS_KEY = "kn_cc_mcq_bookmarks_v2";
   var STORAGE_TEST_KEY = "kn_cc_mcq_active_test_v1";
+  var STORAGE_PYQ_POS_KEY = "kn_pyq_position_v1";
 
   // Data URLs
   var MASTER_MCQ_FILE = "criticalCare/mcqs.json";
@@ -292,14 +293,20 @@
       search: ""
     },
     pyq: {
-      exam: "NEET-SS",    // "NEET-SS" | "INI-SS" | "INI-CET-SS-2026"
-      year: "all",        // "all" | "2025" | "2024" (or "nov2025" for INI-SS)
-      mode: "topic",      // "topic" (Topic-wise Explorer) | "all" (All Questions) | "frequent" (Frequently Asked Topics)
+      exam: "NEET-SS",    // "NEET-SS" | "INI-SS" | "INI-CET-SS-2026" | "all"
+      year: "all",        // "all" | "2025" | "2024"
+      mode: "topic",      // "topic" | "all" | "frequent"
       topic: "all",       // "all" | normalized topic string
+      statusFilter: "all",// "all" | "unattempted" | "correct" | "incorrect" | "revealed" | "bookmarked"
       search: "",
-      page: 0,
-      pageSize: 7,        // 7 per page matching the reference UI
-      expanded: {},       // questionId -> true
+      currentIndex: 0,    // One-question-per-page active index
+      targetQid: "",      // Deep-linked or restored question ID
+      navigatorOpen: false,
+      filtersOpen: false, // Collapsible filter drawer on mobile
+      answerRevealed: {}, // questionId -> boolean (INDEPENDENT from explanationExpanded)
+      explanationExpanded: {}, // questionId -> boolean (INDEPENDENT from answerRevealed)
+      evidenceOpen: {},   // questionId -> boolean (Evidence Details panel)
+      expanded: {},       // Legacy compatibility map
       faqExamFilter: "all", // "all" | "NEET-SS" | "INI-SS" | "INI-CET-SS-2026"
       faqSort: "freq",      // "freq" | "name"
       faqSearch: ""
@@ -321,8 +328,13 @@
       isSubmitted: false,
       results: null
     },
-    answers: {},          // Overall question practice answers { qId: { selected, correct } }
+    answers: {},          // Overall question practice answers { qId: { selected, correct, revealed, completed, updatedAt } }
     bookmarks: {},        // questionId -> true
+    syncStatus: {
+      syncing: false,
+      lastSyncedAt: null,
+      error: null
+    },
     loading: true,
     error: null,
     paletteOpen: false
@@ -331,6 +343,9 @@
   var loadPromise = null;
   var container = null;
   var hasWiredKeydown = false;
+  var hasWiredWorkspaceEvents = false;
+  var pyqSearchDebounceTimer = null;
+  var faqSearchDebounceTimer = null;
 
   // Restore LocalStorage
   try {
@@ -342,6 +357,31 @@
     var savedBookmarks = localStorage.getItem(STORAGE_BOOKMARKS_KEY);
     if (savedBookmarks) state.bookmarks = JSON.parse(savedBookmarks) || {};
   } catch (_) { state.bookmarks = {}; }
+
+  try {
+    var savedPyqPos = localStorage.getItem(STORAGE_PYQ_POS_KEY);
+    if (savedPyqPos) {
+      var parsedPos = JSON.parse(savedPyqPos);
+      if (parsedPos && typeof parsedPos === "object") {
+        if (parsedPos.exam) state.pyq.exam = parsedPos.exam;
+        if (parsedPos.year) state.pyq.year = parsedPos.year;
+        if (parsedPos.topic) state.pyq.topic = parsedPos.topic;
+        if (parsedPos.statusFilter) state.pyq.statusFilter = parsedPos.statusFilter;
+        if (typeof parsedPos.currentIndex === "number" && parsedPos.currentIndex >= 0) {
+          state.pyq.currentIndex = parsedPos.currentIndex;
+        }
+        if (parsedPos.targetQid) state.pyq.targetQid = parsedPos.targetQid;
+      }
+    }
+  } catch (_) {}
+
+  // Hydrate revealed state from persisted progress without ever expanding explanations automatically
+  Object.keys(state.answers).forEach(function (qId) {
+    var rec = state.answers[qId];
+    if (rec && (rec.revealed || typeof rec.selected === "number")) {
+      state.pyq.answerRevealed[qId] = true;
+    }
+  });
 
   // Check if incomplete exam was saved
   try {
@@ -361,6 +401,18 @@
   function persistBookmarks() {
     try { localStorage.setItem(STORAGE_BOOKMARKS_KEY, JSON.stringify(state.bookmarks)); } catch (_) {}
   }
+  function persistPyqPosition(activeQid) {
+    try {
+      localStorage.setItem(STORAGE_PYQ_POS_KEY, JSON.stringify({
+        exam: state.pyq.exam,
+        year: state.pyq.year,
+        topic: state.pyq.topic,
+        statusFilter: state.pyq.statusFilter,
+        currentIndex: state.pyq.currentIndex,
+        targetQid: activeQid || state.pyq.targetQid || ""
+      }));
+    } catch (_) {}
+  }
   function persistExam() {
     try {
       if (state.exam && state.exam.questions && state.exam.questions.length) {
@@ -369,6 +421,206 @@
         localStorage.removeItem(STORAGE_TEST_KEY);
       }
     } catch (_) {}
+  }
+
+  // Independent Question State Helpers
+  function getQuestionRecord(qId) {
+    return (qId && state.answers[qId]) ? state.answers[qId] : null;
+  }
+
+  function isQuestionAttempted(qId) {
+    var rec = getQuestionRecord(qId);
+    return !!(rec && typeof rec.selected === "number" && rec.selected >= 0);
+  }
+
+  function isQuestionRevealed(qId) {
+    var rec = getQuestionRecord(qId);
+    return !!(state.pyq.answerRevealed[qId] || (rec && rec.revealed) || isQuestionAttempted(qId));
+  }
+
+  function isQuestionCompleted(qId) {
+    var rec = getQuestionRecord(qId);
+    return !!(state.pyq.answerRevealed[qId] || (rec && (rec.completed || rec.revealed || isQuestionAttempted(qId))));
+  }
+
+  function isExplanationExpanded(qId) {
+    return Boolean(state.pyq.explanationExpanded[qId]);
+  }
+
+  function getQuestionStatus(qId) {
+    var rec = getQuestionRecord(qId);
+    if (rec && typeof rec.selected === "number" && rec.selected >= 0) {
+      return rec.correct ? "correct" : "incorrect";
+    }
+    if (isQuestionRevealed(qId)) return "revealed";
+    return "unattempted";
+  }
+
+  // Authenticated Account Progress & Bookmark Sync
+  function isUserAuthenticated() {
+    return !!(window.KN_WORKSPACE && typeof window.KN_WORKSPACE.isLoggedIn === "function" && window.KN_WORKSPACE.isLoggedIn());
+  }
+
+  function getAuthHeaders() {
+    var headers = { "Content-Type": "application/json" };
+    if (window.KN_WORKSPACE && typeof window.KN_WORKSPACE.getToken === "function") {
+      var tok = window.KN_WORKSPACE.getToken();
+      if (tok) headers["Authorization"] = "Bearer " + tok;
+    }
+    return headers;
+  }
+
+  function syncQuestionProgressToServer(items) {
+    if (!isUserAuthenticated() || (typeof navigator !== "undefined" && navigator.onLine === false)) return Promise.resolve(false);
+    var payload = Array.isArray(items) ? { items: items } : items;
+    state.syncStatus.syncing = true;
+    return fetch("/api/user/pyq-progress", {
+      method: "POST",
+      headers: getAuthHeaders(),
+      credentials: "include",
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      state.syncStatus.syncing = false;
+      if (res.ok) {
+        state.syncStatus.lastSyncedAt = new Date().toISOString();
+        state.syncStatus.error = null;
+        return true;
+      }
+      return false;
+    }).catch(function () {
+      state.syncStatus.syncing = false;
+      return false;
+    });
+  }
+
+  function syncQuestionBookmarkToServer(qObj, isNowBookmarked) {
+    if (!isUserAuthenticated() || !qObj || !qObj.id) return;
+    var normId = "question:" + qObj.id;
+    var headers = getAuthHeaders();
+    if (isNowBookmarked) {
+      fetch("/api/user/bookmarks/toggle", {
+        method: "POST",
+        headers: headers,
+        credentials: "include",
+        body: JSON.stringify({
+          content_id: normId,
+          content_type: "question",
+          title: (qObj.question || "").slice(0, 90) || qObj.id,
+          route: "study.html?view=pyq&qid=" + encodeURIComponent(qObj.id),
+          category: getPYQTopic(qObj),
+          metadata: { exam: getPYQExam(qObj), year: getPYQYear(qObj), qid: qObj.id }
+        })
+      }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (data) {
+        // Ensure idempotency if server previously had it and toggled it off
+        if (data && data.success && data.bookmarked === false) {
+          return fetch("/api/user/bookmarks/toggle", {
+            method: "POST",
+            headers: headers,
+            credentials: "include",
+            body: JSON.stringify({
+              content_id: normId,
+              content_type: "question",
+              title: (qObj.question || "").slice(0, 90) || qObj.id,
+              route: "study.html?view=pyq&qid=" + encodeURIComponent(qObj.id),
+              category: getPYQTopic(qObj),
+              metadata: { exam: getPYQExam(qObj), year: getPYQYear(qObj), qid: qObj.id }
+            })
+          });
+        }
+      }).catch(function () {});
+    } else {
+      fetch("/api/user/bookmarks/" + encodeURIComponent(normId), {
+        method: "DELETE",
+        headers: headers,
+        credentials: "include"
+      }).catch(function () {});
+    }
+  }
+
+  function pullAuthenticatedProgress() {
+    if (!isUserAuthenticated() || (typeof navigator !== "undefined" && navigator.onLine === false)) return Promise.resolve();
+    state.syncStatus.syncing = true;
+    var headers = getAuthHeaders();
+    return Promise.all([
+      fetch("/api/user/pyq-progress", { method: "GET", headers: headers, credentials: "include" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; }),
+      fetch("/api/user/bookmarks?type=question", { method: "GET", headers: headers, credentials: "include" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+    ]).then(function (results) {
+      state.syncStatus.syncing = false;
+      var progData = results[0];
+      var bmData = results[1];
+      var changed = false;
+      var localOnlyToPush = [];
+
+      if (progData && progData.success && progData.progress) {
+        var serverProg = progData.progress;
+        Object.keys(serverProg).forEach(function (qId) {
+          var srv = serverProg[qId];
+          var loc = state.answers[qId];
+          if (!loc || (srv && typeof srv.selected === "number" && typeof loc.selected !== "number")) {
+            state.answers[qId] = {
+              selected: srv.selected,
+              correct: srv.correct,
+              revealed: Boolean(srv.revealed),
+              completed: Boolean(srv.completed),
+              updatedAt: srv.updatedAt || Date.now()
+            };
+            if (srv.revealed || typeof srv.selected === "number") {
+              state.pyq.answerRevealed[qId] = true;
+            }
+            changed = true;
+          }
+        });
+
+        // Push local records missing on server
+        Object.keys(state.answers).forEach(function (qId) {
+          var loc = state.answers[qId];
+          var srv = serverProg[qId];
+          if (loc && (!srv || (typeof loc.selected === "number" && typeof srv.selected !== "number"))) {
+            localOnlyToPush.push({
+              questionId: qId,
+              selected: typeof loc.selected === "number" ? loc.selected : null,
+              correct: typeof loc.correct === "boolean" ? loc.correct : null,
+              revealed: Boolean(loc.revealed || state.pyq.answerRevealed[qId]),
+              completed: Boolean(loc.completed || loc.revealed || typeof loc.selected === "number")
+            });
+          }
+        });
+      }
+
+      if (bmData && bmData.success && Array.isArray(bmData.bookmarks)) {
+        bmData.bookmarks.forEach(function (b) {
+          if (b && b.content_id && b.content_id.indexOf("question:") === 0) {
+            var qId = b.content_id.slice("question:".length);
+            if (!state.bookmarks[qId]) {
+              state.bookmarks[qId] = true;
+              changed = true;
+            }
+          }
+        });
+      }
+
+      if (localOnlyToPush.length) {
+        syncQuestionProgressToServer(localOnlyToPush.slice(0, 200));
+      }
+      if (changed) {
+        persistProgress();
+        persistBookmarks();
+        state.syncStatus.lastSyncedAt = new Date().toISOString();
+        if (container) render();
+      } else if (progData && progData.success) {
+        state.syncStatus.lastSyncedAt = new Date().toISOString();
+        if (container && state.viewMode === "pyq") {
+          var syncBadge = container.querySelector("#knPyqSyncStatus");
+          if (syncBadge) syncBadge.textContent = "Synced";
+        }
+      }
+    }).catch(function () {
+      state.syncStatus.syncing = false;
+    });
   }
 
   // Helpers
@@ -416,6 +668,7 @@
 
   function triggerHaptic() {
     try {
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
       if (navigator.vibrate) navigator.vibrate(8);
     } catch (_) {}
   }
@@ -537,6 +790,7 @@
       if (df !== "all" && m.difficulty !== df) return false;
       if (vf === "bookmarks" && !state.bookmarks[m.id]) return false;
       if (vf === "incorrect") {
+        if (!isQuestionAttempted(m.id)) return false;
         var ans = state.answers[m.id];
         if (!ans || ans.correct) return false;
       }
@@ -553,12 +807,145 @@
     }
   }
 
-  // ── UI Rendering: Top Bar & Navigation ──────────────────────────────────
+  function getPyqExamCounts() {
+    var neetAll = 0, neet2025 = 0, neet2024 = 0, iniAll = 0, iniCet2026 = 0;
+    state.mcqs.forEach(function (m) {
+      if (!isPYQ(m)) return;
+      var ex = getPYQExam(m);
+      if (ex === "INI-CET-SS-2026") {
+        iniCet2026++;
+      } else if (ex === "INI-SS") {
+        iniAll++;
+      } else {
+        neetAll++;
+        var yr = getPYQYear(m);
+        if (yr === 2025) neet2025++;
+        if (yr === 2024) neet2024++;
+      }
+    });
+    return {
+      neetAll: neetAll,
+      neet2025: neet2025,
+      neet2024: neet2024,
+      iniAll: iniAll,
+      iniCet2026: iniCet2026,
+      total: neetAll + iniAll + iniCet2026
+    };
+  }
+
+  function isDarkThemeActive() {
+    try {
+      return !!(document.body && document.body.classList && document.body.classList.contains("dark"));
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function toggleGlobalTheme() {
+    try {
+      var currentlyDark = isDarkThemeActive();
+      var nextTheme = currentlyDark ? "light" : "dark";
+      if (document.body && document.body.classList) document.body.classList.toggle("dark", nextTheme === "dark");
+      if (document.documentElement && document.documentElement.classList) document.documentElement.classList.toggle("dark", nextTheme === "dark");
+      var viewer = document.getElementById("knSpatialViewer");
+      if (viewer && viewer.classList) viewer.classList.toggle("dark", nextTheme === "dark");
+      try { localStorage.setItem("kn-theme", nextTheme); } catch (_) {}
+      if (document.querySelectorAll) {
+        document.querySelectorAll("#themeBtn, #themeBtn3d, .theme-btn, [data-theme-btn]").forEach(function (b) {
+          b.textContent = nextTheme === "dark" ? "☀" : "☾";
+          b.setAttribute("aria-label", nextTheme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+        });
+      }
+    } catch (_) {}
+  }
+
+  function renderPyqTopBarHTML() {
+    var isDark = isDarkThemeActive();
+    var isLoggedIn = isUserAuthenticated();
+    var user = isLoggedIn && window.KN_WORKSPACE && typeof window.KN_WORKSPACE.getUser === "function"
+      ? window.KN_WORKSPACE.getUser()
+      : null;
+
+    var examLabel = "NEET-SS";
+    if (state.pyq.exam === "INI-SS") examLabel = "INI-SS";
+    else if (state.pyq.exam === "INI-CET-SS-2026") examLabel = "INI-CET SS";
+    else if (state.pyq.exam === "all") examLabel = "All Exams";
+
+    var subjectCrumb = (state.pyq.topic && state.pyq.topic !== "all")
+      ? state.pyq.topic
+      : "Critical Care";
+    if (state.pyq.mode === "frequent") {
+      subjectCrumb = "High-Yield Topics";
+    }
+
+    var profileBtnHTML = "";
+    if (isLoggedIn && user) {
+      var displayName = (user.name || user.email || "Doctor").split(" ")[0];
+      var initials = displayName.slice(0, 2).toUpperCase();
+      profileBtnHTML = (
+        '<button type="button" class="kn-pyq-profile-pill is-authed" data-action="pyq-auth" title="Account &amp; Sync Status">' +
+          '<span class="kn-pyq-avatar">' + esc(initials) + '</span>' +
+          '<span class="kn-pyq-profile-name">' + esc(displayName) + '</span>' +
+          '<span class="kn-pyq-sync-dot" id="knPyqSyncStatus" aria-label="Synced">' +
+            (state.syncStatus.syncing ? 'Syncing' : 'Synced') +
+          '</span>' +
+        '</button>'
+      );
+    } else {
+      profileBtnHTML = (
+        '<button type="button" class="kn-pyq-profile-pill" data-action="pyq-auth" title="Sign in to sync your PYQ progress across devices">' +
+          '<span class="kn-pyq-avatar">👤</span>' +
+          '<span class="kn-pyq-profile-name">Sign In</span>' +
+        '</button>'
+      );
+    }
+
+    return (
+      '<header class="kn-pyq-topbar" role="banner">' +
+        '<div class="kn-pyq-topbar-left">' +
+          '<a href="index.html" class="kn-pyq-brand-link" aria-label="KnockoutNotes Home">' +
+            '<img src="knockoutnotes_icon.png" alt="KnockoutNotes" class="kn-pyq-brand-logo" width="32" height="32" decoding="sync">' +
+          '</a>' +
+          '<div class="kn-pyq-breadcrumb-wrap">' +
+            '<nav class="kn-pyq-breadcrumb" aria-label="Breadcrumb">' +
+              '<span class="kn-pyq-crumb-root">PYQ</span>' +
+              '<span class="kn-pyq-crumb-sep" aria-hidden="true">/</span>' +
+              '<span class="kn-pyq-crumb-mid">' + esc(examLabel) + '</span>' +
+              '<span class="kn-pyq-crumb-sep" aria-hidden="true">/</span>' +
+              '<span class="kn-pyq-crumb-active">' + esc(subjectCrumb) + '</span>' +
+            '</nav>' +
+            '<h1 class="kn-pyq-topbar-title">' + esc(examLabel) + ' Critical Care PYQs</h1>' +
+          '</div>' +
+        '</div>' +
+        '<div class="kn-pyq-topbar-actions">' +
+          '<button type="button" class="kn-pyq-icon-pill kn-pyq-freq-mini ' + (state.pyq.mode === "frequent" ? "is-active" : "") + '" data-action="pyq-set-mode" data-mode="' + (state.pyq.mode === "frequent" ? "topic" : "frequent") + '" title="Frequently Asked Topics Analysis">' +
+            '<span>🔥</span><span class="kn-pyq-hide-xs">High-Yield</span>' +
+          '</button>' +
+          '<button type="button" class="kn-pyq-icon-pill" data-action="go-builder" title="Create Custom Mock Test">' +
+            '<span>⚡</span><span class="kn-pyq-hide-sm">Mock Test</span>' +
+          '</button>' +
+          '<button type="button" class="kn-pyq-icon-pill" data-action="toggle-theme" aria-label="' + (isDark ? 'Switch to light mode' : 'Switch to dark mode') + '" title="Toggle Light / Dark Mode">' +
+            '<span id="knPyqThemeIcon">' + (isDark ? '☀' : '☾') + '</span>' +
+          '</button>' +
+          profileBtnHTML +
+          '<button type="button" class="kn-pyq-icon-pill kn-pyq-exit-pill" data-action="exit-to-study" title="Return to Study Mode">' +
+            '<span>←</span><span class="kn-pyq-hide-xs">Study</span>' +
+          '</button>' +
+        '</div>' +
+      '</header>'
+    );
+  }
+
+  // ── UI: Top Bar & Navigation ──────────────────────────────────
   function renderTopBar() {
     var isExam = state.viewMode === "exam";
     var isResults = state.viewMode === "results";
     var isReview = state.viewMode === "review";
     var isPyq = state.viewMode === "pyq";
+
+    if (isPyq) {
+      return renderPyqTopBarHTML();
+    }
 
     var title = "NEET-SS / INI-SS Critical Care MCQ Master Engine";
     var totalCount = state.mcqs.length || 505;
@@ -573,9 +960,6 @@
     } else if (isReview) {
       title = "Post-Test In-Depth Review";
       sub = "Rationales, Why-Wrong & Study Links";
-    } else if (isPyq) {
-      title = "NEET-SS Critical Care — PYQs";
-      sub = "Verified Previous Year Questions & Dynamic Question Explorer";
     }
 
     var actions = '';
@@ -585,9 +969,7 @@
       actions += '<button type="button" class="kn-mcq-btn kn-mcq-btn--sm" data-action="go-directory">Directory</button>';
       actions += '<button type="button" class="kn-mcq-btn kn-mcq-btn--accent kn-mcq-btn--sm" data-action="go-builder">New Custom Test</button>';
     } else {
-      if (!isPyq) {
-        actions += '<button type="button" class="kn-mcq-btn kn-mcq-btn--accent kn-mcq-btn--sm" data-action="go-pyq">🎯 PYQs</button>';
-      }
+      actions += '<button type="button" class="kn-mcq-btn kn-mcq-btn--accent kn-mcq-btn--sm" data-action="go-pyq">🎯 PYQs</button>';
       actions += '<button type="button" class="kn-mcq-btn kn-mcq-btn--primary kn-mcq-btn--sm" data-action="go-builder">⚡ Create Custom Test</button>';
       if (state.viewMode !== "directory") {
         actions += '<button type="button" class="kn-mcq-btn kn-mcq-btn--sm" data-action="go-directory">All Chapters</button>';
@@ -616,10 +998,9 @@
     var correctCount = 0;
 
     state.mcqs.forEach(function (m) {
-      var a = state.answers[m.id];
-      if (a) {
+      if (isQuestionAttempted(m.id)) {
         answeredCount++;
-        if (a.correct) correctCount++;
+        if (state.answers[m.id].correct) correctCount++;
       }
     });
 
@@ -693,8 +1074,7 @@
     state.mcqs.forEach(function (m) {
       var cid = m.chapterId;
       chapterCounts[cid] = (chapterCounts[cid] || 0) + 1;
-      var a = state.answers[m.id];
-      if (a && a.correct) {
+      if (isQuestionAttempted(m.id) && state.answers[m.id].correct) {
         chapterCorrect[cid] = (chapterCorrect[cid] || 0) + 1;
       }
     });
@@ -877,8 +1257,14 @@
 
     var m = list[state.practiceIndex];
     var isStarred = !!state.bookmarks[m.id];
-    var ans = state.answers[m.id];
+    var ans = isQuestionAttempted(m.id) ? state.answers[m.id] : null;
     var cIdx = correctIndex(m);
+    var pyqCnts = getPyqExamCounts();
+    var countIniCet2026 = pyqCnts.iniCet2026;
+    var countIniAll = pyqCnts.iniAll;
+    var countNeetAll = pyqCnts.neetAll;
+    var countNeet2025 = pyqCnts.neet2025;
+    var countNeet2024 = pyqCnts.neet2024;
 
     // Filter controls
     var chapterSelectOpts = '<option value="">All Chapters (' + state.mcqs.length + ' MCQs)</option>';
@@ -1444,8 +1830,8 @@
   }
 
 
-  // ── UI: PYQ Explorer View (Matching Knockout V03 Screenshot Reference) ───────
-  function getFilteredPYQs() {
+  // ── UI: PYQ One-Question-Per-Page Glassmorphism Solver ─────────────────────
+  function getPyqBaseList() {
     var exam = state.pyq.exam || "NEET-SS";
     var yr = state.pyq.year;
     var sq = (state.pyq.search || "").trim().toLowerCase();
@@ -1464,9 +1850,25 @@
       if (tp && tp !== "all" && getPYQTopic(m) !== tp) return false;
       if (sq) {
         var tagStr = (m.tags || []).join(" ");
-        var qText = (m.question + " " + (m.options || []).join(" ") + " " + (m.explanation || "") + " " + tagStr + " " + (m.concept_tested || "") + " " + (m.examPearl || "")).toLowerCase();
+        var qText = (m.question + " " + (m.options || []).join(" ") + " " + (m.explanation || "") + " " + tagStr + " " + (m.concept_tested || "") + " " + (m.examPearl || "") + " " + (m.subtopic || "")).toLowerCase();
         if (qText.indexOf(sq) === -1) return false;
       }
+      return true;
+    });
+  }
+
+  function getFilteredPYQs() {
+    var base = getPyqBaseList();
+    var sf = state.pyq.statusFilter || "all";
+    if (sf === "all") return base;
+
+    return base.filter(function (m) {
+      var st = getQuestionStatus(m.id);
+      if (sf === "unattempted") return st === "unattempted";
+      if (sf === "correct") return st === "correct";
+      if (sf === "incorrect") return st === "incorrect";
+      if (sf === "revealed") return st === "revealed";
+      if (sf === "bookmarked") return !!state.bookmarks[m.id];
       return true;
     });
   }
@@ -1492,217 +1894,672 @@
     return counts;
   }
 
-  function renderPyqCardsHTML(filtered) {
+  function getPyqProgressSummary(list) {
+    var total = list.length;
+    var completed = 0;
+    var correct = 0;
+    var incorrect = 0;
+    var revealed = 0;
+    var bookmarked = 0;
+    list.forEach(function (m) {
+      var st = getQuestionStatus(m.id);
+      if (st === "correct") {
+        correct++;
+        completed++;
+      } else if (st === "incorrect") {
+        incorrect++;
+        completed++;
+      } else if (st === "revealed") {
+        revealed++;
+        completed++;
+      }
+      if (state.bookmarks[m.id]) bookmarked++;
+    });
+    return {
+      total: total,
+      completed: completed,
+      correct: correct,
+      incorrect: incorrect,
+      revealed: revealed,
+      remaining: Math.max(0, total - completed),
+      bookmarked: bookmarked,
+      percent: total ? Math.round((completed / total) * 100) : 0
+    };
+  }
+
+  function resolveActivePyqIndex(filtered) {
     if (!filtered.length) {
-      return (
-        '<div class="kn-mcq-empty-box" style="padding:40px 20px;">' +
-          '<div class="kn-mcq-empty-icon">🔍</div>' +
-          '<h3 class="kn-mcq-empty-title">No questions found</h3>' +
-          '<p class="kn-mcq-empty-desc">No recall questions match your active topic or search filters for Year ' + esc(state.pyq.year) + '.</p>' +
-          '<button type="button" class="kn-mcq-btn kn-mcq-btn--primary" data-action="pyq-clear-search">Reset Topic &amp; Search</button>' +
-        '</div>'
+      state.pyq.currentIndex = 0;
+      return 0;
+    }
+    if (state.pyq.targetQid) {
+      var targetIdx = filtered.findIndex(function (q) { return q.id === state.pyq.targetQid; });
+      if (targetIdx !== -1) {
+        state.pyq.currentIndex = targetIdx;
+      }
+      state.pyq.targetQid = "";
+    }
+    if (typeof state.pyq.currentIndex !== "number" || isNaN(state.pyq.currentIndex) || state.pyq.currentIndex < 0) {
+      state.pyq.currentIndex = 0;
+    }
+    if (state.pyq.currentIndex >= filtered.length) {
+      state.pyq.currentIndex = filtered.length - 1;
+    }
+    return state.pyq.currentIndex;
+  }
+
+  function getEvidenceStatusMeta(m) {
+    var raw = String((m && m.validation_status) || "").trim().toUpperCase();
+    if (raw === "VERIFIED") {
+      return { code: "VERIFIED", label: "Verified", icon: "✓", cls: "is-verified" };
+    }
+    if (raw === "VERIFIED WITH CLARIFICATION") {
+      return { code: "VERIFIED WITH CLARIFICATION", label: "Verified w/ Clarification", icon: "ℹ", cls: "is-clarification" };
+    }
+    if (raw === "OUTDATED") {
+      return { code: "OUTDATED", label: "Outdated", icon: "⚠", cls: "is-outdated" };
+    }
+    if (raw === "AMBIGUOUS") {
+      return { code: "AMBIGUOUS", label: "Ambiguous", icon: "⚠", cls: "is-ambiguous" };
+    }
+    if (raw === "INCORRECT ANSWER KEY") {
+      return { code: "INCORRECT ANSWER KEY", label: "Incorrect Key", icon: "⚑", cls: "is-incorrect-key" };
+    }
+    if (raw === "INSUFFICIENT EVIDENCE") {
+      return { code: "INSUFFICIENT EVIDENCE", label: "Insufficient Evidence", icon: "?", cls: "is-insufficient" };
+    }
+    return { code: "UNREVIEWED", label: "Unreviewed", icon: "○", cls: "is-unreviewed" };
+  }
+
+  function renderPyqEvidencePanelHTML(m, evMeta, ansLetter) {
+    var refs = Array.isArray(m && m.references) ? m.references : [];
+    var validatedAns = (m && (m.validated_answer || m.verified_answer)) || (evMeta.code !== "UNREVIEWED" ? ansLetter : "Pending validation");
+    var origAns = (m && (m.original_answer || m.speaker_answer)) || "";
+    var showOrigDiff = origAns && validatedAns && String(origAns).trim().toUpperCase() !== String(validatedAns).trim().toUpperCase();
+    var valDate = (m && m.validation_date) ? m.validation_date : "Not yet audited";
+    var reviewNotes = (m && (m.review_notes || m.answer_verification_note)) || "";
+    var reviewerStatus = (m && m.reviewer_status) || (evMeta.code === "UNREVIEWED" ? "Awaiting independent clinical audit" : "Editorial Medical Review");
+
+    var refsHTML = "";
+    if (refs.length) {
+      refsHTML = '<ul class="kn-pyq-ev-ref-list">';
+      refs.forEach(function (r) {
+        if (!r) return;
+        var title = r.title || r.name || "Untitled Reference";
+        var org = r.author || r.organization || "";
+        var yr = r.year || r.publication_year || "";
+        var ed = r.edition ? (", " + r.edition) : "";
+        var doi = r.doi ? ("DOI: " + r.doi) : "";
+        var safeUrl = (r.url && /^https?:\/\//i.test(String(r.url))) ? String(r.url) : "";
+        var sec = r.section || r.recommendation || "";
+        var supports = r.supports || "";
+        refsHTML += (
+          '<li>' +
+            '<div class="kn-pyq-ev-ref-title">' +
+              (safeUrl ? '<a href="' + esc(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + ' ↗</a>' : esc(title)) +
+            '</div>' +
+            '<div class="kn-pyq-ev-ref-meta">' +
+              [org, yr ? (yr + ed) : "", r.source_type || "", doi].filter(Boolean).map(esc).join(" · ") +
+            '</div>' +
+            (sec ? '<div class="kn-pyq-ev-ref-sec"><strong>Section:</strong> ' + esc(sec) + '</div>' : '') +
+            (supports ? '<div class="kn-pyq-ev-ref-sup"><strong>Supports:</strong> ' + esc(supports) + '</div>' : '') +
+          '</li>'
+        );
+      });
+      refsHTML += '</ul>';
+    } else {
+      refsHTML = '<p class="kn-pyq-ev-empty">No structured guideline or textbook references attached yet. Use the Admin Medical Audit dashboard to attach verified references.</p>';
+    }
+
+    return (
+      '<aside class="kn-pyq-evidence-panel" id="knPyqEvidencePanel-' + esc(m.id) + '" aria-label="Evidence Verification Details">' +
+        '<div class="kn-pyq-ev-head">' +
+          '<div class="kn-pyq-ev-title-row">' +
+            '<span class="kn-pyq-ev-pill ' + evMeta.cls + '">' + esc(evMeta.icon + ' ' + evMeta.label) + '</span>' +
+            '<span class="kn-pyq-ev-meta-text">Audit Date: <strong>' + esc(valDate) + '</strong></span>' +
+            (m.validation_version ? '<span class="kn-pyq-ev-meta-text">v' + esc(m.validation_version) + '</span>' : '') +
+          '</div>' +
+          '<button type="button" class="kn-pyq-ev-close" data-action="pyq-toggle-evidence" data-id="' + esc(m.id) + '" aria-label="Close Evidence Details">✕</button>' +
+        '</div>' +
+        '<div class="kn-pyq-ev-grid">' +
+          '<div><span class="kn-pyq-ev-k">Verified Answer</span><strong>' + esc(validatedAns) + '</strong></div>' +
+          (showOrigDiff ? '<div><span class="kn-pyq-ev-k">Original Recall Key</span><strong>' + esc(origAns) + '</strong></div>' : '') +
+          '<div><span class="kn-pyq-ev-k">Audit Status</span><span>' + esc(reviewerStatus) + '</span></div>' +
+        '</div>' +
+        (reviewNotes ? '<div class="kn-pyq-ev-note"><strong>Clarification / Review Note:</strong> ' + esc(reviewNotes) + '</div>' : '') +
+        '<div class="kn-pyq-ev-refs">' +
+          '<div class="kn-pyq-ev-refs-label">Authoritative References (' + refs.length + ')</div>' +
+          refsHTML +
+        '</div>' +
+      '</aside>'
+    );
+  }
+
+  function renderPyqExplanationHTML(m, ans, isAttempted, isRevealed) {
+    var cIdx = correctIndex(m);
+    var ansLetter = cIdx >= 0 ? letterAt(cIdx) : (m.answer ? String(m.answer).trim().toUpperCase() : "");
+    var topicName = getPYQTopic(m);
+    var se = (m && typeof m.structuredExplanation === "object" && m.structuredExplanation) ? m.structuredExplanation : {};
+
+    // A. Correct Answer & Fundamental Reasoning
+    var correctRationale = se.correctAnswer || ((m.whyWrong && ansLetter && m.whyWrong[ansLetter]) ? m.whyWrong[ansLetter] : "");
+    // B. Detailed Conceptual Explanation
+    var explanationText = se.conceptualExplanation || m.explanation || "";
+
+    var html = '<div class="kn-pyq-expl-drawer" id="knPyqExplanationDrawer">';
+
+    html += (
+      '<section class="kn-pyq-expl-section">' +
+        '<div class="kn-pyq-expl-sec-head">' +
+          '<span class="kn-pyq-expl-sec-icon">A</span>' +
+          '<h4>Correct Answer &amp; Fundamental Reasoning</h4>' +
+          (isRevealed && ansLetter ? '<span class="kn-pyq-expl-key-pill">Option ' + esc(ansLetter) + '</span>' : '') +
+        '</div>' +
+        (correctRationale ? '<p class="kn-pyq-expl-lead">' + esc(correctRationale) + '</p>' : '<p class="kn-pyq-expl-lead">Verified answer key: Option ' + esc(ansLetter) + '.</p>') +
+      '</section>'
+    );
+
+    if (explanationText) {
+      html += (
+        '<section class="kn-pyq-expl-section">' +
+          '<div class="kn-pyq-expl-sec-head">' +
+            '<span class="kn-pyq-expl-sec-icon">B</span>' +
+            '<h4>Detailed Conceptual Explanation</h4>' +
+          '</div>' +
+          '<div class="kn-pyq-expl-body">' + esc(explanationText).replace(/\n\n+/g, '</p><p class="kn-pyq-expl-body">').replace(/\n/g, '<br>') + '</div>' +
+        '</section>'
       );
     }
 
-    var start = state.pyq.page * state.pyq.pageSize;
-    var end = Math.min(start + state.pyq.pageSize, filtered.length);
-    var paged = filtered.slice(start, end);
+    // C. Option-by-Option Analysis
+    var wrongKeys = Object.keys(m.whyWrong || {}).sort();
+    if (wrongKeys.length) {
+      html += (
+        '<section class="kn-pyq-expl-section">' +
+          '<div class="kn-pyq-expl-sec-head">' +
+            '<span class="kn-pyq-expl-sec-icon">C</span>' +
+            '<h4>Option-by-Option Analysis</h4>' +
+          '</div>' +
+          '<ul class="kn-pyq-why-list">'
+      );
+      wrongKeys.forEach(function (k) {
+        var optIdx = k.charCodeAt(0) - 65;
+        var isRightKey = (k === ansLetter);
+        var isUserPick = isAttempted && ans && ans.selected === optIdx;
+        var itemCls = isRightKey ? "is-right-key" : (isUserPick ? "is-user-pick" : "");
+        var roleTag = "";
+        if (isRightKey && isRevealed) roleTag = ' <span class="kn-pyq-opt-tag is-correct">Correct</span>';
+        else if (isUserPick) roleTag = ' <span class="kn-pyq-opt-tag is-wrong">Your Pick</span>';
 
-    var html = '<div class="kn-pyq-cards-list" id="knPyqCardsContainer">';
-    paged.forEach(function (m, idx) {
-      var isExpanded = !!state.pyq.expanded[m.id];
-      var ans = state.answers[m.id];
-      var isAnswered = !!ans;
-      var cIdx = correctIndex(m);
-      var topicName = getPYQTopic(m);
-      var qYear = getPYQYear(m);
+        html += (
+          '<li class="' + itemCls + '">' +
+            '<span class="kn-pyq-why-letter">' + esc(k) + '</span>' +
+            '<div class="kn-pyq-why-copy">' +
+              '<div class="kn-pyq-why-title">Option ' + esc(k) + roleTag + '</div>' +
+              '<div>' + esc(m.whyWrong[k]) + '</div>' +
+            '</div>' +
+          '</li>'
+        );
+      });
+      html += '</ul></section>';
+    }
 
-      var confText = m.recall_confidence || "Verified";
-      if (confText === "high") confText = "🎯 High Recall Confidence";
-      else if (confText === "moderate") confText = "🔬 Moderate Recall Confidence";
-      else if (confText === "verified") confText = "✓ Verified Recall";
-      var confClass = (confText.indexOf("100%") !== -1 || confText.toLowerCase().indexOf("high") !== -1) ? "high" : "verified";
+    // D. Clinical Application
+    var clinicalApp = se.clinicalApplication || m.clinicalApplication || "";
+    var studyLinkUrl = getStudyLink(m.topicId, m.chapterId);
+    if (clinicalApp || studyLinkUrl) {
+      html += (
+        '<section class="kn-pyq-expl-section">' +
+          '<div class="kn-pyq-expl-sec-head">' +
+            '<span class="kn-pyq-expl-sec-icon">D</span>' +
+            '<h4>Clinical Application (ICU &amp; Perioperative)</h4>' +
+          '</div>' +
+          (clinicalApp ? '<p class="kn-pyq-expl-body">' + esc(clinicalApp) + '</p>' : '') +
+          (studyLinkUrl ? '<div class="kn-mcq-links-row" style="margin-top:8px;"><a href="' + esc(studyLinkUrl) + '" target="_blank" rel="noopener noreferrer" class="kn-mcq-study-link">📚 Study ' + esc(topicName) + ' in KnockoutNotes ↗</a></div>' : '') +
+        '</section>'
+      );
+    }
 
-      // Question ID / number label
-      var qNumLabel = "Q" + (start + idx + 1);
-      if (m.number) qNumLabel = "Q" + m.number;
-      else if (m.id && m.id.indexOf("-R") !== -1) qNumLabel = "R" + m.id.split("-R")[1];
-      else if (m.id && m.id.indexOf("-Q") !== -1) qNumLabel = "Q" + m.id.split("-Q")[1];
+    // E. Examination Pearls (deduplicated)
+    var pearlRaw = (se.examPearls || m.examPearl || "").trim();
+    var takeaways = Array.isArray(m.high_yield_takeaway) ? m.high_yield_takeaway : [];
+    var trapText = (m.potential_exam_trap || "").trim();
+    var conceptText = (m.concept_tested || "").trim();
+
+    if (conceptText || pearlRaw || takeaways.length || trapText) {
+      var pearlTitle = getPYQExam(m) === "INI-CET-SS-2026" ? "INI-CET SS 2026 Exam Pearls" :
+        (getPYQExam(m) === "INI-SS" ? "INI-SS Exam Pearls" : "Examination Pearls");
 
       html += (
-        '<div class="kn-pyq-card ' + (isExpanded ? 'is-expanded' : '') + '" data-id="' + esc(m.id) + '">' +
-          '<div class="kn-pyq-card-header" data-action="pyq-toggle-card" data-id="' + esc(m.id) + '" role="button" tabindex="0" aria-expanded="' + isExpanded + '" aria-label="Toggle details for ' + esc(qNumLabel) + '">' +
-            '<div class="kn-pyq-badges-row">' +
-              '<div class="kn-pyq-badges-left">' +
-                '<span class="kn-pyq-badge kn-pyq-badge--qnum">' + esc(qNumLabel) + '</span>' +
-                '<span class="kn-pyq-badge kn-pyq-badge--topic">' + esc(topicName) + '</span>' +
-                '<span class="kn-pyq-badge kn-pyq-badge--year">' + qYear + '</span>' +
-              '</div>' +
-              '<div class="kn-pyq-badges-right">' +
-                '<span class="kn-pyq-badge kn-pyq-badge--conf ' + confClass + '">' + esc(confText) + '</span>' +
-              '</div>' +
-            '</div>' +
-            '<h3 class="kn-pyq-stem">' + esc(m.question) + '</h3>' +
-            '<div class="kn-pyq-card-toggle">' +
-              '<span>' + (isExpanded ? '▲ Hide Options &amp; Explanation' : '▼ View Options, Answer &amp; Pearls') + '</span>' +
-            '</div>' +
+        '<section class="kn-pyq-expl-section kn-pyq-expl-section--pearl">' +
+          '<div class="kn-pyq-expl-sec-head">' +
+            '<span class="kn-pyq-expl-sec-icon">E</span>' +
+            '<h4>' + esc(pearlTitle) + '</h4>' +
           '</div>'
       );
 
-      if (isExpanded) {
-        html += '<div class="kn-pyq-card-body">';
-
-        // Options
-        html += '<div class="kn-pyq-options-grid">';
-        (m.options || []).forEach(function (optText, oIdx) {
-          var oKey = letterAt(oIdx);
-          var optBtnClass = "kn-pyq-opt-btn";
-          if (isAnswered) {
-            if (oIdx === cIdx) optBtnClass += " is-correct";
-            else if (ans.selected === oIdx) optBtnClass += " is-wrong";
-          }
-
-          var rationale = (m.whyWrong && m.whyWrong[oKey]) ? m.whyWrong[oKey] : "";
-          if (!rationale && typeof optText === "object" && optText.rationale) {
-            rationale = optText.rationale;
-          }
-
-          var displayText = (typeof optText === "object" && optText.text) ? optText.text : optText;
-
-          html += (
-            '<button type="button" class="' + optBtnClass + '" data-action="pyq-select-option" data-id="' + esc(m.id) + '" data-idx="' + oIdx + '">' +
-              '<span class="kn-pyq-opt-key">' + oKey + '</span>' +
-              '<div class="kn-pyq-opt-text">' +
-                '<div>' + esc(displayText) + '</div>' +
-                (isAnswered && rationale ? '<div class="kn-pyq-opt-rationale">' + esc(rationale) + '</div>' : '') +
-              '</div>' +
-            '</button>'
-          );
-        });
-        html += '</div>';
-
-        // Answer verification note for recall questions (shown once answered)
-        if (isAnswered && m.answer_verification_note) {
-          html += (
-            '<div class="kn-mcq-verification-box" style="margin-top:4px; padding:12px 16px; border-radius:12px; background:rgba(2,132,199,0.06); border-left:4px solid #0284c7; font-size:13px; color:var(--text-main, #1e293b); line-height:1.5;">' +
-              '<strong style="color:#0284c7;">✓ Answer Verification:</strong> ' + esc(m.answer_verification_note) +
-            '</div>'
-          );
-        }
-
-        // Verified Answer Banner (shown once answered)
-        if (isAnswered) {
-          var ansLetter = cIdx >= 0 ? letterAt(cIdx) : (m.answer ? String(m.answer).trim().toUpperCase() : "");
-          html += (
-            '<div class="kn-pyq-verified-banner">' +
-              '<span>✓ Verified Answer: Option ' + esc(ansLetter) + '</span>' +
-            '</div>'
-          );
-        }
-
-        // Explanation & Clinical Rationale
-        if (m.explanation) {
-          html += (
-            '<div class="kn-pyq-expl-box">' +
-              '<strong style="display:block; margin-bottom:6px; color:var(--accent-cyan, #0284c7);">📖 Clinical Recall Synthesis &amp; Rationale</strong>' +
-              '<p style="margin:0; line-height:1.65;">' + esc(m.explanation) + '</p>' +
-            '</div>'
-          );
-        }
-
-        // Why Other Options Are Wrong (shown once answered)
-        var wrongKeys = Object.keys(m.whyWrong || {}).sort();
-        if (isAnswered && wrongKeys.length) {
-          html += (
-            '<div class="kn-mcq-sec-box">' +
-              '<div class="kn-mcq-sec-title">❌ Why Other Options Are Wrong</div>' +
-              '<ul class="kn-mcq-why-list">'
-          );
-          wrongKeys.forEach(function (k) {
-            var optIdx = k.charCodeAt(0) - 65;
-            var isUserPick = ans && ans.selected === optIdx;
-            html += (
-              '<li class="' + (isUserPick ? 'is-user-pick' : '') + '">' +
-                '<strong>Option ' + esc(k) + (isUserPick ? ' (Your Pick)' : '') + ':</strong> ' +
-                esc(m.whyWrong[k]) +
-              '</li>'
-            );
-          });
-          html += '</ul></div>';
-        }
-
-        // High-Yield Takeaway / Pearl
-        if (m.examPearl) {
-          var pearlTitle = getPYQExam(m) === "INI-CET-SS-2026" ? "💡 INI-CET SS 2026 High-Yield Pearl" :
-            (getPYQExam(m) === "INI-SS" ? "💡 INI-SS High-Yield Pearl" : "💡 NEET-SS High-Yield Pearl");
-          html += (
-            '<div class="kn-pyq-pearl-box">' +
-              '<span class="kn-mcq-pearl-label" style="display:block; font-size:11px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent-amber, #d97706); margin-bottom:4px;">' + esc(pearlTitle) + '</span>' +
-              '<div style="line-height:1.6;">' + esc(m.examPearl) + '</div>' +
-            '</div>'
-          );
-        }
-
-        // Contextual Links & Medical References (Cleaned: No DocTutorials / YouTube promotional links)
-        var studyLinkUrl = getStudyLink(m.topicId, m.chapterId);
-        var refClean = getSanitizedReference(m.hyperlinkedReference);
-        var validRefUrl = refClean.url;
-        var validRefLabel = refClean.label;
-
-        html += '<div class="kn-mcq-links-row" style="margin-top:6px;">';
-        if (studyLinkUrl) {
-          html += (
-            '<a href="' + esc(studyLinkUrl) + '" target="_blank" rel="noopener noreferrer" class="kn-mcq-study-link">' +
-              '📚 Study This Topic in Knockout Notes ↗' +
-            '</a>'
-          );
-        }
-        if (validRefUrl && validRefLabel) {
-          html += (
-            '<a href="' + esc(validRefUrl) + '" target="_blank" rel="noopener noreferrer" class="kn-mcq-ref-link">' +
-              '📄 Reference: ' + esc(validRefLabel) + ' ↗' +
-            '</a>'
-          );
-        } else if (validRefLabel) {
-          var isGuidelinePyq = validRefLabel.toLowerCase().indexOf("guideline") !== -1 || validRefLabel.toLowerCase().indexOf("surviving sepsis") !== -1 || validRefLabel.toLowerCase().indexOf("consensus") !== -1;
-          var badgePrefixPyq = isGuidelinePyq ? "📄 Guideline: " : "📄 Reference: ";
-          html += '<span class="kn-mcq-badge" style="padding:6px 12px; font-size:12px;">' + badgePrefixPyq + esc(validRefLabel) + '</span>';
-        }
-        html += '</div>';
-
+      if (conceptText) {
         html += (
-          '<div class="kn-pyq-meta-footer">' +
-            '<span>Subtopic: ' + esc(m.subtopic || topicName) + '</span>' +
-            '<span>Source: Faculty Consensus Recall Panel</span>' +
+          '<div class="kn-pyq-concept-box">' +
+            '<strong>Core Concept Tested:</strong> ' + esc(conceptText) +
           '</div>'
         );
-
-        html += '</div>'; // End body
       }
 
-      html += '</div>'; // End card
-    });
+      if (pearlRaw) {
+        html += '<div class="kn-pyq-pearl-copy">' + esc(pearlRaw) + '</div>';
+      } else if (takeaways.length) {
+        html += '<ul class="kn-pyq-takeaway-list">';
+        takeaways.forEach(function (tk) {
+          html += '<li>' + esc(tk) + '</li>';
+        });
+        html += '</ul>';
+      }
+
+      if (trapText && (!pearlRaw || pearlRaw.indexOf(trapText) === -1)) {
+        html += (
+          '<div class="kn-pyq-trap-box">' +
+            '<strong>⚠ Common Exam Trap:</strong> ' + esc(trapText) +
+          '</div>'
+        );
+      }
+
+      html += '</section>';
+    }
+
+    // F. Related Concepts
+    var relatedConcepts = se.relatedConcepts || m.relatedConcepts || "";
+    if (relatedConcepts && (Array.isArray(relatedConcepts) ? relatedConcepts.length : String(relatedConcepts).trim())) {
+      html += (
+        '<section class="kn-pyq-expl-section">' +
+          '<div class="kn-pyq-expl-sec-head">' +
+            '<span class="kn-pyq-expl-sec-icon">F</span>' +
+            '<h4>Related Concepts</h4>' +
+          '</div>' +
+          (Array.isArray(relatedConcepts)
+            ? '<ul class="kn-pyq-takeaway-list">' + relatedConcepts.map(function (rc) { return '<li>' + esc(rc) + '</li>'; }).join('') + '</ul>'
+            : '<p class="kn-pyq-expl-body">' + esc(relatedConcepts) + '</p>') +
+        '</section>'
+      );
+    }
+
+    // G. Authoritative References & Traceability
+    var structuredRefs = Array.isArray(m.references) ? m.references : [];
+    var refClean = getSanitizedReference(m.hyperlinkedReference);
+    var validRefUrl = refClean.url;
+    var validRefLabel = refClean.label;
+    var cleanSources = Array.isArray(m.sources) ? m.sources.filter(function (s) {
+      var sl = String(s || "").toLowerCase();
+      return s && sl.indexOf("youtube") === -1 && sl.indexOf("youtu.be") === -1 && sl.indexOf("doctutorials") === -1;
+    }) : [];
+
+    var structuredRefsHTML = "";
+    if (structuredRefs.length) {
+      structuredRefsHTML = '<ul class="kn-pyq-ev-ref-list" style="margin-bottom:10px;">';
+      structuredRefs.forEach(function (r) {
+        if (!r) return;
+        var title = r.title || r.name || "Reference";
+        var org = r.author || r.organization || "";
+        var yr = r.year || r.publication_year || "";
+        var ed = r.edition ? (", " + r.edition) : "";
+        var doi = r.doi ? ("DOI: " + r.doi) : "";
+        var safeUrl = (r.url && /^https?:\/\//i.test(String(r.url))) ? String(r.url) : "";
+        structuredRefsHTML += (
+          '<li>' +
+            '<div class="kn-pyq-ev-ref-title">' +
+              (safeUrl ? '<a href="' + esc(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + ' ↗</a>' : esc(title)) +
+            '</div>' +
+            '<div class="kn-pyq-ev-ref-meta">' + [org, yr ? (yr + ed) : "", r.source_type || "", doi].filter(Boolean).map(esc).join(" · ") + '</div>' +
+            (r.section ? '<div class="kn-pyq-ev-ref-sec"><strong>Section:</strong> ' + esc(r.section) + '</div>' : '') +
+          '</li>'
+        );
+      });
+      structuredRefsHTML += '</ul>';
+    }
+
+    html += (
+      '<section class="kn-pyq-expl-section kn-pyq-expl-section--refs">' +
+        '<div class="kn-pyq-expl-sec-head">' +
+          '<span class="kn-pyq-expl-sec-icon">G</span>' +
+          '<h4>References &amp; Provenance</h4>' +
+        '</div>' +
+        structuredRefsHTML +
+        '<div class="kn-mcq-links-row">' +
+          (validRefUrl && validRefLabel ? '<a href="' + esc(validRefUrl) + '" target="_blank" rel="noopener noreferrer" class="kn-mcq-ref-link">📄 ' + esc(validRefLabel) + ' ↗</a>' :
+            (validRefLabel ? '<span class="kn-mcq-badge" style="padding:6px 12px; font-size:12px;">📄 ' + esc(validRefLabel) + '</span>' : '')) +
+        '</div>' +
+        (cleanSources.length ? '<div class="kn-pyq-sources-list"><strong>Sources:</strong> ' + cleanSources.map(esc).join(" · ") + '</div>' : '') +
+        '<div class="kn-pyq-meta-footer">' +
+          '<span>Chapter ' + esc(m.chapterId) + ' · Subtopic: ' + esc(m.subtopic || topicName) + '</span>' +
+          '<span>Provenance: ' + esc(m.provenanceCategory || "Faculty Verified Recall") + '</span>' +
+        '</div>' +
+      '</section>'
+    );
+
     html += '</div>';
     return html;
   }
 
-  function renderPyqPaginationHTML(filtered) {
-    if (!filtered.length) return '';
-    var start = state.pyq.page * state.pyq.pageSize;
-    var end = Math.min(start + state.pyq.pageSize, filtered.length);
-    var isFirst = state.pyq.page === 0;
-    var isLast = end >= filtered.length;
+  function renderPyqNavigatorHTML(baseList, filtered) {
+    if (!state.pyq.navigatorOpen) return '';
+    var navList = baseList && baseList.length ? baseList : filtered;
+    var summary = getPyqProgressSummary(navList);
+    var activeQ = filtered[state.pyq.currentIndex] || null;
+    var navFilter = state.pyq.statusFilter || "all";
+
+    var gridHTML = "";
+    navList.forEach(function (q, idx) {
+      var st = getQuestionStatus(q.id);
+      var isBm = !!state.bookmarks[q.id];
+      var isCurrent = activeQ && activeQ.id === q.id;
+      var matchesFilter = true;
+      if (navFilter === "unattempted") matchesFilter = (st === "unattempted");
+      else if (navFilter === "correct") matchesFilter = (st === "correct");
+      else if (navFilter === "incorrect") matchesFilter = (st === "incorrect");
+      else if (navFilter === "revealed") matchesFilter = (st === "revealed");
+      else if (navFilter === "bookmarked") matchesFilter = isBm;
+
+      if (!matchesFilter) return;
+
+      var cls = "kn-pyq-nav-cell is-" + st;
+      if (isBm) cls += " is-bookmarked";
+      if (isCurrent) cls += " is-current";
+
+      var qLabel = idx + 1;
+      gridHTML += (
+        '<button type="button" class="' + cls + '" data-action="pyq-jump-qid" data-qid="' + esc(q.id) + '" title="Question ' + qLabel + ' (' + st + (isBm ? ', bookmarked' : '') + ')" aria-label="Jump to Question ' + qLabel + '">' +
+          '<span>' + qLabel + '</span>' +
+          (isBm ? '<span class="kn-pyq-nav-bm-dot" aria-hidden="true"></span>' : '') +
+        '</button>'
+      );
+    });
+
+    if (!gridHTML) {
+      gridHTML = '<div class="kn-pyq-nav-empty">No questions match this status filter.</div>';
+    }
 
     return (
-      '<div class="kn-pyq-pagination" id="knPyqPaginationContainer">' +
-        '<span class="kn-pyq-pagination-count">' +
-          'Showing ' + (start + 1) + '–' + end + ' of ' + filtered.length + ' questions' +
-        '</span>' +
-        '<div class="kn-pyq-pagination-actions">' +
-          '<button type="button" class="kn-pyq-page-btn" data-action="pyq-prev-page"' + (isFirst ? ' disabled' : '') + '>Prev</button>' +
-          '<button type="button" class="kn-pyq-page-btn" data-action="pyq-next-page"' + (isLast ? ' disabled' : '') + '>Next</button>' +
+      '<div class="kn-pyq-nav-overlay" id="knPyqNavigatorModal" role="dialog" aria-modal="true" aria-label="Question Navigator">' +
+        '<div class="kn-pyq-nav-backdrop" data-action="pyq-close-navigator"></div>' +
+        '<div class="kn-pyq-nav-sheet">' +
+          '<div class="kn-pyq-nav-head">' +
+            '<div>' +
+              '<h3 class="kn-pyq-nav-title">Question Navigator</h3>' +
+              '<p class="kn-pyq-nav-sub">Completed: <strong>' + summary.completed + ' / ' + summary.total + '</strong> · Correct: <strong class="is-green">' + summary.correct + '</strong> · Incorrect: <strong class="is-red">' + summary.incorrect + '</strong> · Remaining: <strong>' + summary.remaining + '</strong></p>' +
+            '</div>' +
+            '<button type="button" class="kn-pyq-nav-close" data-action="pyq-close-navigator" aria-label="Close Navigator">✕</button>' +
+          '</div>' +
+
+          '<div class="kn-pyq-nav-filters" role="tablist" aria-label="Filter Navigator Questions">' +
+            '<button type="button" class="kn-pyq-nav-fbtn ' + (navFilter === "all" ? "is-active" : "") + '" data-action="pyq-set-status-filter" data-status="all">All (' + summary.total + ')</button>' +
+            '<button type="button" class="kn-pyq-nav-fbtn ' + (navFilter === "unattempted" ? "is-active" : "") + '" data-action="pyq-set-status-filter" data-status="unattempted">Unattempted (' + summary.remaining + ')</button>' +
+            '<button type="button" class="kn-pyq-nav-fbtn ' + (navFilter === "correct" ? "is-active" : "") + '" data-action="pyq-set-status-filter" data-status="correct">Correct (' + summary.correct + ')</button>' +
+            '<button type="button" class="kn-pyq-nav-fbtn ' + (navFilter === "incorrect" ? "is-active" : "") + '" data-action="pyq-set-status-filter" data-status="incorrect">Incorrect (' + summary.incorrect + ')</button>' +
+            '<button type="button" class="kn-pyq-nav-fbtn ' + (navFilter === "bookmarked" ? "is-active" : "") + '" data-action="pyq-set-status-filter" data-status="bookmarked">★ Bookmarked (' + summary.bookmarked + ')</button>' +
+          '</div>' +
+
+          '<div class="kn-pyq-nav-quickjumps">' +
+            '<button type="button" class="kn-pyq-mini-btn" data-action="pyq-first-q">⏮ First</button>' +
+            '<button type="button" class="kn-pyq-mini-btn" data-action="pyq-jump-next-unanswered">Jump to Unanswered →</button>' +
+            '<button type="button" class="kn-pyq-mini-btn" data-action="pyq-jump-next-bookmarked">★ Jump to Bookmarked</button>' +
+            '<button type="button" class="kn-pyq-mini-btn" data-action="pyq-jump-next-completed">✓ Jump to Completed</button>' +
+            '<button type="button" class="kn-pyq-mini-btn" data-action="pyq-last-q">Last ⏭</button>' +
+          '</div>' +
+
+          '<div class="kn-pyq-nav-legend">' +
+            '<span><i class="kn-pyq-dot is-unattempted"></i>Not Attempted</span>' +
+            '<span><i class="kn-pyq-dot is-correct"></i>Correct</span>' +
+            '<span><i class="kn-pyq-dot is-incorrect"></i>Incorrect</span>' +
+            '<span><i class="kn-pyq-dot is-revealed"></i>Revealed</span>' +
+            '<span><i class="kn-pyq-dot is-bookmarked"></i>Bookmarked</span>' +
+          '</div>' +
+
+          '<div class="kn-pyq-nav-grid">' + gridHTML + '</div>' +
         '</div>' +
       '</div>'
+    );
+  }
+
+  function renderPyqCardsHTML(filtered, baseList) {
+    if (!filtered.length) {
+      return (
+        '<div class="kn-pyq-stage" id="knPyqCardsContainer">' +
+          '<div class="kn-mcq-empty-box kn-pyq-empty-glass">' +
+            '<div class="kn-mcq-empty-icon">🔍</div>' +
+            '<h3 class="kn-mcq-empty-title">No questions match these filters</h3>' +
+            '<p class="kn-mcq-empty-desc">Try resetting your search, status filter, or topic selection to continue solving.</p>' +
+            '<button type="button" class="kn-mcq-btn kn-mcq-btn--primary" data-action="pyq-clear-search">Reset All Filters</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    var idx = resolveActivePyqIndex(filtered);
+    var m = filtered[idx];
+    var total = filtered.length;
+    var summary = getPyqProgressSummary(baseList && baseList.length ? baseList : filtered);
+    persistPyqPosition(m.id);
+
+    var ans = getQuestionRecord(m.id);
+    var isAttempted = isQuestionAttempted(m.id);
+    var isRevealed = isQuestionRevealed(m.id);
+    var isCompleted = isQuestionCompleted(m.id);
+    var isExplOpen = isExplanationExpanded(m.id);
+    var isEvidenceOpen = Boolean(state.pyq.evidenceOpen[m.id]);
+    var isStarred = !!state.bookmarks[m.id];
+    var evMeta = getEvidenceStatusMeta(m);
+    var cIdx = correctIndex(m);
+    var ansLetter = cIdx >= 0 ? letterAt(cIdx) : (m.answer ? String(m.answer).trim().toUpperCase() : "");
+
+    var topicName = getPYQTopic(m);
+    var qYear = getPYQYear(m);
+    var qExam = getPYQExam(m);
+    var examDisplay = qExam === "INI-CET-SS-2026" ? ("INI-CET SS " + qYear) : (qExam + " " + qYear);
+
+    var confRaw = String(m.recall_confidence || "verified").toLowerCase();
+    var confText = confRaw === "high" ? "High Recall Confidence" : (confRaw === "moderate" ? "Moderate Recall Confidence" : "Verified Recall");
+    var confClass = confRaw === "high" ? "high" : (confRaw === "moderate" ? "moderate" : "verified");
+
+    var qNumLabel = "Q" + (idx + 1);
+    if (m.number) qNumLabel = "Q" + m.number;
+    else if (m.id && m.id.indexOf("-R") !== -1) qNumLabel = "R" + m.id.split("-R")[1];
+
+    var qStatus = getQuestionStatus(m.id);
+    var completionBadgeHTML = "";
+    if (qStatus === "correct") {
+      completionBadgeHTML = '<span class="kn-pyq-status-pill is-correct">✓ Completed · Correct</span>';
+    } else if (qStatus === "incorrect") {
+      completionBadgeHTML = '<span class="kn-pyq-status-pill is-incorrect">✓ Completed · Incorrect</span>';
+    } else if (qStatus === "revealed") {
+      completionBadgeHTML = '<span class="kn-pyq-status-pill is-revealed">✓ Completed · Answer Revealed</span>';
+    } else {
+      completionBadgeHTML = '<span class="kn-pyq-status-pill is-unattempted">Not Attempted</span>';
+    }
+
+    var mediaSrc = m.image || m.imageUrl || m.img || (m.media && m.media.url) || "";
+    var mediaHTML = mediaSrc ? (
+      '<figure class="kn-pyq-media">' +
+        '<img src="' + esc(mediaSrc) + '" alt="' + esc(m.imageAlt || ("Clinical reference image for " + qNumLabel)) + '" loading="lazy" decoding="async">' +
+        (m.imageCaption ? '<figcaption>' + esc(m.imageCaption) + '</figcaption>' : '') +
+      '</figure>'
+    ) : '';
+
+    var optionsHTML = '<div class="kn-pyq-options-grid" role="group" aria-label="Answer Options">';
+    (m.options || []).forEach(function (optText, oIdx) {
+      var oKey = letterAt(oIdx);
+      var displayText = (typeof optText === "object" && optText.text) ? optText.text : optText;
+      var optBtnClass = "kn-pyq-opt-btn";
+      var stateIcon = "";
+
+      if (isRevealed) {
+        if (oIdx === cIdx) {
+          optBtnClass += " is-correct";
+          stateIcon = '<span class="kn-pyq-opt-state-icon is-correct" aria-label="Correct option">✓</span>';
+        } else if (isAttempted && ans && ans.selected === oIdx) {
+          optBtnClass += " is-wrong";
+          stateIcon = '<span class="kn-pyq-opt-state-icon is-wrong" aria-label="Selected incorrect option">✗</span>';
+        } else {
+          optBtnClass += " is-neutral";
+        }
+      }
+
+      optionsHTML += (
+        '<button type="button" class="' + optBtnClass + '" data-action="pyq-select-option" data-id="' + esc(m.id) + '" data-idx="' + oIdx + '"' +
+          (isAttempted ? ' aria-disabled="true"' : '') +
+          ' aria-pressed="' + (isAttempted && ans && ans.selected === oIdx ? 'true' : 'false') + '">' +
+          '<span class="kn-pyq-opt-key">' + oKey + '</span>' +
+          '<span class="kn-pyq-opt-text">' + esc(displayText) + '</span>' +
+          stateIcon +
+        '</button>'
+      );
+    });
+    optionsHTML += '</div>';
+
+    // Answer banner (shown when isRevealed, completely independent of explanationExpanded!)
+    var answerBannerHTML = "";
+    if (isRevealed) {
+      var correctOptText = (cIdx >= 0 && m.options && m.options[cIdx])
+        ? (typeof m.options[cIdx] === "object" ? m.options[cIdx].text : m.options[cIdx])
+        : "";
+      if (isAttempted && ans) {
+        if (ans.correct) {
+          answerBannerHTML = (
+            '<div class="kn-pyq-verified-banner is-correct" role="status">' +
+              '<span class="kn-pyq-banner-icon">✓</span>' +
+              '<div><strong>Correct!</strong> Option ' + esc(ansLetter) + (correctOptText ? ' — ' + esc(correctOptText) : '') + '</div>' +
+            '</div>'
+          );
+        } else {
+          answerBannerHTML = (
+            '<div class="kn-pyq-verified-banner is-wrong" role="status">' +
+              '<span class="kn-pyq-banner-icon">✗</span>' +
+              '<div><strong>Incorrect.</strong> You selected Option ' + esc(letterAt(ans.selected)) + '. Correct Answer: <strong>Option ' + esc(ansLetter) + '</strong>' + (correctOptText ? ' — ' + esc(correctOptText) : '') + '</div>' +
+            '</div>'
+          );
+        }
+      } else {
+        answerBannerHTML = (
+          '<div class="kn-pyq-verified-banner is-revealed" role="status">' +
+            '<span class="kn-pyq-banner-icon">👁</span>' +
+            '<div><strong>Verified Answer: Option ' + esc(ansLetter) + '</strong>' + (correctOptText ? ' — ' + esc(correctOptText) : '') + '</div>' +
+          '</div>'
+        );
+      }
+
+      if (m.answer_verification_note || (m.speaker_answer && m.verified_answer && m.speaker_answer !== m.verified_answer)) {
+        var needsReviewFlag = m.speaker_answer && m.verified_answer && m.speaker_answer !== m.verified_answer;
+        answerBannerHTML += (
+          '<div class="kn-pyq-verification-note">' +
+            (m.answer_verification_note ? '<span><strong>Verification Note:</strong> ' + esc(m.answer_verification_note) + '</span>' : '') +
+            (needsReviewFlag ? '<span class="kn-pyq-editorial-flag">⚑ Recall variation noted (Faculty verified: ' + esc(m.verified_answer) + ')</span>' : '') +
+          '</div>'
+        );
+      }
+    }
+
+    var guestSyncHint = !isUserAuthenticated() ? (
+      '<button type="button" class="kn-pyq-sync-hint" data-action="pyq-auth">' +
+        '☁ Sign in to sync progress' +
+      '</button>'
+    ) : '';
+
+    var progressPct = total ? Math.round(((idx + 1) / total) * 100) : 0;
+
+    return (
+      '<div class="kn-pyq-stage" id="knPyqCardsContainer">' +
+        '<!-- Progress Strip -->' +
+        '<div class="kn-pyq-progress-strip">' +
+          '<div class="kn-pyq-progress-top">' +
+            '<div class="kn-pyq-progress-left">' +
+              '<span class="kn-pyq-qcounter">Question <strong>' + (idx + 1) + '</strong> of <strong>' + total + '</strong></span>' +
+              '<span class="kn-pyq-badge kn-pyq-badge--year">' + esc(examDisplay) + '</span>' +
+              completionBadgeHTML +
+            '</div>' +
+            '<div class="kn-pyq-progress-right">' +
+              guestSyncHint +
+              '<button type="button" class="kn-pyq-bookmark-btn ' + (isStarred ? 'is-starred' : '') + '" data-action="toggle-bookmark" data-id="' + esc(m.id) + '" aria-pressed="' + (isStarred ? 'true' : 'false') + '" aria-label="' + (isStarred ? 'Remove bookmark' : 'Bookmark question') + '" title="Bookmark Question (B)">' +
+                '<span class="kn-pyq-bm-star">' + (isStarred ? '★' : '☆') + '</span>' +
+                '<span class="kn-pyq-hide-xs">' + (isStarred ? 'Bookmarked' : 'Bookmark') + '</span>' +
+              '</button>' +
+              '<button type="button" class="kn-pyq-nav-trigger" data-action="pyq-toggle-navigator" aria-expanded="' + (state.pyq.navigatorOpen ? 'true' : 'false') + '" title="Open Question Navigator (G)">' +
+                '<span>▦</span> <span>Navigator</span> <span class="kn-pyq-nav-ratio">' + summary.completed + '/' + summary.total + '</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="kn-pyq-progress-track" aria-label="Question progress ' + (idx + 1) + ' of ' + total + '">' +
+            '<div class="kn-pyq-progress-fill" style="width:' + progressPct + '%;"></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<!-- Single Active Question Glass Card -->' +
+        '<article class="kn-pyq-card kn-pyq-question-card" data-id="' + esc(m.id) + '">' +
+          '<div class="kn-pyq-badges-row">' +
+            '<div class="kn-pyq-badges-left">' +
+              '<span class="kn-pyq-badge kn-pyq-badge--qnum">' + esc(qNumLabel) + '</span>' +
+              '<span class="kn-pyq-badge kn-pyq-badge--topic">' + esc(topicName) + '</span>' +
+              '<span class="kn-pyq-badge kn-pyq-badge--chapter">Ch ' + esc(m.chapterId) + '</span>' +
+              (isCompleted ? '<span class="kn-pyq-badge kn-pyq-badge--done">✓</span>' : '') +
+            '</div>' +
+            '<div class="kn-pyq-badges-right">' +
+              '<button type="button" class="kn-pyq-evidence-badge ' + evMeta.cls + '" data-action="pyq-toggle-evidence" data-id="' + esc(m.id) + '" aria-expanded="' + (isEvidenceOpen ? 'true' : 'false') + '" aria-controls="knPyqEvidencePanel-' + esc(m.id) + '" title="View Evidence Verification & References">' +
+                '<span class="kn-pyq-ev-dot">' + esc(evMeta.icon) + '</span>' +
+                '<span>' + esc(evMeta.label) + '</span>' +
+              '</button>' +
+              '<span class="kn-pyq-badge kn-pyq-badge--conf ' + confClass + '">' + esc(confText) + '</span>' +
+            '</div>' +
+          '</div>' +
+          (isEvidenceOpen ? renderPyqEvidencePanelHTML(m, evMeta, ansLetter) : '') + +
+
+          '<h2 class="kn-pyq-stem">' + esc(m.question) + '</h2>' +
+          mediaHTML +
+          optionsHTML +
+
+          '<!-- Independent Answer Reveal & Explanation Controls -->' +
+          '<div class="kn-pyq-action-row">' +
+            (!isRevealed
+              ? '<button type="button" class="kn-pyq-action-btn kn-pyq-reveal-btn" data-action="pyq-reveal-answer" data-id="' + esc(m.id) + '" title="Reveal Answer without expanding explanation (R)">' +
+                  '<span>👁</span> Reveal Answer' +
+                '</button>'
+              : ''
+            ) +
+            '<button type="button" class="kn-pyq-action-btn kn-pyq-expl-toggle-btn ' + (isExplOpen ? 'is-open' : '') + '" data-action="pyq-toggle-explanation" data-id="' + esc(m.id) + '" aria-expanded="' + (isExplOpen ? 'true' : 'false') + '" aria-controls="knPyqExplanationDrawer" title="Toggle Detailed Explanation (E)">' +
+              '<span>' + (isExplOpen ? '▲' : '📖') + '</span> ' +
+              (isExplOpen ? 'Hide Detailed Explanation' : 'View Detailed Explanation') +
+            '</button>' +
+          '</div>' +
+
+          answerBannerHTML +
+          (isExplOpen ? renderPyqExplanationHTML(m, ans, isAttempted, isRevealed) : '') +
+        '</article>' +
+      '</div>'
+    );
+  }
+
+  function renderPyqPaginationHTML(filtered, baseList) {
+    if (!filtered.length) return '<div class="kn-pyq-pagination" id="knPyqPaginationContainer"></div>';
+    var idx = resolveActivePyqIndex(filtered);
+    var total = filtered.length;
+    var isFirst = idx <= 0;
+    var isLast = idx >= total - 1;
+    var summary = getPyqProgressSummary(baseList && baseList.length ? baseList : filtered);
+
+    return (
+      '<nav class="kn-pyq-pagination kn-pyq-bottom-dock" id="knPyqPaginationContainer" aria-label="Question Navigation">' +
+        '<div class="kn-pyq-dock-group">' +
+          '<button type="button" class="kn-pyq-page-btn kn-pyq-page-btn--edge" data-action="pyq-first-q"' + (isFirst ? ' disabled' : '') + ' title="First Question (Home)" aria-label="First Question">⏮</button>' +
+          '<button type="button" class="kn-pyq-page-btn" data-action="pyq-prev-page"' + (isFirst ? ' disabled' : '') + ' title="Previous Question (Left Arrow)">← Prev</button>' +
+        '</div>' +
+        '<div class="kn-pyq-dock-center">' +
+          '<button type="button" class="kn-pyq-dock-nav-btn" data-action="pyq-toggle-navigator" aria-label="Open Question Navigator">' +
+            '<span>▦</span> <strong>' + (idx + 1) + ' / ' + total + '</strong> <span class="kn-pyq-hide-xs">· ' + summary.completed + ' Done</span>' +
+          '</button>' +
+          '<button type="button" class="kn-pyq-dock-jump-btn kn-pyq-hide-sm" data-action="pyq-jump-next-unanswered" title="Jump to next unanswered question">Next Unanswered ↷</button>' +
+        '</div>' +
+        '<div class="kn-pyq-dock-group">' +
+          '<button type="button" class="kn-pyq-page-btn kn-pyq-page-btn--primary" data-action="pyq-next-page"' + (isLast ? ' disabled' : '') + ' title="Next Question (Right Arrow)">Next →</button>' +
+          '<button type="button" class="kn-pyq-page-btn kn-pyq-page-btn--edge" data-action="pyq-last-q"' + (isLast ? ' disabled' : '') + ' title="Last Question (End)" aria-label="Last Question">⏭</button>' +
+        '</div>' +
+      '</nav>'
     );
   }
 
@@ -2100,42 +2957,21 @@
     }
 
     var counts = getPYQTopicCounts();
+    var baseList = getPyqBaseList();
     var filtered = getFilteredPYQs();
-
-    // Calculate total counts per exam and year
-    var countNeetAll = 0, countNeet2025 = 0, countNeet2024 = 0;
-    var countIniAll = 0;
-    var countIniCet2026 = 0;
-    state.mcqs.forEach(function (m) {
-      if (!isPYQ(m)) return;
-      var ex = getPYQExam(m);
-      if (ex === "INI-CET-SS-2026") {
-        countIniCet2026++;
-      } else if (ex === "INI-SS") {
-        countIniAll++;
-      } else {
-        countNeetAll++;
-        var yr = getPYQYear(m);
-        if (yr === 2025) countNeet2025++;
-        if (yr === 2024) countNeet2024++;
-      }
-    });
+    var examCnts = getPyqExamCounts();
+    var countNeetAll = examCnts.neetAll;
+    var countNeet2025 = examCnts.neet2025;
+    var countNeet2024 = examCnts.neet2024;
+    var countIniAll = examCnts.iniAll;
+    var countIniCet2026 = examCnts.iniCet2026;
+    var countAllExams = examCnts.total;
 
     var selectedExam = state.pyq.exam || "NEET-SS";
     var selectedYear = state.pyq.year;
     var activeTopic = state.pyq.topic;
+    var activeStatus = state.pyq.statusFilter || "all";
 
-    var examTitle = "NEET-SS Critical Care — PYQs";
-    var examTargetText = selectedYear === "all" ? "NEET-SS 2024/25" : ("NEET-SS " + selectedYear);
-    if (selectedExam === "INI-CET-SS-2026") {
-      examTitle = "INI-CET SS 2026 Critical Care — Recall PYQs";
-      examTargetText = "INI-CET SS April 2026";
-    } else if (selectedExam === "INI-SS") {
-      examTitle = "INI-SS Critical Care — Recall PYQs";
-      examTargetText = "INI-SS Nov 2025";
-    }
-
-    // Predefined topic chip ordering
     var topicOrder = [
       "all",
       "Mechanical Ventilation",
@@ -2160,7 +2996,6 @@
       "Miscellaneous"
     ];
 
-    // Predefined topic chip display map
     var topicDisplayMap = {
       "all": "All Topics",
       "Mechanical Ventilation": "Ventilation",
@@ -2185,11 +3020,10 @@
       "Miscellaneous": "Misc"
     };
 
-    // Build topic chips
     var chipsHTML = "";
     topicOrder.forEach(function (tKey) {
       var cCount = counts[tKey] || 0;
-      if (tKey !== "all" && cCount === 0) return; // Hide empty chips for current year filter
+      if (tKey !== "all" && cCount === 0) return;
       var label = topicDisplayMap[tKey] || tKey;
       var isActive = activeTopic === tKey;
       chipsHTML += (
@@ -2199,7 +3033,6 @@
       );
     });
 
-    // Sub-filters: for NEET-SS show Years, for INI-SS / INI-CET show Sessions
     var periodSelectorHTML = "";
     if (selectedExam === "INI-CET-SS-2026") {
       periodSelectorHTML = (
@@ -2215,89 +3048,78 @@
           '<button type="button" class="kn-pyq-pill-btn active" data-action="pyq-set-session" data-session="nov2025">Nov 2025 (' + countIniAll + ')</button>' +
         '</div>'
       );
-    } else {
+    } else if (selectedExam === "NEET-SS") {
       periodSelectorHTML = (
         '<div class="kn-pyq-pill-group" role="tablist" aria-label="Examination Year">' +
           '<span class="kn-pyq-group-label">Year:</span>' +
-          '<button type="button" class="kn-pyq-pill-btn ' + (selectedYear === "all" ? "active" : "") + '" data-action="pyq-set-year" data-year="all">All Years (' + countNeetAll + ')</button>' +
+          '<button type="button" class="kn-pyq-pill-btn ' + (selectedYear === "all" ? "active" : "") + '" data-action="pyq-set-year" data-year="all">All (' + countNeetAll + ')</button>' +
           '<button type="button" class="kn-pyq-pill-btn ' + (selectedYear === "2025" ? "active" : "") + '" data-action="pyq-set-year" data-year="2025">2025 (' + countNeet2025 + ')</button>' +
           '<button type="button" class="kn-pyq-pill-btn ' + (selectedYear === "2024" ? "active" : "") + '" data-action="pyq-set-year" data-year="2024">2024 (' + countNeet2024 + ')</button>' +
         '</div>'
       );
     }
 
-    return (
-      '<div class="kn-pyq-explorer-view">' +
-        '<!-- 1. Header Card (Aligned with Study Section Design Language) -->' +
-        '<section class="kn-pyq-header-card">' +
-          '<div class="kn-pyq-header-top">' +
-            '<div>' +
-              '<h2 class="kn-pyq-title">' + esc(examTitle) + '</h2>' +
-              '<p class="kn-pyq-subtitle">Verified Previous Year Question Bank • Real Recall Questions &amp; In-Depth Explanations</p>' +
-            '</div>' +
-            '<div class="kn-pyq-header-actions">' +
-              '<button type="button" class="kn-mcq-btn kn-mcq-btn--sm kn-pyq-freq-trigger-btn" data-action="pyq-set-mode" data-mode="frequent" title="View exam topic frequency rankings">🔥 Frequently Asked Topics</button>' +
-              '<button type="button" class="kn-mcq-btn kn-mcq-btn--sm kn-mcq-btn--study-exit" data-action="exit-to-study" title="Return to Study Mode">← Study Mode</button>' +
-              '<button type="button" class="kn-mcq-btn kn-mcq-btn--primary kn-mcq-btn--sm" data-action="go-builder">⚡ Custom Test</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="kn-pyq-stats-grid">' +
-            '<div class="kn-pyq-stat-item">' +
-              '<div class="kn-pyq-stat-label">AVAILABLE QS</div>' +
-              '<div class="kn-pyq-stat-val" id="knPyqTotalQsVal">' + filtered.length + '</div>' +
-            '</div>' +
-            '<div class="kn-pyq-stat-item">' +
-              '<div class="kn-pyq-stat-label">EXAM TARGET</div>' +
-              '<div class="kn-pyq-stat-val">' + esc(examTargetText) + '</div>' +
-            '</div>' +
-            '<div class="kn-pyq-stat-item">' +
-              '<div class="kn-pyq-stat-label">SPECIALTY</div>' +
-              '<div class="kn-pyq-stat-val">Critical Care</div>' +
-            '</div>' +
-            '<div class="kn-pyq-stat-item">' +
-              '<div class="kn-pyq-stat-label">RECALL QUESTIONS</div>' +
-              '<div class="kn-pyq-stat-val">Faculty Verified</div>' +
-            '</div>' +
-          '</div>' +
-        '</section>' +
+    var activeFilterBadges = 0;
+    if (activeTopic !== "all") activeFilterBadges++;
+    if (activeStatus !== "all") activeFilterBadges++;
+    if ((state.pyq.search || "").trim()) activeFilterBadges++;
 
-        '<!-- 2. Controls Wrap: Exam Switcher, Year/Session Filter, Viewing Mode & Search -->' +
-        '<div class="kn-pyq-controls-wrap">' +
+    var summary = getPyqProgressSummary(baseList);
+
+    return (
+      '<div class="kn-pyq-explorer-view kn-pyq-single-mode">' +
+        '<!-- Compact Glass Controls & Filters -->' +
+        '<section class="kn-pyq-controls-wrap ' + (state.pyq.filtersOpen ? 'is-filters-open' : '') + '">' +
           '<div class="kn-pyq-switchers-row">' +
             '<div class="kn-pyq-pill-group" role="tablist" aria-label="Select Examination">' +
               '<span class="kn-pyq-group-label">Exam:</span>' +
-              '<button type="button" class="kn-pyq-pill-btn ' + (selectedExam === "NEET-SS" ? "active" : "") + '" data-action="pyq-set-exam" data-exam="NEET-SS">🎯 NEET-SS (' + countNeetAll + ')</button>' +
-              '<button type="button" class="kn-pyq-pill-btn ' + (selectedExam === "INI-SS" ? "active" : "") + '" data-action="pyq-set-exam" data-exam="INI-SS">🏛️ INI-SS Nov 25 (' + countIniAll + ')</button>' +
-              '<button type="button" class="kn-pyq-pill-btn ' + (selectedExam === "INI-CET-SS-2026" ? "active" : "") + '" data-action="pyq-set-exam" data-exam="INI-CET-SS-2026">⭐ INI-CET SS 2026 (' + countIniCet2026 + ')</button>' +
+              '<button type="button" class="kn-pyq-pill-btn ' + (selectedExam === "NEET-SS" ? "active" : "") + '" data-action="pyq-set-exam" data-exam="NEET-SS">NEET-SS (' + countNeetAll + ')</button>' +
+              '<button type="button" class="kn-pyq-pill-btn ' + (selectedExam === "INI-SS" ? "active" : "") + '" data-action="pyq-set-exam" data-exam="INI-SS">INI-SS (' + countIniAll + ')</button>' +
+              '<button type="button" class="kn-pyq-pill-btn ' + (selectedExam === "INI-CET-SS-2026" ? "active" : "") + '" data-action="pyq-set-exam" data-exam="INI-CET-SS-2026">INI-CET 26 (' + countIniCet2026 + ')</button>' +
+              '<button type="button" class="kn-pyq-pill-btn ' + (selectedExam === "all" ? "active" : "") + '" data-action="pyq-set-exam" data-exam="all">All (' + countAllExams + ')</button>' +
             '</div>' +
 
             periodSelectorHTML +
 
-            '<div class="kn-pyq-pill-group" role="tablist" aria-label="Viewing Mode">' +
-              '<span class="kn-pyq-group-label">View:</span>' +
-              '<button type="button" class="kn-pyq-pill-btn ' + (state.pyq.mode === "topic" ? "active" : "") + '" data-action="pyq-set-mode" data-mode="topic">🗂️ Topic Explorer</button>' +
-              '<button type="button" class="kn-pyq-pill-btn ' + (state.pyq.mode === "all" ? "active" : "") + '" data-action="pyq-set-mode" data-mode="all">📋 All Questions</button>' +
-              '<button type="button" class="kn-pyq-pill-btn kn-pyq-pill-btn--freq ' + (state.pyq.mode === "frequent" ? "active" : "") + '" data-action="pyq-set-mode" data-mode="frequent">🔥 Frequently Asked</button>' +
+            '<button type="button" class="kn-pyq-filters-toggle" data-action="pyq-toggle-filters" aria-expanded="' + (state.pyq.filtersOpen ? 'true' : 'false') + '">' +
+              '<span>⚙ Topics &amp; Search</span>' +
+              (activeFilterBadges > 0 ? '<span class="kn-pyq-filter-dot">' + activeFilterBadges + '</span>' : '') +
+              '<span class="kn-pyq-filter-chev">' + (state.pyq.filtersOpen ? '▲' : '▼') + '</span>' +
+            '</button>' +
+          '</div>' +
+
+          '<div class="kn-pyq-filters-collapsible">' +
+            '<div class="kn-pyq-search-status-row">' +
+              '<div class="kn-pyq-search-wrap">' +
+                '<input type="search" class="kn-pyq-search-input" id="knPyqSearchInput"' +
+                  ' placeholder="Search clinical keywords, trials, drugs, or concepts..."' +
+                  ' value="' + esc(state.pyq.search) + '" autocomplete="off">' +
+                (state.pyq.search ? '<button type="button" class="kn-pyq-search-clear" data-action="pyq-clear-search" aria-label="Clear search">×</button>' : '') +
+              '</div>' +
+
+              '<div class="kn-pyq-status-filter-pills" role="tablist" aria-label="Filter by Question Status">' +
+                '<button type="button" class="kn-pyq-sfilter ' + (activeStatus === "all" ? "is-active" : "") + '" data-action="pyq-set-status-filter" data-status="all">All (' + summary.total + ')</button>' +
+                '<button type="button" class="kn-pyq-sfilter ' + (activeStatus === "unattempted" ? "is-active" : "") + '" data-action="pyq-set-status-filter" data-status="unattempted">Unattempted (' + summary.remaining + ')</button>' +
+                '<button type="button" class="kn-pyq-sfilter ' + (activeStatus === "correct" ? "is-active" : "") + '" data-action="pyq-set-status-filter" data-status="correct">Correct (' + summary.correct + ')</button>' +
+                '<button type="button" class="kn-pyq-sfilter ' + (activeStatus === "incorrect" ? "is-active" : "") + '" data-action="pyq-set-status-filter" data-status="incorrect">Incorrect (' + summary.incorrect + ')</button>' +
+                '<button type="button" class="kn-pyq-sfilter ' + (activeStatus === "bookmarked" ? "is-active" : "") + '" data-action="pyq-set-status-filter" data-status="bookmarked">★ (' + summary.bookmarked + ')</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="kn-pyq-chips-track">' +
+              chipsHTML +
             '</div>' +
           '</div>' +
+        '</section>' +
 
-          '<div class="kn-pyq-search-wrap">' +
-            '<input type="search" class="kn-pyq-search-input" id="knPyqSearchInput"' +
-              ' placeholder="Search questions by keyword, topic, or rationale..."' +
-              ' value="' + esc(state.pyq.search) + '" autocomplete="off">' +
-            (state.pyq.search ? '<button type="button" class="kn-pyq-search-clear" data-action="pyq-clear-search" aria-label="Clear search">×</button>' : '') +
-          '</div>' +
+        '<!-- Single Active Question Stage -->' +
+        renderPyqCardsHTML(filtered, baseList) +
 
-          '<div class="kn-pyq-chips-track">' +
-            chipsHTML +
-          '</div>' +
-        '</div>' +
+        '<!-- Bottom Sticky / Docked Navigation -->' +
+        renderPyqPaginationHTML(filtered, baseList) +
 
-        '<!-- 3. Question Cards in Topic Explorer Mode -->' +
-        renderPyqCardsHTML(filtered) +
-
-        '<!-- 4. Pagination Footer -->' +
-        renderPyqPaginationHTML(filtered) +
+        '<!-- Compact Question Navigator Overlay -->' +
+        renderPyqNavigatorHTML(baseList, filtered) +
       '</div>'
     );
   }
@@ -2485,11 +3307,31 @@
 
       // Also record into persistent practice answers
       if (userPick !== undefined) {
-        state.answers[m.id] = { selected: userPick, correct: userPick === cIdx };
+        state.answers[m.id] = {
+          selected: userPick,
+          correct: userPick === cIdx,
+          revealed: true,
+          completed: true,
+          updatedAt: Date.now()
+        };
       }
     });
 
     persistProgress();
+    var examSyncItems = [];
+    state.exam.questions.forEach(function (m) {
+      var userPick = state.exam.userAnswers[m.id];
+      if (userPick !== undefined) {
+        examSyncItems.push({
+          questionId: m.id,
+          selected: userPick,
+          correct: userPick === correctIndex(m),
+          revealed: true,
+          completed: true
+        });
+      }
+    });
+    if (examSyncItems.length) syncQuestionProgressToServer(examSyncItems);
 
     var pct = total ? Math.round((correct / total) * 100) : 0;
     var headline = pct >= 80 ? "🏆 Excellent! Exam Ready" : pct >= 60 ? "📈 Good Performance — Refine Weak Topics" : "🎯 High Yield Revision Required";
@@ -2519,6 +3361,43 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function scrollPyqToStage() {
+    try {
+      if (container && container.scrollIntoView) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch (_) {}
+  }
+
+  function jumpToPredicate(predicate) {
+    var filtered = getFilteredPYQs();
+    if (!filtered.length) return false;
+    var startIdx = resolveActivePyqIndex(filtered);
+    for (var offset = 1; offset <= filtered.length; offset++) {
+      var candIdx = (startIdx + offset) % filtered.length;
+      if (predicate(filtered[candIdx])) {
+        state.pyq.currentIndex = candIdx;
+        state.pyq.navigatorOpen = false;
+        render();
+        scrollPyqToStage();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function refreshPyqSearchView() {
+    if (!container) return;
+    var baseList = getPyqBaseList();
+    var filtered = getFilteredPYQs();
+    var cardsContainer = container.querySelector("#knPyqCardsContainer");
+    var paginationContainer = container.querySelector("#knPyqPaginationContainer");
+    if (cardsContainer) cardsContainer.outerHTML = renderPyqCardsHTML(filtered, baseList);
+    if (paginationContainer) paginationContainer.outerHTML = renderPyqPaginationHTML(filtered, baseList);
+  }
+
   // ── Event Handlers & Delegation ──────────────────────────────────────────
   function wireEvents() {
     if (!container) return;
@@ -2529,13 +3408,41 @@
 
       var action = btn.getAttribute("data-action");
 
+      if (action === "toggle-theme") {
+        triggerHaptic();
+        toggleGlobalTheme();
+        var tIcon = container.querySelector("#knPyqThemeIcon");
+        if (tIcon) tIcon.textContent = isDarkThemeActive() ? "☀" : "☾";
+        return;
+      }
+
+      if (action === "pyq-auth") {
+        triggerHaptic();
+        if (isUserAuthenticated()) {
+          window.location.href = "workspace.html";
+        } else if (window.KN_WORKSPACE && typeof window.KN_WORKSPACE.openAuthModal === "function") {
+          window.KN_WORKSPACE.openAuthModal("signin", "Sign in to sync your PYQ progress & bookmarks across devices.");
+        } else {
+          window.location.href = "workspace.html";
+        }
+        return;
+      }
+
+      if (action === "pyq-toggle-filters") {
+        triggerHaptic();
+        state.pyq.filtersOpen = !state.pyq.filtersOpen;
+        render();
+        return;
+      }
+
       if (action === "go-pyq") {
         triggerHaptic();
         clearExamTimer();
         state.viewMode = "pyq";
         state.pyq.mode = "topic";
+        if (document.body && document.body.classList) document.body.classList.add("kn-pyq-mode");
         render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        scrollPyqToStage();
         return;
       }
 
@@ -2543,7 +3450,7 @@
         triggerHaptic();
         state.pyq.exam = btn.getAttribute("data-exam") || "NEET-SS";
         state.pyq.year = "all";
-        state.pyq.page = 0;
+        state.pyq.currentIndex = 0;
         state.pyq.topic = "all";
         try {
           var urlPyq2 = new URL(window.location.href);
@@ -2558,7 +3465,7 @@
 
       if (action === "pyq-set-session") {
         triggerHaptic();
-        state.pyq.page = 0;
+        state.pyq.currentIndex = 0;
         state.pyq.topic = "all";
         filterPracticeList();
         render();
@@ -2568,7 +3475,7 @@
       if (action === "pyq-set-year") {
         triggerHaptic();
         state.pyq.year = btn.getAttribute("data-year") || "all";
-        state.pyq.page = 0;
+        state.pyq.currentIndex = 0;
         state.pyq.topic = "all";
         filterPracticeList();
         render();
@@ -2580,11 +3487,10 @@
         var targetMode = btn.getAttribute("data-mode");
         if (targetMode === "all") {
           state.pyq.mode = "all";
-          state.practiceFilter.view = "pyq";
-          state.practiceFilter.exam = "all";
-          state.practiceIndex = 0;
-          filterPracticeList();
-          state.viewMode = "practice";
+          state.pyq.exam = "all";
+          state.pyq.topic = "all";
+          state.pyq.currentIndex = 0;
+          state.viewMode = "pyq";
         } else if (targetMode === "frequent") {
           state.pyq.mode = "frequent";
           state.viewMode = "pyq";
@@ -2593,7 +3499,7 @@
           state.viewMode = "pyq";
         }
         render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        scrollPyqToStage();
         return;
       }
 
@@ -2623,10 +3529,10 @@
         var tName = btn.getAttribute("data-topic");
         state.pyq.mode = "topic";
         state.pyq.topic = tName || "all";
-        state.pyq.page = 0;
+        state.pyq.currentIndex = 0;
         state.viewMode = "pyq";
         render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        scrollPyqToStage();
         return;
       }
 
@@ -2639,36 +3545,27 @@
         return;
       }
 
-      if (action === "faq-back-to-pyq") {
+      if (action === "faq-back-to-pyq" || action === "pyq-return-to-explorer") {
         triggerHaptic();
         state.pyq.mode = "topic";
         state.viewMode = "pyq";
         render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-
-      if (action === "pyq-return-to-explorer") {
-        triggerHaptic();
-        state.pyq.mode = "topic";
-        state.viewMode = "pyq";
-        render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        scrollPyqToStage();
         return;
       }
 
       if (action === "pyq-set-topic") {
         triggerHaptic();
         state.pyq.topic = btn.getAttribute("data-topic") || "all";
-        state.pyq.page = 0;
+        state.pyq.currentIndex = 0;
         render();
         return;
       }
 
-      if (action === "pyq-toggle-card") {
+      if (action === "pyq-set-status-filter") {
         triggerHaptic();
-        var cardId = btn.getAttribute("data-id");
-        state.pyq.expanded[cardId] = !state.pyq.expanded[cardId];
+        state.pyq.statusFilter = btn.getAttribute("data-status") || "all";
+        state.pyq.currentIndex = 0;
         render();
         return;
       }
@@ -2678,13 +3575,82 @@
         var qId = btn.getAttribute("data-id");
         var optIdx = parseInt(btn.getAttribute("data-idx"), 10);
         var curQ = state.mcqs.find(function (x) { return x.id === qId; });
-        if (curQ && state.answers[qId] === undefined) {
+        if (curQ && !isQuestionAttempted(qId)) {
+          var isCorr = optIdx === correctIndex(curQ);
           state.answers[qId] = {
             selected: optIdx,
-            correct: optIdx === correctIndex(curQ)
+            correct: isCorr,
+            revealed: true,
+            completed: true,
+            updatedAt: Date.now()
           };
-          state.pyq.expanded[qId] = true;
+          state.pyq.answerRevealed[qId] = true;
+          // Make explanation available immediately only if user hasn't explicitly collapsed/opened it
+          if (state.pyq.explanationExpanded[qId] === undefined) {
+            state.pyq.explanationExpanded[qId] = true;
+          }
           persistProgress();
+          syncQuestionProgressToServer({
+            questionId: qId,
+            selected: optIdx,
+            correct: isCorr,
+            revealed: true,
+            completed: true
+          });
+          render();
+        }
+        return;
+      }
+
+      if (action === "pyq-reveal-answer") {
+        triggerHaptic();
+        var revId = btn.getAttribute("data-id");
+        if (revId) {
+          state.pyq.answerRevealed[revId] = true;
+          var existingRec = getQuestionRecord(revId);
+          if (!existingRec) {
+            state.answers[revId] = {
+              selected: null,
+              correct: null,
+              revealed: true,
+              completed: true,
+              updatedAt: Date.now()
+            };
+          } else {
+            existingRec.revealed = true;
+            existingRec.completed = true;
+            existingRec.updatedAt = Date.now();
+          }
+          // CRITICAL: Do NOT touch state.pyq.explanationExpanded[revId]!
+          persistProgress();
+          syncQuestionProgressToServer({
+            questionId: revId,
+            selected: existingRec && typeof existingRec.selected === "number" ? existingRec.selected : null,
+            correct: existingRec && typeof existingRec.correct === "boolean" ? existingRec.correct : null,
+            revealed: true,
+            completed: true
+          });
+          render();
+        }
+        return;
+      }
+
+      if (action === "pyq-toggle-explanation") {
+        triggerHaptic();
+        var expId = btn.getAttribute("data-id");
+        if (expId) {
+          // CRITICAL: Strictly independent of answerRevealed!
+          state.pyq.explanationExpanded[expId] = !Boolean(state.pyq.explanationExpanded[expId]);
+          render();
+        }
+        return;
+      }
+
+      if (action === "pyq-toggle-evidence") {
+        triggerHaptic();
+        var evId = btn.getAttribute("data-id");
+        if (evId) {
+          state.pyq.evidenceOpen[evId] = !Boolean(state.pyq.evidenceOpen[evId]);
           render();
         }
         return;
@@ -2693,26 +3659,116 @@
       if (action === "pyq-clear-search") {
         triggerHaptic();
         state.pyq.search = "";
-        state.pyq.page = 0;
+        state.pyq.statusFilter = "all";
+        state.pyq.topic = "all";
+        state.pyq.currentIndex = 0;
         render();
+        return;
+      }
+
+      if (action === "pyq-first-q") {
+        triggerHaptic();
+        state.pyq.currentIndex = 0;
+        state.pyq.navigatorOpen = false;
+        render();
+        scrollPyqToStage();
+        return;
+      }
+
+      if (action === "pyq-last-q") {
+        triggerHaptic();
+        var fLast = getFilteredPYQs();
+        state.pyq.currentIndex = Math.max(0, fLast.length - 1);
+        state.pyq.navigatorOpen = false;
+        render();
+        scrollPyqToStage();
         return;
       }
 
       if (action === "pyq-prev-page") {
         triggerHaptic();
-        if (state.pyq.page > 0) {
-          state.pyq.page--;
+        if (state.pyq.currentIndex > 0) {
+          state.pyq.currentIndex--;
           render();
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          scrollPyqToStage();
         }
         return;
       }
 
       if (action === "pyq-next-page") {
         triggerHaptic();
-        state.pyq.page++;
+        var fNext = getFilteredPYQs();
+        if (state.pyq.currentIndex < fNext.length - 1) {
+          state.pyq.currentIndex++;
+          render();
+          scrollPyqToStage();
+        }
+        return;
+      }
+
+      if (action === "pyq-toggle-navigator") {
+        triggerHaptic();
+        state.pyq.navigatorOpen = !state.pyq.navigatorOpen;
         render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      if (action === "pyq-close-navigator") {
+        triggerHaptic();
+        state.pyq.navigatorOpen = false;
+        render();
+        return;
+      }
+
+      if (action === "pyq-jump-qid") {
+        triggerHaptic();
+        var targetId = btn.getAttribute("data-qid");
+        var filteredJump = getFilteredPYQs();
+        var foundIdx = filteredJump.findIndex(function (q) { return q.id === targetId; });
+        if (foundIdx === -1) {
+          state.pyq.statusFilter = "all";
+          filteredJump = getFilteredPYQs();
+          foundIdx = filteredJump.findIndex(function (q) { return q.id === targetId; });
+        }
+        if (foundIdx !== -1) {
+          state.pyq.currentIndex = foundIdx;
+        }
+        state.pyq.navigatorOpen = false;
+        render();
+        scrollPyqToStage();
+        return;
+      }
+
+      if (action === "pyq-jump-next-unanswered") {
+        triggerHaptic();
+        if (!jumpToPredicate(function (q) { return getQuestionStatus(q.id) === "unattempted"; })) {
+          if (state.pyq.statusFilter !== "all") {
+            state.pyq.statusFilter = "all";
+            jumpToPredicate(function (q) { return getQuestionStatus(q.id) === "unattempted"; });
+          }
+        }
+        return;
+      }
+
+      if (action === "pyq-jump-next-bookmarked") {
+        triggerHaptic();
+        if (!jumpToPredicate(function (q) { return !!state.bookmarks[q.id]; })) {
+          if (state.pyq.statusFilter !== "all") {
+            state.pyq.statusFilter = "all";
+            jumpToPredicate(function (q) { return !!state.bookmarks[q.id]; });
+          }
+        }
+        return;
+      }
+
+      if (action === "pyq-jump-next-completed") {
+        triggerHaptic();
+        if (!jumpToPredicate(function (q) { return isQuestionCompleted(q.id); })) {
+          if (state.pyq.statusFilter !== "all") {
+            state.pyq.statusFilter = "all";
+            jumpToPredicate(function (q) { return isQuestionCompleted(q.id); });
+          }
+        }
         return;
       }
 
@@ -2799,20 +3855,40 @@
         triggerHaptic();
         var optIdx = parseInt(btn.getAttribute("data-idx"), 10);
         var curQ = state.practiceList[state.practiceIndex];
-        if (curQ && state.answers[curQ.id] === undefined) {
+        if (curQ && !isQuestionAttempted(curQ.id)) {
+          var isCorrP = optIdx === correctIndex(curQ);
           state.answers[curQ.id] = {
             selected: optIdx,
-            correct: optIdx === correctIndex(curQ)
+            correct: isCorrP,
+            revealed: true,
+            completed: true,
+            updatedAt: Date.now()
           };
+          state.pyq.answerRevealed[curQ.id] = true;
           persistProgress();
+          syncQuestionProgressToServer({
+            questionId: curQ.id,
+            selected: optIdx,
+            correct: isCorrP,
+            revealed: true,
+            completed: true
+          });
           render();
         }
       } else if (action === "toggle-bookmark") {
         triggerHaptic();
         var qId = btn.getAttribute("data-id");
-        if (state.bookmarks[qId]) delete state.bookmarks[qId];
-        else state.bookmarks[qId] = true;
+        var qObj = state.mcqs.find(function (x) { return x.id === qId; });
+        var isNowBm = false;
+        if (state.bookmarks[qId]) {
+          delete state.bookmarks[qId];
+          isNowBm = false;
+        } else {
+          state.bookmarks[qId] = true;
+          isNowBm = true;
+        }
         persistBookmarks();
+        if (qObj) syncQuestionBookmarkToServer(qObj, isNowBm);
         render();
       } else if (action === "prev-practice") {
         triggerHaptic();
@@ -2923,20 +3999,20 @@
     container.addEventListener("input", function (e) {
       if (e.target && e.target.id === "knPyqSearchInput") {
         state.pyq.search = e.target.value;
-        state.pyq.page = 0;
-        var filtered = getFilteredPYQs();
-        var cardsContainer = container.querySelector("#knPyqCardsContainer");
-        var paginationContainer = container.querySelector("#knPyqPaginationContainer");
-        var statCountEl = container.querySelector("#knPyqTotalQsVal");
-        if (statCountEl) statCountEl.textContent = filtered.length;
-        if (cardsContainer) cardsContainer.outerHTML = renderPyqCardsHTML(filtered);
-        if (paginationContainer) paginationContainer.outerHTML = renderPyqPaginationHTML(filtered);
+        state.pyq.currentIndex = 0;
+        clearTimeout(pyqSearchDebounceTimer);
+        pyqSearchDebounceTimer = setTimeout(function () {
+          refreshPyqSearchView();
+        }, 200);
       } else if (e.target && e.target.id === "knPyqFaqSearchInput") {
         state.pyq.faqSearch = e.target.value;
-        var faqCardsContainer = container.querySelector("#knPyqFaqCardsContainer");
-        if (faqCardsContainer) {
-          faqCardsContainer.outerHTML = renderPyqFrequentlyAskedCardsHTML();
-        }
+        clearTimeout(faqSearchDebounceTimer);
+        faqSearchDebounceTimer = setTimeout(function () {
+          var faqCardsContainer = container.querySelector("#knPyqFaqCardsContainer");
+          if (faqCardsContainer) {
+            faqCardsContainer.outerHTML = renderPyqFrequentlyAskedCardsHTML();
+          }
+        }, 180);
       }
     });
 
@@ -3020,12 +4096,102 @@
       }
     });
 
-    // Keyboard Shortcuts (Arrows, 1-4, M)
+    // Keyboard Shortcuts (Arrows, Home/End, 1-4/A-D, R, E, B/M, G, Escape)
     if (!hasWiredKeydown) {
       hasWiredKeydown = true;
       document.addEventListener("keydown", function (e) {
-        if (!container || !document.body.contains(container) || !container.offsetParent) return;
-        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+        if (!container || !document.body || !document.body.contains(container)) return;
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
+
+        if (state.viewMode === "pyq" && state.pyq.mode !== "frequent") {
+          var filteredPyq = getFilteredPYQs();
+          var curPyq = filteredPyq[resolveActivePyqIndex(filteredPyq)];
+
+          if (e.key === "Escape" && state.pyq.navigatorOpen) {
+            state.pyq.navigatorOpen = false;
+            render();
+            return;
+          }
+          if (e.key === "ArrowLeft" || e.key === "p" || e.key === "P") {
+            if (state.pyq.currentIndex > 0) {
+              state.pyq.currentIndex--;
+              render();
+              scrollPyqToStage();
+            }
+          } else if (e.key === "ArrowRight" || e.key === "n" || e.key === "N") {
+            if (state.pyq.currentIndex < filteredPyq.length - 1) {
+              state.pyq.currentIndex++;
+              render();
+              scrollPyqToStage();
+            }
+          } else if (e.key === "Home") {
+            state.pyq.currentIndex = 0;
+            render();
+            scrollPyqToStage();
+          } else if (e.key === "End") {
+            state.pyq.currentIndex = Math.max(0, filteredPyq.length - 1);
+            render();
+            scrollPyqToStage();
+          } else if (["1", "2", "3", "4", "a", "b", "c", "d", "A", "B", "C", "D"].indexOf(e.key) !== -1) {
+            var pk = e.key.toUpperCase();
+            var pIdx = (pk === "1" || pk === "A") ? 0 : (pk === "2" || pk === "B") ? 1 : (pk === "3" || pk === "C") ? 2 : 3;
+            if (curPyq && !isQuestionAttempted(curPyq.id)) {
+              var pCorr = pIdx === correctIndex(curPyq);
+              state.answers[curPyq.id] = {
+                selected: pIdx,
+                correct: pCorr,
+                revealed: true,
+                completed: true,
+                updatedAt: Date.now()
+              };
+              state.pyq.answerRevealed[curPyq.id] = true;
+              if (state.pyq.explanationExpanded[curPyq.id] === undefined) {
+                state.pyq.explanationExpanded[curPyq.id] = true;
+              }
+              persistProgress();
+              syncQuestionProgressToServer({
+                questionId: curPyq.id,
+                selected: pIdx,
+                correct: pCorr,
+                revealed: true,
+                completed: true
+              });
+              render();
+            }
+          } else if (e.key === "r" || e.key === "R") {
+            if (curPyq && !isQuestionRevealed(curPyq.id)) {
+              state.pyq.answerRevealed[curPyq.id] = true;
+              var exRec = getQuestionRecord(curPyq.id);
+              if (!exRec) {
+                state.answers[curPyq.id] = { selected: null, correct: null, revealed: true, completed: true, updatedAt: Date.now() };
+              } else {
+                exRec.revealed = true;
+                exRec.completed = true;
+              }
+              persistProgress();
+              syncQuestionProgressToServer({ questionId: curPyq.id, selected: null, correct: null, revealed: true, completed: true });
+              render();
+            }
+          } else if (e.key === "e" || e.key === "E") {
+            if (curPyq) {
+              state.pyq.explanationExpanded[curPyq.id] = !Boolean(state.pyq.explanationExpanded[curPyq.id]);
+              render();
+            }
+          } else if (e.key === "b" || e.key === "B" || e.key === "m" || e.key === "M") {
+            if (curPyq) {
+              var bmNow = !state.bookmarks[curPyq.id];
+              if (bmNow) state.bookmarks[curPyq.id] = true;
+              else delete state.bookmarks[curPyq.id];
+              persistBookmarks();
+              syncQuestionBookmarkToServer(curPyq, bmNow);
+              render();
+            }
+          } else if (e.key === "g" || e.key === "G") {
+            state.pyq.navigatorOpen = !state.pyq.navigatorOpen;
+            render();
+          }
+          return;
+        }
 
         if (state.viewMode === "practice") {
           if (e.key === "ArrowLeft") {
@@ -3042,17 +4208,19 @@
             var k = e.key.toUpperCase();
             var idx = (k === "1" || k === "A") ? 0 : (k === "2" || k === "B") ? 1 : (k === "3" || k === "C") ? 2 : 3;
             var curQ = state.practiceList[state.practiceIndex];
-            if (curQ && state.answers[curQ.id] === undefined) {
-              state.answers[curQ.id] = { selected: idx, correct: idx === correctIndex(curQ) };
+            if (curQ && !isQuestionAttempted(curQ.id)) {
+              state.answers[curQ.id] = { selected: idx, correct: idx === correctIndex(curQ), revealed: true, completed: true, updatedAt: Date.now() };
               persistProgress();
               render();
             }
           } else if (e.key === "m" || e.key === "M") {
             var curQ2 = state.practiceList[state.practiceIndex];
             if (curQ2) {
-              if (state.bookmarks[curQ2.id]) delete state.bookmarks[curQ2.id];
-              else state.bookmarks[curQ2.id] = true;
+              var bmP = !state.bookmarks[curQ2.id];
+              if (bmP) state.bookmarks[curQ2.id] = true;
+              else delete state.bookmarks[curQ2.id];
               persistBookmarks();
+              syncQuestionBookmarkToServer(curQ2, bmP);
               render();
             }
           }
@@ -3064,28 +4232,45 @@
   // ── Public API ────────────────────────────────────────────────────────────
   function open(opts) {
     opts = opts || {};
-    var mount = document.getElementById("knMcqSection") ||
-                document.getElementById("ronStudyApp") ||
-                document.querySelector(".st-page") ||
-                document.body;
+    var dedicatedSection = document.getElementById("knMcqSection");
+    var studyStage = document.getElementById("stStage") || document.querySelector(".st-page");
+    var mount = dedicatedSection || studyStage || document.getElementById("ronStudyApp") || document.body;
 
     if (!container) {
       container = document.createElement("div");
       container.className = "kn-mcq-platform";
       container.id = "knMcqPlatform";
 
-      // If dedicated section exists, put it there
-      var dedicatedSection = document.getElementById("knMcqSection");
       if (dedicatedSection) {
         dedicatedSection.innerHTML = "";
         dedicatedSection.appendChild(container);
-      } else if (mount.id === "ronStudyApp") {
+      } else if (mount && mount.id === "ronStudyApp") {
         mount.innerHTML = "";
         mount.appendChild(container);
-      } else {
+      } else if (mount) {
         mount.prepend(container);
       }
       wireEvents();
+    }
+
+    if (document.body && document.body.classList) {
+      document.body.classList.add("kn-mcq-active");
+      if (opts.viewMode === "pyq" || opts.view === "pyq") {
+        document.body.classList.add("kn-pyq-mode");
+      } else {
+        document.body.classList.remove("kn-pyq-mode");
+      }
+    }
+
+    if (!hasWiredWorkspaceEvents && typeof window !== "undefined" && window.addEventListener) {
+      hasWiredWorkspaceEvents = true;
+      window.addEventListener("kn:auth-change", function (ev) {
+        if (ev && ev.detail && ev.detail.user) {
+          pullAuthenticatedProgress();
+        } else if (container) {
+          render();
+        }
+      });
     }
 
     // Configure initial view based on options
@@ -3104,14 +4289,24 @@
           state.pyq.exam = "INI-CET-SS-2026";
         } else if (teUpper.indexOf("INI") !== -1 || teUpper.indexOf("NOV") !== -1) {
           state.pyq.exam = "INI-SS";
+        } else if (teUpper.indexOf("ALL") !== -1) {
+          state.pyq.exam = "all";
         } else if (teUpper.indexOf("NEET") !== -1) {
           state.pyq.exam = "NEET-SS";
         }
       }
       if (opts.pyqYear || opts.year) state.pyq.year = opts.pyqYear || opts.year;
       if (opts.pyqTopic || opts.topic) state.pyq.topic = opts.pyqTopic || opts.topic;
-      state.pyq.page = 0;
+      if (opts.pyqQid || opts.qid) {
+        state.pyq.targetQid = opts.pyqQid || opts.qid;
+        state.pyq.exam = opts.pyqExam || opts.exam || "all";
+        state.pyq.topic = opts.pyqTopic || opts.topic || "all";
+      }
+      if (opts.pyqExam || opts.exam || opts.pyqYear || opts.year || opts.pyqTopic || opts.topic) {
+        if (!state.pyq.targetQid) state.pyq.currentIndex = 0;
+      }
       state.pyq.search = "";
+      state.pyq.navigatorOpen = false;
       try {
         var urlPyq = new URL(window.location.href);
         urlPyq.searchParams.set("view", "pyq");
@@ -3172,6 +4367,9 @@
     loadData().then(function () {
       filterPracticeList();
       render();
+      if (isUserAuthenticated()) {
+        pullAuthenticatedProgress();
+      }
     });
 
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3179,10 +4377,15 @@
 
   function close() {
     clearExamTimer();
+    if (document.body && document.body.classList) {
+      document.body.classList.remove("kn-mcq-active");
+      document.body.classList.remove("kn-pyq-mode");
+    }
     try {
       var url = new URL(window.location.href);
       url.searchParams.delete("view");
       url.searchParams.delete("mcq");
+      url.searchParams.delete("qid");
       url.searchParams.delete("chapter");
       url.searchParams.delete("chapterId");
       // Note: Preserve 'topic' / 'topicId' so Study Mode retains the active topic upon return
@@ -3228,6 +4431,7 @@
         pyqExam: urlParams.get("exam") || urlParams.get("pyqExam"),
         pyqYear: urlParams.get("year") || urlParams.get("pyqYear") || urlParams.get("session"),
         pyqTopic: urlParams.get("topic") || urlParams.get("pyqTopic"),
+        pyqQid: urlParams.get("qid"),
         pyqMode: modeParam
       });
       return;

@@ -151,7 +151,7 @@
 
   // Pull Fresh Bookmarks & Notes from Cloudflare D1
   async function pullServerData() {
-    if (!sessionToken) return;
+    if (!currentUser && !sessionToken) return;
 
     try {
       const [bmRes, ntRes, stRes] = await Promise.all([
@@ -189,7 +189,7 @@
       return { ok: false, error: res.error };
     }
 
-    setSession(res.data.user, res.data.session_token);
+    setSession(res.data.user, res.data.session_token || res.data.token || "");
     showToast(`Welcome back, ${res.data.user.name || "Doctor"}!`, "success");
     await syncOfflineQueue();
     executePendingAction();
@@ -202,7 +202,7 @@
       return { ok: false, error: res.error };
     }
 
-    setSession(res.data.user, res.data.session_token);
+    setSession(res.data.user, res.data.session_token || res.data.token || "");
     showToast("Registration successful! Welcome to KnockoutNotes.", "success");
     await syncOfflineQueue();
     executePendingAction();

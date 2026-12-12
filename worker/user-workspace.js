@@ -24,6 +24,8 @@ function jsonResponse(data, status = 200, headers = {}) {
     status,
     headers: {
       'Content-Type': 'application/json',
+      'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+      'Pragma': 'no-cache',
       ...headers
     }
   });
@@ -1417,5 +1419,122 @@ export async function handleSync(request, env, userAuth) {
   } catch (err) {
     console.error('[Sync Error]:', err);
     return jsonResponse({ error: 'Sync failed.' }, 500);
+  }
+}
+
+/**
+ * --------------------------------------------------------------------------
+ * 6. AUTHENTICATED MCQ & PYQ QUESTION PROGRESS SYNC
+ * --------------------------------------------------------------------------
+ */
+
+async function ensureMcqProgressTable(db) {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS user_mcq_progress (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      question_id TEXT NOT NULL,
+      selected_option INTEGER,
+      is_correct INTEGER,
+      answer_revealed INTEGER NOT NULL DEFAULT 0,
+      is_completed INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(user_id, question_id)
+    )
+  `).run();
+  await db.prepare(`
+    CREATE INDEX IF NOT EXISTS idx_user_mcq_progress_user_id ON user_mcq_progress(user_id)
+  `).run();
+}
+
+// GET /api/user/pyq-progress
+export async function handleGetPyqProgress(request, env, userAuth) {
+  try {
+    if (!env.DB || !userAuth || !userAuth.user || !userAuth.user.id) {
+      return jsonResponse({ error: 'Unauthorized.' }, 401);
+    }
+    await ensureMcqProgressTable(env.DB);
+
+    const { results } = await env.DB
+      .prepare(`
+        SELECT question_id, selected_option, is_correct, answer_revealed, is_completed, updated_at
+        FROM user_mcq_progress
+        WHERE user_id = ?
+      `)
+      .bind(userAuth.user.id)
+      .all();
+
+    const progress = {};
+    (results || []).forEach((row) => {
+      if (!row || !row.question_id) return;
+      progress[row.question_id] = {
+        selected: row.selected_option !== null && row.selected_option !== undefined ? Number(row.selected_option) : null,
+        correct: row.is_correct === null || row.is_correct === undefined ? null : Boolean(row.is_correct),
+        revealed: Boolean(row.answer_revealed),
+        completed: Boolean(row.is_completed),
+        updatedAt: row.updated_at || null
+      };
+    });
+
+    return jsonResponse({ success: true, progress });
+  } catch (err) {
+    console.error('[Get PYQ Progress Error]:', err);
+    return jsonResponse({ error: 'Failed to retrieve question progress.' }, 500);
+  }
+}
+
+// POST /api/user/pyq-progress
+export async function handleSavePyqProgress(request, env, userAuth) {
+  try {
+    if (!env.DB || !userAuth || !userAuth.user || !userAuth.user.id) {
+      return jsonResponse({ error: 'Unauthorized.' }, 401);
+    }
+    await ensureMcqProgressTable(env.DB);
+
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return jsonResponse({ error: 'Invalid request payload.' }, 400);
+    }
+
+    const rawItems = Array.isArray(body.items) ? body.items : [body];
+    if (!rawItems.length || rawItems.length > 500) {
+      return jsonResponse({ error: 'Invalid progress batch size.' }, 400);
+    }
+
+    const userId = userAuth.user.id;
+    let syncedCount = 0;
+
+    for (const item of rawItems) {
+      if (!item || typeof item !== 'object') continue;
+      const qId = typeof item.questionId === 'string' ? item.questionId.trim() : '';
+      if (!qId || qId.length > 128) continue;
+
+      const hasSelected = typeof item.selected === 'number' && Number.isInteger(item.selected) && item.selected >= 0 && item.selected <= 7;
+      const selectedVal = hasSelected ? item.selected : null;
+      const correctVal = (hasSelected && typeof item.correct === 'boolean') ? (item.correct ? 1 : 0) : null;
+      const revealedVal = (item.revealed || hasSelected) ? 1 : 0;
+      const completedVal = (item.completed || revealedVal || hasSelected) ? 1 : 0;
+
+      await env.DB
+        .prepare(`
+          INSERT INTO user_mcq_progress (user_id, question_id, selected_option, is_correct, answer_revealed, is_completed, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+          ON CONFLICT(user_id, question_id) DO UPDATE SET
+            selected_option = COALESCE(excluded.selected_option, user_mcq_progress.selected_option),
+            is_correct = COALESCE(excluded.is_correct, user_mcq_progress.is_correct),
+            answer_revealed = MAX(user_mcq_progress.answer_revealed, excluded.answer_revealed),
+            is_completed = MAX(user_mcq_progress.is_completed, excluded.is_completed),
+            updated_at = datetime('now')
+        `)
+        .bind(userId, qId, selectedVal, correctVal, revealedVal, completedVal)
+        .run();
+
+      syncedCount++;
+    }
+
+    return jsonResponse({ success: true, syncedCount });
+  } catch (err) {
+    console.error('[Save PYQ Progress Error]:', err);
+    return jsonResponse({ error: 'Failed to save question progress.' }, 500);
   }
 }
