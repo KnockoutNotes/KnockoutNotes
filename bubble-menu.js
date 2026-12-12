@@ -19,6 +19,7 @@
     { label: '3D Workstation', href: 'ventilator.html', ariaLabel: '3D Anaesthesia Workstation' },
     { label: 'Drugs', href: 'drugs.html', ariaLabel: 'Pharmacology Library' },
     { label: 'Critical Care', href: 'critical-care.html', ariaLabel: 'Critical Care & Code', matchPaths: ['critical-care.html', 'resuscitation-chamber.html'] },
+    { label: 'Echo Expert Pro BETA', href: 'echo-expert-pro.html', ariaLabel: 'Echo Expert Pro — Critical Care Echocardiography & POCUS (Beta)', matchPaths: ['echo-expert-pro.html', 'echo-expert-pro'] },
     { label: 'About', href: 'resources.html', ariaLabel: 'About KnockoutNotes' },
     { label: 'Sign In', href: 'workspace.html', ariaLabel: 'Sign In / Personal Workspace', isAuthLink: true }
   ];
@@ -39,6 +40,7 @@
     { label: '3D Workstation', href: 'ventilator.html', ariaLabel: '3D Anaesthesia Workstation', icon: '🫁', desc: 'Interactive Machine' },
     { label: 'Drugs Library', href: 'drugs.html', ariaLabel: 'Pharmacology Library', icon: '💊', desc: 'Dosing & Kinetics' },
     { label: 'Critical Care', href: 'critical-care.html', ariaLabel: 'Critical Care & Code Blue', icon: '⚡', desc: 'ICU & Resuscitation', matchPaths: ['critical-care.html', 'resuscitation-chamber.html'] },
+    { label: 'Echo Expert Pro', href: 'echo-expert-pro.html', ariaLabel: 'Echo Expert Pro (Beta) — POCUS & Critical Care Echo', icon: '🫀', desc: 'POCUS · VExUS · BETA', matchPaths: ['echo-expert-pro.html', 'echo-expert-pro'] },
     { label: 'Recent Updates', href: 'recent-updates.html', ariaLabel: 'Recent Updates & Changelog', icon: '✨', desc: 'Latest Features' },
     { label: 'About & Evidence', href: 'resources.html', ariaLabel: 'About KnockoutNotes', icon: '📖', desc: 'Evidence & Methodology' },
     { label: 'Sign In', href: 'workspace.html', ariaLabel: 'Sign In / Personal Workspace', icon: '👤', desc: 'Bookmarks & Notes', matchPaths: ['workspace.html'], isAuthLink: true }

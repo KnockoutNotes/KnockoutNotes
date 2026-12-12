@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ECHO EXPERT PRO (Beta) — Critical Care Echocardiography &amp; POCUS | KnockoutNotes</title>
+  <meta name="description" content="ECHO EXPERT PRO: Advanced Point-of-Care Ultrasound, Critical Care Echocardiography, Lung POCUS, Venous Doppler, VExUS, and Diaphragm Ultrasound learning platform.">
+  <meta name="theme-color" content="#0284c7">
+  <link rel="icon" type="image/png" href="knockoutnotes_icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="page-common.css">
+  <link rel="stylesheet" href="bubble-menu.css">
+  <link rel="stylesheet" href="echo-expert-pro.css?v=20261213_v1">
+  <script src="analytics-config.js" defer></script>
+  <script src="cf-beacon.js" defer></script>
+</head>
+<body class="eep-body">
+
+  <div class="eep-shell">
+    <header class="eep-topbar">
+      <div class="eep-topbar-left">
+        <a href="index.html" class="eep-home-link" aria-label="Back to KnockoutNotes Home">← KnockoutNotes</a>
+        <div class="eep-brand">
+          <span class="eep-brand-icon" aria-hidden="true">🫀</span>
+          <div>
+            <div class="eep-brand-title">ECHO EXPERT PRO <span class="eep-beta-pill">BETA</span></div>
+            <div class="eep-brand-sub">See beyond the monitor. Learn. Acquire. Interpret. Integrate.</div>
+          </div>
+        </div>
+      </div>
+      <div class="eep-topbar-actions">
+        <button type="button" class="eep-btn-ghost" data-open-search aria-label="Global Search">🔍 <span class="eep-hide-xs">Search</span></button>
+        <button type="button" class="eep-btn-ghost" id="eepFeedbackOpenBtn" aria-label="Submit Beta Feedback">💬 <span class="eep-hide-xs">Feedback</span></button>
+        <button type="button" class="eep-btn-ghost" id="eepThemeToggleBtn" aria-label="Toggle Light/Dark Theme">☾</button>
+      </div>
+    </header>
+
+    <nav class="eep-module-nav" id="eepModuleNav" aria-label="Echo Expert Pro Modules">
+      <button type="button" class="eep-nav-tab is-active" data-eep-tab="dashboard">🏠 Dashboard</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="cardiac">🫀 Cardiac Echo Lab</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="measurements">🧮 Measurements</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="lung">🫁 Lung POCUS</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="haemodynamics">🌊 Venous &amp; VExUS</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="diaphragm">🌬️ Diaphragm</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="cases">🩺 Case Library</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="learning">🎓 Learning &amp; Probe Lab</button>
+    </nav>
+
+    <main id="eepMainStage" class="eep-main-stage" aria-live="polite"></main>
+  </div>
+
+  <!-- Versioned First-Entry Beta Notice Modal -->
+  <div class="eep-modal-backdrop" id="eepBetaModal" role="dialog" aria-modal="true" aria-labelledby="eepBetaTitle" hidden>
+    <div class="eep-modal-card">
+      <div class="eep-modal-head">
+        <span class="eep-beta-pill">BETA NOTICE</span>
+        <h2 id="eepBetaTitle">Welcome to Echo Expert Pro</h2>
+      </div>
+      <p class="eep-modal-body">
+        Echo Expert Pro is currently in beta testing.<br><br>
+        Some learning modules, ultrasound images, measurements and interactive features are still being developed and validated.<br>
+        Please report incorrect information, calculation errors or technical issues through the feedback option.<br><br>
+        <strong>This platform is intended for medical education and clinical reference. It does not replace clinical judgement or comprehensive echocardiographic assessment.</strong>
+      </p>
+      <div class="eep-modal-actions">
+        <button type="button" class="eep-btn-primary" id="eepBetaAcceptBtn">OK, CONTINUE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beta Feedback Modal (No PII Collected) -->
+  <div class="eep-modal-backdrop" id="eepFeedbackModal" role="dialog" aria-modal="true" aria-labelledby="eepFbTitle" hidden>
+    <div class="eep-modal-card">
+      <div class="eep-modal-head" style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 id="eepFbTitle" style="margin:0;">Beta Feedback (No Patient Data)</h2>
+        <button type="button" class="eep-btn-ghost" id="eepFbCloseBtn" aria-label="Close Feedback Modal">✕</button>
+      </div>
+      <form id="eepFeedbackForm" class="eep-fb-form">
+        <label>Detected Module / Context
+          <input type="text" id="eepFbContext" readonly>
+        </label>
+        <label>Issue Category
+          <select id="eepFbCategory" required>
+            <option value="Incorrect clinical information">Incorrect clinical information</option>
+            <option value="Missing information">Missing information</option>
+            <option value="Incorrect ultrasound illustrations">Incorrect ultrasound illustrations</option>
+            <option value="Broken images">Broken images</option>
+            <option value="Calculation errors">Calculation errors</option>
+            <option value="Navigation problems">Navigation problems</option>
+            <option value="UI suggestions">UI suggestions</option>
+          </select>
+        </label>
+        <label>Details (Do NOT enter patient-identifiable information)
+          <textarea id="eepFbMessage" rows="3" required placeholder="Describe the clinical, calculation, or UI issue..."></textarea>
+        </label>
+        <div id="eepFbStatus" style="font-size:12.5px; font-weight:700;"></div>
+        <div class="eep-modal-actions">
+          <button type="submit" class="eep-btn-primary">Save Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Universal Search Modal -->
+  <div class="kn-modal" id="knSearchModal" role="dialog" aria-modal="true" aria-label="Search KnockoutNotes">
+    <div class="kn-modal-backdrop" data-close-modal></div>
+    <div class="kn-modal-box">
+      <div class="kn-modal-header">
+        <span class="kn-search-icon">⌕</span>
+        <input class="kn-modal-input" id="knModalSearchInput" type="search" placeholder="Search PLAX, TAPSE, VExUS, B-lines, Diaphragm, Drugs..." autocomplete="off">
+        <button class="kn-modal-clear" id="knModalSearchClear" aria-label="Clear search">×</button>
+        <button class="kn-modal-close" data-close-modal>ESC</button>
+      </div>
+      <div class="kn-modal-body">
+        <div id="knModalSearchStatus" class="kn-search-status">Start typing to search KnockoutNotes &amp; Echo Expert Pro.</div>
+        <div id="knModalSearchResults" class="kn-search-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+  <script src="kn-content-registry.js" defer></script>
+  <script src="kn-site-search.js" defer></script>
+  <script src="workspace-engine.js" defer></script>
+  <script src="bubble-menu.js" defer></script>
+  <script src="echo-calc-engine.js?v=20261213_v1" defer></script>
+  <script src="echo-expert-pro-data.js?v=20261213_v1" defer></script>
+  <script src="echo-expert-pro.js?v=20261213_v1" defer></script>
+</body>
+</html>
