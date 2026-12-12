@@ -360,5 +360,151 @@ body.dark .eep-evidence-tag { color: #6ee7b7; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eep-nav-tab { transition: none !important; }
+  .eep-nav-tab, .eep-card, .eep-scan-beam, .eep-prog-fill { transition: none !important; animation: none !important; }
+}
+
+/* ==========================================================================
+   PART 1 INTERACTIVE UI/UX ENHANCEMENTS
+   ========================================================================== */
+.eep-breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--kn-glass);
+  border: 1px solid var(--kn-border);
+  font-size: 12.5px;
+}
+
+.eep-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 700;
+  color: var(--kn-text-secondary);
+}
+
+.eep-crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--kn-accent);
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 12.5px;
+}
+
+.eep-quick-search {
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--kn-border);
+  background: var(--kn-surface);
+  color: var(--kn-text-primary);
+  font-size: 12.5px;
+  min-width: 200px;
+}
+
+.eep-hero-banner {
+  position: relative;
+  overflow: hidden;
+}
+
+.eep-scan-beam {
+  position: absolute;
+  top: 0;
+  left: -30%;
+  width: 28%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.12), transparent);
+  pointer-events: none;
+  animation: eepScanSweep 5.5s ease-in-out infinite;
+}
+
+@keyframes eepScanSweep {
+  0% { transform: translateX(0%); }
+  50% { transform: translateX(460%); }
+  100% { transform: translateX(0%); }
+}
+
+.eep-card {
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.eep-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(2, 132, 199, 0.36);
+}
+
+.eep-prog-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+
+.eep-prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #14b8a6);
+  transition: width 0.3s ease;
+}
+
+.eep-anat-tooltip {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(2, 132, 199, 0.12);
+  border: 1px solid rgba(2, 132, 199, 0.35);
+  font-size: 12.5px;
+  color: var(--kn-text-primary);
+}
+
+.eep-stepper-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--kn-surface);
+  border: 1px solid var(--kn-border);
+  margin: 10px 0;
+}
+
+.eep-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.eep-badge-unlocked {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #047857;
+}
+body.dark .eep-badge-unlocked { color: #6ee7b7; }
+
+.eep-badge-locked {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid var(--kn-border);
+  color: var(--kn-text-secondary);
+}
+
+.eep-svg-interactive [data-anat-label] {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.eep-svg-interactive [data-anat-label]:hover {
+  opacity: 0.85;
 }

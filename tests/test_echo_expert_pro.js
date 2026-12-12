@@ -133,18 +133,24 @@ function startServer() {
     assert.strictEqual(await evalJS(`document.getElementById('eepBetaModal').hidden`), true, 'Beta notice stays hidden after acknowledgement');
     assert.strictEqual(await evalJS(`document.querySelectorAll('.eep-dash-grid .eep-card').length`), 7, '7 Dashboard cards rendered');
 
-    // 3. Cardiac Echo Lab -> Open PLAX -> Mark Reviewed
+    // 3. Cardiac Echo Lab -> Interactive View Selector, Interactive Anatomy & Acquisition Stepper
     await evalJS(`document.querySelector('[data-eep-tab="cardiac"]').click()`);
     await delay(100);
-    assert.strictEqual(await evalJS(`document.querySelectorAll('[data-eep-view]').length`), 13, 'All 13 cardiac views listed');
-    await evalJS(`document.querySelector('[data-eep-view="plax"]').click()`);
+    assert.strictEqual(await evalJS(`document.querySelectorAll('[data-eep-view]').length`), 13, 'All 13 cardiac views listed in selector');
+    await evalJS(`document.querySelector('[data-eep-view="a4c"]').click()`);
     await delay(100);
-    assert.strictEqual(await evalJS(`!!document.querySelector('.eep-svg-schematic')`), true, 'PLAX educational schematic rendered');
-    await evalJS(`document.querySelector('[data-eep-complete="view:plax"]').click()`);
-    await delay(100);
-    assert.ok((await evalJS(`document.querySelector('[data-eep-complete="view:plax"]').textContent`)).includes('Reviewed'), 'View completion toggled');
+    assert.ok((await evalJS(`document.getElementById('eepMainStage').textContent`)).includes('Apical Four Chamber'), 'View switched to A4C');
+    await evalJS(`document.querySelector('[data-anat-label]').dispatchEvent(new MouseEvent('click', {bubbles:true}))`);
+    await delay(80);
+    assert.ok((await evalJS(`document.getElementById('eepAnatTooltip').textContent`)).includes(':'), 'Interactive SVG anatomy tap updates tooltip');
+    await evalJS(`document.querySelector('[data-eep-acq="1"]').click()`);
+    await delay(80);
+    assert.ok((await evalJS(`document.getElementById('eepMainStage').textContent`)).includes('Step 2 of 6'), 'Acquisition stepper advances');
+    await evalJS(`document.querySelector('[data-eep-complete="view:a4c"]').click()`);
+    await delay(80);
+    assert.ok((await evalJS(`document.querySelector('[data-eep-complete="view:a4c"]').textContent`)).includes('Reviewed'), 'View completion toggled');
 
-    // 4. Measurements interactive test
+    // 4. Measurements interactive test (LVEF visual gauge + real-time)
     await evalJS(`document.querySelector('[data-eep-tab="measurements"]').click()`);
     await delay(100);
     await evalJS(`document.querySelector('[data-ec-run="lvef"]').click()`);
@@ -152,14 +158,36 @@ function startServer() {
     assert.ok((await evalJS(`document.getElementById('ecOutLvef').textContent`)).includes('60%'), 'LVEF calculator outputs 60%');
 
     // 5. Lung, Haemodynamics, Diaphragm, Cases, Learning & Probe Lab
-    for (const tab of ['lung', 'haemodynamics', 'diaphragm', 'cases', 'learning']) {
-      await evalJS(`document.querySelector('[data-eep-tab="${tab}"]').click()`);
-      await delay(100);
-      assert.strictEqual(await evalJS(`document.getElementById('eepMainStage').textContent.length > 200`), true, `Tab ${tab} rendered`);
-    }
+    await evalJS(`document.querySelector('[data-eep-tab="lung"]').click()`);
+    await delay(80);
+    await evalJS(`document.querySelector('[data-eep-lcomp="abnormal"]').click()`);
+    await delay(80);
+    assert.ok((await evalJS(`document.getElementById('eepMainStage').textContent`)).includes('ABNORMAL'), 'Lung POCUS comparison toggles');
+
+    await evalJS(`document.querySelector('[data-eep-tab="haemodynamics"]').click()`);
+    await delay(80);
+    await evalJS(`document.querySelector('[data-eep-vexus="portal"]').click()`);
+    await delay(80);
+    assert.ok((await evalJS(`document.getElementById('eepMainStage').textContent`)).includes('PORTAL'), 'VExUS waveform switches to Portal');
+
+    await evalJS(`document.querySelector('[data-eep-tab="diaphragm"]').click()`);
+    await delay(80);
+    await evalJS(`document.querySelector('[data-eep-dmode="bmode"]').click()`);
+    await delay(80);
+    assert.ok((await evalJS(`document.getElementById('eepMainStage').textContent`)).includes('Zone of Apposition'), 'Diaphragm switches to B-mode');
+
+    await evalJS(`document.querySelector('[data-eep-tab="cases"]').click()`);
+    await delay(80);
+    await evalJS(`document.querySelector('[data-eep-cnav="1"]').click()`);
+    await delay(80);
+    assert.ok((await evalJS(`document.getElementById('eepMainStage').textContent`)).includes('Case 2 of 11'), 'Case Library Next Case advances');
+
+    await evalJS(`document.querySelector('[data-eep-tab="learning"]').click()`);
+    await delay(80);
     await evalJS(`document.querySelector('[data-eep-probe="apical"]').click()`);
     await delay(80);
     assert.ok((await evalJS(`document.getElementById('eepMainStage').textContent`)).includes('Left Axilla'), 'Probe Lab updates interactively');
+    assert.strictEqual(await evalJS(`document.querySelectorAll('.eep-badge-unlocked').length >= 1`), true, 'Authentic earned badges unlocked');
 
     // 6. Responsive Overflow across all required widths (320, 360, 375, 390, 412, 768, 1280)
     await evalJS(`document.querySelector('[data-eep-tab="dashboard"]').click()`);

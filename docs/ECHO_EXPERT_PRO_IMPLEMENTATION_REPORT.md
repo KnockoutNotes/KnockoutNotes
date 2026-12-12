@@ -34,3 +34,10 @@
 ## 4. Known Limitations & Outstanding Clinical Validation
 - All ultrasound visuals are illustrative SVG anatomical schematics / educational simulations, not real patient ultrasound clips; future releases can attach verified CC-licensed/institutional clinical cine loops.
 - Content carries `Evidence supported` / `Educational Simulation` status and requires specialist critical-care echocardiography faculty review before removing the `BETA` label.
+
+## 5. Interactive UI/UX Enhancements (Part 1 Release)
+- Breadcrumb bar, Back navigation, and in-module Quick Search filter.
+- Animated scan-beam hero motif, real-progress animated bars, Continue Learning, Recently Viewed, Quick Start buttons, and Daily Activity/Streak tracking.
+- Cardiac Echo Lab interactive 13-view selector strip, tappable SVG anatomical hotspots (`#eepAnatTooltip`), and 6-step Acquisition Stepper.
+- Real-time Echo & Diaphragm calculators with visual LVEF gauge, expandable formula/limitations, Copy & Reset controls, and interactive Diaphragm marker sliders.
+- Lung POCUS zone selector + Normal vs. Abnormal comparison, VExUS interactive Doppler waveform switcher (`IVC`, `Hepatic`, `Portal`, `Intrarenal`) + 2-step grading guide, Step-by-Step Case Library, Learning Lab earned badges, and interactive 2D Probe Simulator.

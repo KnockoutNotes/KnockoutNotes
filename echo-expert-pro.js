@@ -1,8 +1,10 @@
 /**
- * ECHO EXPERT PRO — Main Controller (echo-expert-pro.js)
- * Manages: Beta Notice (versioned localStorage), Beta Feedback, 7-Card Dashboard,
- * Cardiac Echo Lab (13 Views), Echo Measurements, Lung POCUS, Venous Doppler & VExUS,
- * Diaphragm Ultrasound, Interactive Case Library, Learning Lab, and Probe Lab.
+ * ECHO EXPERT PRO — Interactive Workstation Controller (echo-expert-pro.js)
+ * Features: Beta Notice (versioned localStorage), Beta Feedback, Alive Dashboard,
+ * Cardiac Echo Lab (View Explorer + Interactive Anatomy + Acquisition Stepper),
+ * Echo Measurements (Real-time + Copy/Reset + Visual LVEF), Lung POCUS (Zone Selector & Normal/Abnormal),
+ * VExUS Waveform Explorer, Diaphragm Interactive Markers, Step-by-Step Case Library,
+ * Learning Lab (Real Badges & Streak), and Interactive 2D Probe Simulator.
  */
 (function () {
   "use strict";
@@ -12,13 +14,24 @@
   const FEEDBACK_KEY = "kn_echo_feedback_v1";
 
   const state = {
-    tab: "dashboard", // dashboard | cardiac | measurements | lung | haemodynamics | diaphragm | cases | learning
-    activeViewId: "",
-    activeCaseId: "",
+    tab: "dashboard",
+    search: "",
+    activeViewId: "plax",
+    acqStep: 0,
+    anatNote: "",
+    activeLungZone: "Anterior Upper",
+    lungCompareMode: "normal", // normal | abnormal
+    vexusVessel: "hepatic",    // ivc | hepatic | portal | intrarenal
+    vexusStep: 1,
+    diaphMode: "mmode",        // bmode | mmode
+    activeCaseIdx: 0,
+    caseStep: 1,
     caseRevealed: {},
     quizFilter: "All",
     quizAnswers: {},
-    activeProbeId: "plax"
+    activeProbeId: "plax",
+    probeMarker: "Right Shoulder (10–11 o'clock)",
+    probeTilt: "Neutral / Perpendicular"
   };
 
   function esc(s) {
@@ -30,12 +43,38 @@
     try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}"); } catch (_) { return {}; }
   }
 
+  function saveProgress(p) {
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch (_) {}
+  }
+
+  function recordActivity(kind, id, label) {
+    const p = getProgress();
+    const today = new Date().toISOString().slice(0, 10);
+    if (!p.daily) p.daily = {};
+    if (!Array.isArray(p.daily[today])) p.daily[today] = [];
+    if (id && !p.daily[today].includes(id)) p.daily[today].push(id);
+    if (!p.visitedTabs) p.visitedTabs = {};
+    p.visitedTabs[state.tab] = true;
+    if (id && label) {
+      const rec = Array.isArray(p.recent) ? p.recent.filter(x => x.id !== id) : [];
+      rec.unshift({ kind, id, label, tab: state.tab, ts: Date.now() });
+      p.recent = rec.slice(0, 8);
+    }
+    saveProgress(p);
+  }
+
+  function recordMeasurementUsed() {
+    const p = getProgress();
+    p.calcUsedCount = (p.calcUsedCount || 0) + 1;
+    saveProgress(p);
+  }
+
   function markCompleted(itemId) {
     const p = getProgress();
     if (!p.completed) p.completed = {};
     if (p.completed[itemId]) delete p.completed[itemId];
     else p.completed[itemId] = Date.now();
-    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch (_) {}
+    saveProgress(p);
   }
 
   function isCompleted(itemId) {
@@ -49,7 +88,29 @@
     return ids.filter(id => Boolean(p.completed[id])).length;
   }
 
-  // Theme initialization & toggle
+  function getUnlockedBadges() {
+    const p = getProgress();
+    const completedKeys = Object.keys(p.completed || {});
+    const viewsDone = completedKeys.filter(k => k.startsWith("view:")).length;
+    const visited = p.visitedTabs || {};
+    return [
+      { label: "🏅 First View Mastered", unlocked: viewsDone >= 1 },
+      { label: "🫀 Cardiac Explorer (3+ Views)", unlocked: viewsDone >= 3 },
+      { label: "🫁 Lung POCUS Learner", unlocked: Boolean(visited.lung) },
+      { label: "🌊 VExUS Explorer", unlocked: Boolean(visited.haemodynamics) },
+      { label: "🧮 Echo Measurement Pro", unlocked: (p.calcUsedCount || 0) >= 1 }
+    ];
+  }
+
+  function getStreakAndDaily() {
+    const p = getProgress();
+    const daily = p.daily || {};
+    const today = new Date().toISOString().slice(0, 10);
+    const todayCount = Array.isArray(daily[today]) ? daily[today].length : 0;
+    const daysActive = Object.keys(daily).length;
+    return { todayCount, daysActive };
+  }
+
   function initTheme() {
     try {
       const saved = localStorage.getItem("kn_theme") || localStorage.getItem("theme");
@@ -69,7 +130,6 @@
     }
   }
 
-  // Versioned First-Entry Beta Notice Modal
   function initBetaModal() {
     const modal = document.getElementById("eepBetaModal");
     const acceptBtn = document.getElementById("eepBetaAcceptBtn");
@@ -92,7 +152,6 @@
     });
   }
 
-  // Beta Feedback Modal
   function initFeedbackModal() {
     const modal = document.getElementById("eepFeedbackModal");
     const openBtn = document.getElementById("eepFeedbackOpenBtn");
@@ -104,7 +163,7 @@
 
     openBtn.addEventListener("click", () => {
       if (ctxInp) {
-        ctxInp.value = `Module: ${state.tab}${state.activeViewId ? " / View: " + state.activeViewId : ""}${state.activeCaseId ? " / Case: " + state.activeCaseId : ""}`;
+        ctxInp.value = `Module: ${state.tab}${state.tab === "cardiac" ? " / View: " + state.activeViewId : ""}`;
       }
       if (statusEl) statusEl.textContent = "";
       modal.hidden = false;
@@ -129,35 +188,108 @@
         list.unshift(entry);
         localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list.slice(0, 30)));
       } catch (_) {}
-      if (statusEl) statusEl.innerHTML = '<span style="color:#059669;">✓ Feedback recorded locally. Thank you for helping validate Echo Expert Pro!</span>';
+      if (statusEl) statusEl.innerHTML = '<span style="color:#059669;">✓ Feedback recorded locally. Thank you!</span>';
       form.reset();
     });
   }
 
+  function renderBreadcrumbBar() {
+    const tabLabels = {
+      dashboard: "Dashboard",
+      cardiac: "Cardiac Echo Lab",
+      measurements: "Echo Measurements",
+      lung: "Lung POCUS",
+      haemodynamics: "Venous Doppler & VExUS",
+      diaphragm: "Diaphragm Ultrasound",
+      cases: "Interactive Case Library",
+      learning: "Learning & Probe Lab"
+    };
+    const subCrumb = state.tab === "cardiac" && state.activeViewId ? ` › ${esc(state.activeViewId.toUpperCase())}` : "";
+    return `
+      <div class="eep-breadcrumb-bar">
+        <div class="eep-crumbs">
+          <button type="button" class="eep-crumb-btn" data-eep-tab="dashboard">Echo Expert Pro</button>
+          <span>› ${esc(tabLabels[state.tab] || state.tab)}${subCrumb}</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          ${state.tab !== "dashboard" ? `<button type="button" class="eep-btn-ghost" data-eep-tab="dashboard">← Dashboard</button>` : ""}
+          <input type="search" id="eepQuickSearchInput" class="eep-quick-search" placeholder="Filter in Echo Expert Pro..." value="${esc(state.search)}" aria-label="Filter within Echo Expert Pro">
+        </div>
+      </div>
+    `;
+  }
+
+  function renderInteractiveCardiacSVG(view) {
+    // Interactive anatomical overlay hotspots on top of clean SVG schematic (tappable on mobile)
+    return `
+      <svg viewBox="0 0 340 205" class="eep-svg-schematic eep-svg-interactive" role="img" aria-label="Interactive Educational Schematic: ${esc(view.name)}">
+        <path d="M170 18 L34 172 A185 185 0 0 0 306 172 Z" fill="rgba(15,23,42,0.94)" stroke="#38bdf8" stroke-width="1.6"/>
+        <g data-anat-label="LV Cavity / Myocardium" data-anat-desc="Assess global LVEF, wall thickness, and regional wall motion across LAD/LCx/RCA territories.">
+          <ellipse cx="148" cy="116" rx="58" ry="25" fill="rgba(56,189,248,0.08)" stroke="#e2e8f0" stroke-width="2.4"/>
+          <text x="148" y="120" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">LV (Tap)</text>
+        </g>
+        <g data-anat-label="RV / Right Heart" data-anat-desc="Evaluate RV size (RV/LV < 0.6–1.0), septal flattening ('D-sign'), and TAPSE/S' longitudinal function.">
+          <path d="M110 74 Q165 62 215 76" fill="none" stroke="#38bdf8" stroke-width="4"/>
+          <text x="160" y="60" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle">RV / RVOT (Tap)</text>
+        </g>
+        <g data-anat-label="Aortic / Semilunar Valve" data-anat-desc="Inspect cusp excursion, calcification, LVOT diameter, and Doppler gradients.">
+          <circle cx="228" cy="106" r="18" fill="rgba(251,191,36,0.14)" stroke="#fbbf24" stroke-width="2"/>
+          <text x="228" y="110" fill="#fde68a" font-size="10" font-weight="700" text-anchor="middle">AoV</text>
+        </g>
+        <g data-anat-label="Left Atrium &amp; Pericardial Interface" data-anat-desc="Pericardial effusion tracks ANTERIOR to the descending thoracic aorta; LA enlargement suggests chronic diastolic load.">
+          <ellipse cx="236" cy="144" rx="26" ry="17" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="2"/>
+          <text x="236" y="148" fill="#a7f3d0" font-size="10" font-weight="700" text-anchor="middle">LA</text>
+        </g>
+        <text x="170" y="196" fill="#94a3b8" font-size="8.5" text-anchor="middle">EDUCATIONAL ANATOMICAL SCHEMATIC · TAP STRUCTURES TO INSPECT</text>
+      </svg>
+    `;
+  }
+
   function renderDashboard() {
     const D = window.KN_ECHO_DATA;
+    const p = getProgress();
+    const recent = Array.isArray(p.recent) ? p.recent : [];
+    const streak = getStreakAndDaily();
     const viewIds = D.CARDIAC_VIEWS.map(v => "view:" + v.id);
     const caseIds = D.CASE_LIBRARY.map(c => "case:" + c.id);
+    const viewsPct = Math.round((countCompleted(viewIds) / D.CARDIAC_VIEWS.length) * 100);
+    const casesPct = Math.round((countCompleted(caseIds) / D.CASE_LIBRARY.length) * 100);
     const lungCount = D.LUNG_DATA.normalFindings.length + D.LUNG_DATA.abnormalFindings.length + D.LUNG_DATA.protocols.length;
+
     const cards = [
-      { tab: "cardiac", icon: "🫀", title: "1. CARDIAC ECHO LAB", desc: "Comprehensive critical care echocardiography learning across 13 standard views.", count: `${D.CARDIAC_VIEWS.length} views`, prog: `${countCompleted(viewIds)}/${D.CARDIAC_VIEWS.length} reviewed` },
-      { tab: "measurements", icon: "🧮", title: "2. ECHO MEASUREMENTS", desc: "LV, RV, diastolic, valvular, and haemodynamic calculators with formula validation.", count: "10 validated calculators", prog: "ASE/EACVI bounds" },
-      { tab: "lung", icon: "🫁", title: "3. LUNG POCUS", desc: "Lung ultrasound physics, normal & abnormal signs, BLUE & FALLS protocols.", count: `${lungCount} guides & protocols`, prog: "Evidence-graded" },
-      { tab: "haemodynamics", icon: "🌊", title: "4. HAEMODYNAMICS & VENOUS DOPPLER", desc: "IVC, hepatic/portal/intrarenal Doppler, VExUS grading, and shock phenotypes.", count: "4 core sections", prog: "Congestion vs FR" },
-      { tab: "diaphragm", icon: "🌬️", title: "5. DIAPHRAGM ULTRASOUND", desc: "Diaphragm anatomy, ZOA, excursion & thickening fraction assessment.", count: "2 calculators + guide", prog: "SBT limitations" },
-      { tab: "cases", icon: "🩺", title: "6. CASE LIBRARY", desc: "Interactive simulated clinical cases with step-by-step ultrasound interpretation.", count: `${D.CASE_LIBRARY.length} clinical cases`, prog: `${countCompleted(caseIds)}/${D.CASE_LIBRARY.length} solved` },
-      { tab: "learning", icon: "🎓", title: "7. LEARNING & PROBE LAB", desc: "Progressive quizzes (Beginner–Advanced) & interactive 2D probe simulator.", count: `${D.LEARNING_QUIZZES.length} quizzes · ${D.PROBE_POSITIONS.length} probe zones`, prog: "Interactive lab" }
+      { tab: "cardiac", icon: "🫀", title: "1. CARDIAC ECHO LAB", desc: "Interactive 13-view explorer, tappable anatomy, and step-by-step acquisition mode.", count: `${D.CARDIAC_VIEWS.length} views`, pct: viewsPct, prog: `${countCompleted(viewIds)}/${D.CARDIAC_VIEWS.length} reviewed` },
+      { tab: "measurements", icon: "🧮", title: "2. ECHO MEASUREMENTS", desc: "Real-time LV, RV, diastolic, valvular, and haemodynamic calculators.", count: "10 calculators", pct: (p.calcUsedCount || 0) > 0 ? 100 : 0, prog: `${p.calcUsedCount || 0} runs logged` },
+      { tab: "lung", icon: "🫁", title: "3. LUNG POCUS", desc: "Zone selector, Normal vs Abnormal comparison, BLUE & FALLS protocols.", count: `${lungCount} guides`, pct: (p.visitedTabs && p.visitedTabs.lung) ? 100 : 0, prog: (p.visitedTabs && p.visitedTabs.lung) ? "Explored" : "Not opened" },
+      { tab: "haemodynamics", icon: "🌊", title: "4. HAEMODYNAMICS & VENOUS DOPPLER", desc: "Interactive IVC, Hepatic/Portal/Intrarenal Doppler waveforms & VExUS.", count: "4 Doppler modules", pct: (p.visitedTabs && p.visitedTabs.haemodynamics) ? 100 : 0, prog: (p.visitedTabs && p.visitedTabs.haemodynamics) ? "Explored" : "Not opened" },
+      { tab: "diaphragm", icon: "🌬️", title: "5. DIAPHRAGM ULTRASOUND", desc: "B-mode/M-mode schematic, live marker sliders, Excursion & DTF.", count: "2 calculators + guide", pct: (p.visitedTabs && p.visitedTabs.diaphragm) ? 100 : 0, prog: (p.visitedTabs && p.visitedTabs.diaphragm) ? "Explored" : "Not opened" },
+      { tab: "cases", icon: "🩺", title: "6. CASE LIBRARY", desc: "Step-by-step interactive clinical case workflow with quiz scoring.", count: `${D.CASE_LIBRARY.length} cases`, pct: casesPct, prog: `${countCompleted(caseIds)}/${D.CASE_LIBRARY.length} solved` },
+      { tab: "learning", icon: "🎓", title: "7. LEARNING & PROBE LAB", desc: "Interactive 2D chest probe simulator, quizzes & real activity badges.", count: `${D.LEARNING_QUIZZES.length} quizzes · ${D.PROBE_POSITIONS.length} probe windows`, pct: Math.round((Object.keys(state.quizAnswers).length / D.LEARNING_QUIZZES.length) * 100), prog: `${Object.keys(state.quizAnswers).length}/${D.LEARNING_QUIZZES.length} answered` }
     ];
+
+    const continueItem = recent[0] || null;
 
     return `
       <section class="eep-hero-banner">
+        <div class="eep-scan-beam" aria-hidden="true"></div>
         <h1>ECHO EXPERT PRO <span class="eep-beta-pill">BETA</span></h1>
         <p>Advanced Point-of-Care Ultrasound &amp; Critical Care Echocardiography Learning Platform · <em>"See beyond the monitor. Learn. Acquire. Interpret. Integrate."</em></p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="eep-btn-primary" data-eep-tab="cardiac">🫀 Quick Start: Cardiac Echo</button>
+          <button type="button" class="eep-btn-ghost" data-eep-tab="lung">🫁 Lung POCUS</button>
+          <button type="button" class="eep-btn-ghost" data-eep-tab="haemodynamics">🌊 VExUS Lab</button>
+          ${continueItem ? `<button type="button" class="eep-btn-ghost" data-eep-tab="${esc(continueItem.tab)}" ${continueItem.kind === 'view' ? `data-eep-view="${esc(continueItem.id)}"` : ''}>▶ Continue: ${esc(continueItem.label)}</button>` : ""}
+        </div>
+        <div style="margin-top:10px; font-size:12px; color:var(--kn-text-secondary); display:flex; gap:14px; flex-wrap:wrap;">
+          <span>📅 <strong>Daily Activity:</strong> ${streak.todayCount} topic${streak.todayCount === 1 ? "" : "s"} today</span>
+          <span>🔥 <strong>Active Days:</strong> ${streak.daysActive} day${streak.daysActive === 1 ? "" : "s"}</span>
+          ${recent.length ? `<span>🕘 <strong>Recent:</strong> ${recent.slice(0, 3).map(r => esc(r.label)).join(" · ")}</span>` : ""}
+        </div>
       </section>
       <div class="eep-dash-grid">
         ${cards.map(c => `
           <article class="eep-card">
             <div class="eep-card-meta"><span>${c.icon} ${esc(c.count)}</span><span>${esc(c.prog)}</span></div>
+            <div class="eep-prog-track"><div class="eep-prog-fill" style="width:${c.pct}%;"></div></div>
             <h3>${esc(c.title)}</h3>
             <p>${esc(c.desc)}</p>
             <button type="button" class="eep-btn-primary" data-eep-tab="${esc(c.tab)}" style="margin-top:auto;">Enter Module →</button>
@@ -169,200 +301,190 @@
 
   function renderCardiacEchoLab() {
     const D = window.KN_ECHO_DATA;
-    if (state.activeViewId) {
-      const v = D.CARDIAC_VIEWS.find(x => x.id === state.activeViewId);
-      if (v) {
-        const done = isCompleted("view:" + v.id);
-        return `
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-            <button type="button" class="eep-btn-ghost" data-eep-back-views="1">← Back to All 13 Views</button>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <span class="eep-evidence-tag">${esc(v.evidenceStatus)}</span>
-              <button type="button" class="eep-btn-primary" data-eep-complete="view:${esc(v.id)}">${done ? "✓ Reviewed" : "Mark View Reviewed"}</button>
-            </div>
-          </div>
-          <article class="eep-card">
-            <div class="eep-card-meta"><span>${esc(v.group)} Window</span><span>Probe: ${esc(v.probe)}</span></div>
-            <h2 style="margin:0;">${esc(v.name)}</h2>
-            <p>${esc(v.purpose)}</p>
-            <div>${v.schematicSvg}</div>
-            <div class="eep-view-detail-grid">
-              <div class="eep-field-box"><strong>Patient Positioning</strong>${esc(v.positioning)}</div>
-              <div class="eep-field-box"><strong>Probe Position &amp; Orientation</strong>${esc(v.probePosition)} · ${esc(v.orientation)}</div>
-              <div class="eep-field-box"><strong>Indicator / Marker Direction</strong>${esc(v.marker)}</div>
-              <div class="eep-field-box"><strong>Probe Movements &amp; Angulation</strong>${esc(v.movements)}</div>
-              <div class="eep-field-box"><strong>Image Acquisition Steps</strong><ol style="margin:4px 0 0; padding-left:18px;">${v.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>
-              <div class="eep-field-box"><strong>Normal Anatomical Structures &amp; Landmarks</strong>${esc(v.structures)}<br><em>Landmark:</em> ${esc(v.landmarks)}</div>
-              <div class="eep-field-box"><strong>Expected Appearance &amp; Optimisation</strong>${esc(v.appearance)}<br><em>Optimisation:</em> ${esc(v.optimisation)}</div>
-              <div class="eep-field-box"><strong>Common Acquisition Errors</strong>${esc(v.errors)}</div>
-              <div class="eep-field-box"><strong>Clinical Applications &amp; Pathologies</strong>${esc(v.applications)}<br><em>Pathologies:</em> ${esc(v.pathologies)}</div>
-              <div class="eep-field-box"><strong>Related Measurements &amp; References</strong>${esc(v.measurements)}<br><em>Refs:</em> ${esc((v.references || []).join("; "))}</div>
-            </div>
-          </article>
-        `;
-      }
-    }
+    const q = state.search.trim().toLowerCase();
+    const views = D.CARDIAC_VIEWS.filter(v => !q || (v.name + " " + v.group + " " + v.purpose).toLowerCase().includes(q));
+    const vIdx = Math.max(0, views.findIndex(x => x.id === state.activeViewId));
+    const v = views[vIdx] || views[0] || D.CARDIAC_VIEWS[0];
+    const done = isCompleted("view:" + v.id);
 
-    const groups = ["Parasternal", "Apical", "Subcostal", "Suprasternal"];
+    const acqSteps = [
+      { title: "1. Position Patient", text: v.positioning },
+      { title: "2. Probe & Window", text: `${v.probe} at ${v.probePosition}` },
+      { title: "3. Orient Marker", text: `Marker: ${v.marker} (${v.orientation})` },
+      { title: "4. Probe Angulation", text: v.movements },
+      { title: "5. Identify Landmarks", text: `${v.structures} — Landmark: ${v.landmarks}` },
+      { title: "6. Optimise Image", text: v.optimisation }
+    ];
+    const curStep = acqSteps[Math.min(state.acqStep, acqSteps.length - 1)];
+
     return `
       <section class="eep-hero-banner">
-        <h1>🫀 Cardiac Echo Lab (13 Standard Views)</h1>
-        <p>Focused &amp; Critical Care Echocardiography windows with anatomical schematics (educational illustrations, not patient scans), acquisition checklists, and ASE/EACVI references.</p>
-      </section>
-      ${groups.map(grp => `
-        <h2 style="margin:16px 0 10px; font-size:17px;">${esc(grp)} Views</h2>
-        <div class="eep-dash-grid">
-          ${D.CARDIAC_VIEWS.filter(v => v.group === grp).map(v => `
-            <article class="eep-card">
-              <div class="eep-card-meta"><span>${esc(v.group)}</span><span class="eep-evidence-tag">${isCompleted("view:" + v.id) ? "✓ Reviewed" : esc(v.evidenceStatus)}</span></div>
-              <h3>${esc(v.name)}</h3>
-              <p>${esc(v.purpose)}</p>
-              <button type="button" class="eep-btn-primary" data-eep-view="${esc(v.id)}" style="margin-top:auto;">Open View Guide →</button>
-            </article>
+        <h1>🫀 Cardiac Echo Lab — Interactive View Explorer</h1>
+        <p>Select any of the 13 standard views below, tap anatomical structures to inspect landmarks, or step through the live Acquisition Guide.</p>
+        <div class="eep-chip-row" style="margin-top:10px;">
+          ${views.map(vw => `
+            <button type="button" class="eep-nav-tab ${vw.id === v.id ? 'is-active' : ''}" data-eep-view="${esc(vw.id)}">${esc(vw.name.replace(/Parasternal Long Axis \(PLAX\)/, 'PLAX').replace(/Apical Four Chamber \(A4C\)/, 'A4C').replace(/Apical Two Chamber \(A2C\)/, 'A2C').replace(/Apical Three Chamber \(A3C.*\)/, 'A3C').replace(/Apical Five Chamber \(A5C\)/, 'A5C'))}</button>
           `).join("")}
         </div>
-      `).join("")}
+      </section>
+
+      <article class="eep-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="eep-evidence-tag">${esc(v.group)} Window · ${esc(v.evidenceStatus)}</span>
+            <h2 style="margin:6px 0 0;">${esc(v.name)}</h2>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="eep-btn-ghost" data-eep-prev-view="1">← Prev View</button>
+            <button type="button" class="eep-btn-ghost" data-eep-next-view="1">Next View →</button>
+            <button type="button" class="eep-btn-primary" data-eep-complete="view:${esc(v.id)}">${done ? "✓ Reviewed" : "Mark View Reviewed"}</button>
+          </div>
+        </div>
+        <p>${esc(v.purpose)}</p>
+
+        <div class="eep-view-detail-grid">
+          <div class="eep-field-box">
+            <strong>Interactive Anatomical Schematic</strong>
+            ${renderInteractiveCardiacSVG(v)}
+            <div class="eep-anat-tooltip" id="eepAnatTooltip">
+              ${state.anatNote ? esc(state.anatNote) : "Tap any structure (LV, RV/RVOT, AoV, LA) on the schematic above to inspect its clinical landmark."}
+            </div>
+          </div>
+
+          <div class="eep-field-box">
+            <strong>Step-by-Step Acquisition Mode (Step ${state.acqStep + 1} of ${acqSteps.length})</strong>
+            <div class="eep-prog-track" style="margin:6px 0 10px;"><div class="eep-prog-fill" style="width:${Math.round(((state.acqStep + 1) / acqSteps.length) * 100)}%;"></div></div>
+            <div class="eep-stepper-box">
+              <div style="font-weight:800; color:var(--kn-accent); margin-bottom:4px;">${esc(curStep.title)}</div>
+              <div>${esc(curStep.text)}</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="eep-btn-ghost" data-eep-acq="-1" ${state.acqStep === 0 ? 'disabled' : ''}>← Prev Step</button>
+              <button type="button" class="eep-btn-primary" data-eep-acq="1" ${state.acqStep >= acqSteps.length - 1 ? 'disabled' : ''}>Next Step →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="eep-view-detail-grid">
+          <div class="eep-field-box"><strong>Expected Appearance &amp; Common Errors</strong>${esc(v.appearance)}<br><em>Errors:</em> ${esc(v.errors)}</div>
+          <div class="eep-field-box"><strong>Clinical Applications &amp; Pathologies</strong>${esc(v.applications)}<br><em>Pathologies:</em> ${esc(v.pathologies)}</div>
+          <div class="eep-field-box"><strong>Related Measurements &amp; References</strong>${esc(v.measurements)}<br><em>Refs:</em> ${esc((v.references || []).join("; "))}</div>
+        </div>
+      </article>
     `;
   }
 
-  function renderCalcResultHTML(res) {
+  function renderCalcResultHTML(res, extraLvefBar) {
     if (!res) return "";
     if (res.error) return `<div class="eep-calc-result is-alert"><strong>⚠ Validation Error:</strong> ${esc(res.error)}</div>`;
+    const barHTML = (extraLvefBar && typeof res.lvefPct === "number") ? `
+      <div style="margin:6px 0;">
+        <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700;"><span>LVEF Visual Gauge</span><span>${res.lvefPct}%</span></div>
+        <div class="eep-prog-track"><div class="eep-prog-fill" style="width:${Math.min(100, Math.max(0, res.lvefPct))}%;"></div></div>
+      </div>
+    ` : "";
     return `
       <div class="eep-calc-result is-${res.tone || 'good'}">
         <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--kn-accent);">${esc(res.parameterType || "Derived")}</div>
-        <div style="margin:4px 0;"><strong>Calculation:</strong> ${esc(res.steps)}</div>
-        <div><strong>Formula:</strong> <code>${esc(res.formula)}</code></div>
+        ${barHTML}
+        <div style="margin:4px 0;"><strong>Result:</strong> ${esc(res.steps)}</div>
         <div><strong>Reference Range:</strong> ${esc(res.referenceRange)}</div>
-        <div><strong>Clinical Interpretation:</strong> ${esc(res.interpretation)}</div>
-        <div style="font-size:12px; color:var(--kn-text-secondary); margin-top:4px;"><strong>Assumptions &amp; Limitations:</strong> ${esc(res.assumptions)} ${esc(res.limitations)}</div>
-        <div style="font-size:11.5px; color:var(--kn-text-secondary); margin-top:3px;"><strong>Reference:</strong> ${esc(res.reference)}</div>
+        <div><strong>Interpretation:</strong> ${esc(res.interpretation)}</div>
+        <details style="margin-top:6px; font-size:12px;">
+          <summary style="cursor:pointer; font-weight:700; color:var(--kn-accent);">Formula, Assumptions, Limitations &amp; Reference</summary>
+          <div style="margin-top:4px;"><code>${esc(res.formula)}</code><br>${esc(res.assumptions)} ${esc(res.limitations)}<br><em>Ref:</em> ${esc(res.reference)}</div>
+        </details>
       </div>
     `;
   }
 
   function renderMeasurements() {
+    const cards = [
+      { id: "lvef", title: "A1. LVEF (Biplane Simpson's)", inputs: `<label>LVEDV (mL)<input type="number" id="ecEdv" value="120" min="1" max="600"></label><label>LVESV (mL)<input type="number" id="ecEsv" value="48" min="0" max="599"></label>`, out: "ecOutLvef", btn: "Calculate LVEF" },
+      { id: "lvot", title: "A2. LVOT Stroke Volume & CO/CI", inputs: `<label>LVOT Diam (cm)<input type="number" id="ecLvotD" value="2.1" step="0.1"></label><label>LVOT VTI (cm)<input type="number" id="ecLvotVti" value="20" step="0.5"></label><label>HR (bpm)<input type="number" id="ecHr" value="75"></label><label>BSA (m²)<input type="number" id="ecBsa" value="1.8" step="0.1"></label>`, out: "ecOutLvot", btn: "Calculate SV & CO" },
+      { id: "fsMass", title: "A3. Fractional Shortening & LV Mass", inputs: `<label>LVEDD (mm)<input type="number" id="ecEdd" value="48"></label><label>LVESD (mm)<input type="number" id="ecEsd" value="30"></label><label>IVSd (mm)<input type="number" id="ecIvs" value="10"></label><label>PWd (mm)<input type="number" id="ecPw" value="10"></label>`, out: "ecOutFsMass", btn: "Calculate FS & LV Mass" },
+      { id: "rv", title: "B. Right Ventricular Assessment & RVSP", inputs: `<label>TAPSE (mm)<input type="number" id="ecTapse" value="20"></label><label>RV S' (cm/s)<input type="number" id="ecRvS" value="12" step="0.5"></label><label>TR Vmax (m/s)<input type="number" id="ecTrv" value="2.5" step="0.1"></label><label>Est. RAP (mmHg)<input type="number" id="ecRap" value="5"></label>`, out: "ecOutRv", btn: "Evaluate RV" },
+      { id: "diast", title: "C. Diastolic Function (E/A & E/e')", inputs: `<label>Mitral E (cm/s)<input type="number" id="ecE" value="80"></label><label>Mitral A (cm/s)<input type="number" id="ecA" value="65"></label><label>Septal e' (cm/s)<input type="number" id="ecESep" value="8" step="0.5"></label><label>Lateral e' (cm/s)<input type="number" id="ecELat" value="11" step="0.5"></label>`, out: "ecOutDiast", btn: "Evaluate Diastolic" },
+      { id: "valve", title: "D. Valvular Stenosis (AVA & MVA)", inputs: `<label>LVOT Diam (cm)<input type="number" id="ecAsD" value="2.1" step="0.1"></label><label>LVOT VTI (cm)<input type="number" id="ecAsLvti" value="20"></label><label>AV VTI (cm)<input type="number" id="ecAsAvti" value="95"></label><label>MV PHT (ms)<input type="number" id="ecMvPht" value="160"></label>`, out: "ecOutValve", btn: "Calculate AVA & MVA" },
+      { id: "res", title: "E. Resistance (SVR & PVR)", inputs: `<label>MAP (mmHg)<input type="number" id="ecMap" value="75"></label><label>CVP (mmHg)<input type="number" id="ecCvp" value="8"></label><label>mPAP (mmHg)<input type="number" id="ecMpap" value="22"></label><label>PCWP (mmHg)<input type="number" id="ecPcwp" value="12"></label><label>CO (L/min)<input type="number" id="ecCo" value="5.0" step="0.2"></label>`, out: "ecOutRes", btn: "Calculate SVR & PVR" }
+    ];
     return `
       <section class="eep-hero-banner">
-        <h1>🧮 Echo Measurements &amp; Haemodynamic Calculators</h1>
-        <p>ASE/EACVI-validated calculations. Measured, estimated, and derived parameters are explicitly distinguished. Calculated values never constitute a standalone diagnosis.</p>
+        <h1>🧮 Echo Measurements &amp; Real-Time Calculators</h1>
+        <p>ASE/EACVI-validated formulas. Measured, estimated, and derived values are separated; impossible inputs are rejected immediately.</p>
       </section>
       <div class="eep-dash-grid">
-        <article class="eep-card">
-          <h3>A1. LVEF (Biplane Simpson's)</h3>
-          <div class="eep-calc-inputs">
-            <label>LVEDV (mL)<input type="number" id="ecEdv" value="120" min="1" max="600"></label>
-            <label>LVESV (mL)<input type="number" id="ecEsv" value="48" min="0" max="599"></label>
-          </div>
-          <button type="button" class="eep-btn-primary" data-ec-run="lvef">Calculate LVEF</button>
-          <div id="ecOutLvef"></div>
-        </article>
-
-        <article class="eep-card">
-          <h3>A2. LVOT Stroke Volume &amp; CO/CI</h3>
-          <div class="eep-calc-inputs">
-            <label>LVOT Diam (cm)<input type="number" id="ecLvotD" value="2.1" step="0.1"></label>
-            <label>LVOT VTI (cm)<input type="number" id="ecLvotVti" value="20" step="0.5"></label>
-            <label>HR (bpm)<input type="number" id="ecHr" value="75"></label>
-            <label>BSA (m², opt)<input type="number" id="ecBsa" value="1.8" step="0.1"></label>
-          </div>
-          <button type="button" class="eep-btn-primary" data-ec-run="lvot">Calculate SV &amp; CO</button>
-          <div id="ecOutLvot"></div>
-        </article>
-
-        <article class="eep-card">
-          <h3>A3. Fractional Shortening &amp; LV Mass</h3>
-          <div class="eep-calc-inputs">
-            <label>LVEDD (mm)<input type="number" id="ecEdd" value="48"></label>
-            <label>LVESD (mm)<input type="number" id="ecEsd" value="30"></label>
-            <label>IVSd (mm)<input type="number" id="ecIvs" value="10"></label>
-            <label>PWd (mm)<input type="number" id="ecPw" value="10"></label>
-          </div>
-          <button type="button" class="eep-btn-primary" data-ec-run="fsMass">Calculate FS &amp; LV Mass</button>
-          <div id="ecOutFsMass"></div>
-        </article>
-
-        <article class="eep-card">
-          <h3>B. Right Ventricular Assessment &amp; RVSP</h3>
-          <div class="eep-calc-inputs">
-            <label>TAPSE (mm)<input type="number" id="ecTapse" value="20"></label>
-            <label>RV S' (cm/s)<input type="number" id="ecRvS" value="12" step="0.5"></label>
-            <label>TR Vmax (m/s)<input type="number" id="ecTrv" value="2.5" step="0.1"></label>
-            <label>Est. RAP (mmHg)<input type="number" id="ecRap" value="5"></label>
-          </div>
-          <button type="button" class="eep-btn-primary" data-ec-run="rv">Evaluate RV</button>
-          <div id="ecOutRv"></div>
-        </article>
-
-        <article class="eep-card">
-          <h3>C. Diastolic Function (E/A &amp; E/e')</h3>
-          <div class="eep-calc-inputs">
-            <label>Mitral E (cm/s)<input type="number" id="ecE" value="80"></label>
-            <label>Mitral A (cm/s)<input type="number" id="ecA" value="65"></label>
-            <label>Septal e' (cm/s)<input type="number" id="ecESep" value="8" step="0.5"></label>
-            <label>Lateral e' (cm/s)<input type="number" id="ecELat" value="11" step="0.5"></label>
-          </div>
-          <button type="button" class="eep-btn-primary" data-ec-run="diast">Evaluate Diastolic</button>
-          <div id="ecOutDiast"></div>
-        </article>
-
-        <article class="eep-card">
-          <h3>D. Valvular Stenosis (AVA Continuity &amp; PHT)</h3>
-          <div class="eep-calc-inputs">
-            <label>LVOT Diam (cm)<input type="number" id="ecAsD" value="2.1" step="0.1"></label>
-            <label>LVOT VTI (cm)<input type="number" id="ecAsLvti" value="20"></label>
-            <label>AV VTI (cm)<input type="number" id="ecAsAvti" value="95"></label>
-            <label>MV PHT (ms, opt)<input type="number" id="ecMvPht" value="160"></label>
-          </div>
-          <button type="button" class="eep-btn-primary" data-ec-run="valve">Calculate AVA &amp; MVA</button>
-          <div id="ecOutValve"></div>
-        </article>
-
-        <article class="eep-card">
-          <h3>E. Haemodynamic Resistance (SVR &amp; PVR)</h3>
-          <div class="eep-calc-inputs">
-            <label>MAP (mmHg)<input type="number" id="ecMap" value="75"></label>
-            <label>CVP (mmHg)<input type="number" id="ecCvp" value="8"></label>
-            <label>mPAP (mmHg)<input type="number" id="ecMpap" value="22"></label>
-            <label>PCWP (mmHg)<input type="number" id="ecPcwp" value="12"></label>
-            <label>CO (L/min)<input type="number" id="ecCo" value="5.0" step="0.2"></label>
-          </div>
-          <button type="button" class="eep-btn-primary" data-ec-run="res">Calculate SVR &amp; PVR</button>
-          <div id="ecOutRes"></div>
-        </article>
+        ${cards.map(c => `
+          <article class="eep-card" data-ec-card="${c.id}">
+            <h3>${c.title}</h3>
+            <div class="eep-calc-inputs">${c.inputs}</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="eep-btn-primary" data-ec-run="${c.id}">${c.btn}</button>
+              <button type="button" class="eep-btn-ghost" data-ec-copy="${c.out}">📋 Copy</button>
+              <button type="button" class="eep-btn-ghost" data-ec-reset="${c.id}">↺ Reset</button>
+            </div>
+            <div id="${c.out}"></div>
+          </article>
+        `).join("")}
       </div>
     `;
   }
 
   function renderLungPocus() {
     const L = window.KN_ECHO_DATA.LUNG_DATA;
+    const zones = ["Anterior Upper", "Anterior Lower", "Lateral", "Posterior / PLAPS"];
+    const q = state.search.trim().toLowerCase();
+    const abnormals = L.abnormalFindings.filter(a => !q || (a.name + " " + a.definition).toLowerCase().includes(q));
     return `
       <section class="eep-hero-banner">
-        <h1>🫁 Lung POCUS</h1>
-        <p>Physics, 6/8-zone scanning, normal &amp; abnormal artefacts, and clinical protocols (BLUE, FALLS, ARDS, Pulmonary Oedema, Pneumothorax). Never infer a diagnosis from a single isolated sign.</p>
+        <h1>🫁 Lung POCUS — Interactive Zone &amp; Comparison Explorer</h1>
+        <p>Select a scanning zone or toggle Normal vs. Abnormal appearances. All illustrations are educational schematics.</p>
+        <div class="eep-chip-row" style="margin-top:10px;">
+          ${zones.map(z => `<button type="button" class="eep-nav-tab ${state.activeLungZone === z ? 'is-active' : ''}" data-eep-lzone="${esc(z)}">${esc(z)}</button>`).join("")}
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button type="button" class="eep-btn-${state.lungCompareMode === 'normal' ? 'primary' : 'ghost'}" data-eep-lcomp="normal">Normal A-Profile / Sliding</button>
+          <button type="button" class="eep-btn-${state.lungCompareMode === 'abnormal' ? 'primary' : 'ghost'}" data-eep-lcomp="abnormal">Abnormal B-Lines / PTX / Consolidation</button>
+        </div>
       </section>
-      <h2 style="font-size:17px;">A. Fundamentals &amp; B. Normal Lung Ultrasound</h2>
+      <article class="eep-card" style="margin-bottom:14px;">
+        <div class="eep-card-meta"><span>Zone: ${esc(state.activeLungZone)}</span><span>Comparison Mode: ${esc(state.lungCompareMode.toUpperCase())}</span></div>
+        ${state.lungCompareMode === 'normal'
+          ? `<p><strong>Normal Finding (${esc(state.activeLungZone)}):</strong> Crisp pleural line 0.5 cm below ribs ('Bat sign') with active to-and-fro lung sliding, horizontal A-lines, and M-mode 'Seashore' pattern. Excludes pneumothorax at this point.</p>`
+          : `<p><strong>Abnormal Patterns (${esc(state.activeLungZone)}):</strong> Look for >= 3 vertical B-lines (interstitial syndrome), irregular/thickened pleura (ARDS), absent sliding + A-lines + Lung Point (PTX), or dependent PLAPS consolidation/effusion.</p>`
+        }
+      </article>
       <div class="eep-dash-grid">
-        ${L.fundamentals.map(f => `<article class="eep-card"><h3>${esc(f.title)}</h3><p>${esc(f.body)}</p></article>`).join("")}
-        ${L.normalFindings.map(n => `<article class="eep-card"><div class="eep-card-meta"><span>Normal Sign</span></div><h3>${esc(n.name)}</h3><p>${esc(n.summary)}</p></article>`).join("")}
-      </div>
-      <h2 style="font-size:17px; margin-top:18px;">C. Abnormal Findings</h2>
-      <div class="eep-dash-grid">
-        ${L.abnormalFindings.map(a => `
+        ${abnormals.map(a => `
           <article class="eep-card">
             <h3>${esc(a.name)}</h3>
             ${a.schematicSvg}
             <p><strong>Definition:</strong> ${esc(a.definition)}</p>
-            <p><strong>Appearance:</strong> ${esc(a.appearance)}</p>
             <p><strong>Interpretation:</strong> ${esc(a.interpretation)} (<em>DDx:</em> ${esc(a.differential)})</p>
             <p><strong>Pitfalls:</strong> ${esc(a.pitfalls)}</p>
           </article>
         `).join("")}
+        ${L.protocols.map(p => `<article class="eep-card"><div class="eep-card-meta"><span>Educational Protocol</span></div><h3>${esc(p.name)}</h3><p>${esc(p.context)}</p></article>`).join("")}
       </div>
-      <h2 style="font-size:17px; margin-top:18px;">D. Educational Protocols &amp; Limitations</h2>
-      <div class="eep-dash-grid">
-        ${L.protocols.map(p => `<article class="eep-card"><div class="eep-card-meta"><span>Educational Summary</span></div><h3>${esc(p.name)}</h3><p>${esc(p.context)}</p></article>`).join("")}
-      </div>
+    `;
+  }
+
+  function renderVexusWaveformSVG(vessel) {
+    const labels = {
+      ivc: { title: "IVC Respiratory Variation (Subcostal)", path: "M20 85 L280 85", sub: "Screen for IVC >= 2.0 cm before applying VExUS Doppler!" },
+      hepatic: { title: "Hepatic Vein Doppler (ECG-Gated)", path: "M20 60 L60 60 L80 105 L105 60 L130 85 L160 60 L200 60 L220 35 L250 60", sub: "Normal: S > D below baseline | Severe: S-wave reversal ABOVE baseline" },
+      portal: { title: "Portal Vein Doppler (Hepatopetal)", path: "M20 75 Q70 70 120 75 T220 75 T290 75", sub: "Normal PF < 30% | Severe: Pulsatility Fraction >= 50% (systolic dips)" },
+      intrarenal: { title: "Intrarenal Venous Doppler", path: "M20 90 L290 90", sub: "Normal: Continuous flow | Severe: Diastolic-only monophasic pulses" }
+    };
+    const cfg = labels[vessel] || labels.hepatic;
+    return `
+      <svg viewBox="0 0 320 140" class="eep-svg-schematic" role="img" aria-label="Educational Waveform: ${cfg.title}">
+        <rect x="8" y="8" width="304" height="124" rx="8" fill="rgba(15,23,42,0.94)" stroke="#38bdf8" stroke-width="1.2"/>
+        <line x1="20" y1="60" x2="300" y2="60" stroke="#64748b" stroke-dasharray="4 4"/>
+        <path d="${cfg.path}" fill="none" stroke="#34d399" stroke-width="2.8"/>
+        <text x="160" y="25" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle">${cfg.title}</text>
+        <text x="160" y="122" fill="#cbd5e1" font-size="8.5" text-anchor="middle">${cfg.sub}</text>
+      </svg>
     `;
   }
 
@@ -370,34 +492,37 @@
     const H = window.KN_ECHO_DATA.HAEMODYNAMICS_DATA;
     return `
       <section class="eep-hero-banner">
-        <h1>🌊 Haemodynamics, Venous Doppler &amp; VExUS</h1>
-        <p><strong>Core Principle:</strong> Venous congestion is NOT synonymous with fluid responsiveness. Integrate IVC, Hepatic/Portal/Intrarenal Doppler, and LVOT VTI.</p>
+        <h1>🌊 Haemodynamics &amp; Interactive VExUS Waveform Lab</h1>
+        <p><strong>Core Principle:</strong> Venous congestion is NOT synonymous with fluid responsiveness. Never use VExUS alone to decide fluid administration.</p>
+        <div class="eep-chip-row" style="margin-top:10px;">
+          ${["ivc", "hepatic", "portal", "intrarenal"].map(v => `
+            <button type="button" class="eep-nav-tab ${state.vexusVessel === v ? 'is-active' : ''}" data-eep-vexus="${v}">${v.toUpperCase()} Doppler</button>
+          `).join("")}
+        </div>
       </section>
+      <div class="eep-view-detail-grid" style="margin-bottom:14px;">
+        <article class="eep-card">
+          <h3>Interactive Waveform: ${esc(state.vexusVessel.toUpperCase())}</h3>
+          ${renderVexusWaveformSVG(state.vexusVessel)}
+          <p>${state.vexusVessel === 'ivc' ? esc(H.ivc.thresholds + " " + H.ivc.pitfalls) : esc((H.venousDoppler.find(x => x.id === state.vexusVessel) || {}).abnormal || "")}</p>
+        </article>
+        <article class="eep-card">
+          <h3>Step-by-Step VExUS Interpretation (Step ${state.vexusStep} of 2)</h3>
+          <div class="eep-stepper-box">
+            ${state.vexusStep === 1
+              ? "<strong>Step 1 — Screen IVC:</strong> Measure IVC diameter 1–2 cm distal to hepatic vein. If IVC &lt; 2.0 cm -> <strong>VExUS Grade 0 (No Congestion)</strong>."
+              : "<strong>Step 2 — Grade Venous Doppler (when IVC >= 2.0 cm):</strong> Count severe abnormalities (Hepatic S-reversal, Portal PF >= 50%, Intrarenal diastolic-only): 0 -> Grade 1; 1 -> Grade 2; >= 2 -> Grade 3."}
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="eep-btn-ghost" data-eep-vstep="1">Step 1: IVC</button>
+            <button type="button" class="eep-btn-primary" data-eep-vstep="2">Step 2: Doppler Grading</button>
+          </div>
+          <p style="font-size:12px;"><strong>Confounders:</strong> ${esc(H.vexus.confounders)}</p>
+        </article>
+      </div>
       <div class="eep-dash-grid">
         <article class="eep-card">
-          <h3>A. Subcostal IVC Assessment</h3>
-          <p><strong>Anatomy &amp; Acquisition:</strong> ${esc(H.ivc.anatomy)} ${esc(H.ivc.acquisition)}</p>
-          <p><strong>ASE RAP Thresholds:</strong> ${esc(H.ivc.thresholds)}</p>
-          <p><strong>Spontaneous vs PPV:</strong> ${esc(H.ivc.spontaneousVsPpv)}</p>
-          <p><strong>Pitfalls:</strong> ${esc(H.ivc.pitfalls)}</p>
-        </article>
-        ${H.venousDoppler.map(v => `
-          <article class="eep-card">
-            <h3>B. ${esc(v.name)}</h3>
-            <p><strong>Acquisition:</strong> ${esc(v.acquisition)}</p>
-            <p><strong>Normal:</strong> ${esc(v.normal)}</p>
-            <p><strong>Abnormal:</strong> ${esc(v.abnormal)}</p>
-          </article>
-        `).join("")}
-        <article class="eep-card">
-          <h3>C. VExUS Grading Methodology</h3>
-          <p>${esc(H.vexus.concept)}</p>
-          <ul style="margin:0; padding-left:18px; font-size:13px;">${H.vexus.grading.map(g => `<li>${esc(g)}</li>`).join("")}</ul>
-          <p><strong>Confounders:</strong> ${esc(H.vexus.confounders)}</p>
-          <p style="font-size:11.5px;"><em>Ref: ${esc(H.vexus.reference)}</em></p>
-        </article>
-        <article class="eep-card">
-          <h3>Key Physiological Distinctions</h3>
+          <h3>Physiological Distinctions</h3>
           <ul style="margin:0; padding-left:18px; font-size:13px;">
             ${H.vexus.keyDistinctions.map(k => `<li><strong>${esc(k.term)}:</strong> ${esc(k.def)}</li>`).join("")}
           </ul>
@@ -411,31 +536,27 @@
     const D = window.KN_ECHO_DATA.DIAPHRAGM_DATA;
     return `
       <section class="eep-hero-banner">
-        <h1>🌬️ Diaphragm Ultrasound</h1>
-        <p>${esc(D.anatomy)}</p>
+        <h1>🌬️ Diaphragm Ultrasound — Interactive B-Mode &amp; M-Mode</h1>
+        <p>${esc(D.anatomy)} <em>Simulated educational measurement examples below.</em></p>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button type="button" class="eep-btn-${state.diaphMode === 'mmode' ? 'primary' : 'ghost'}" data-eep-dmode="mmode">M-Mode Excursion</button>
+          <button type="button" class="eep-btn-${state.diaphMode === 'bmode' ? 'primary' : 'ghost'}" data-eep-dmode="bmode">B-Mode ZOA Thickness (DTF)</button>
+        </div>
       </section>
       <div class="eep-dash-grid">
         <article class="eep-card">
-          <h3>Excursion (M-Mode Subcostal)</h3>
-          <p><strong>Probe &amp; Mode:</strong> ${esc(D.excursion.probe)} ${esc(D.excursion.mode)}</p>
-          <p><strong>Normal:</strong> ${esc(D.excursion.normal)}</p>
-          <p><strong>Ventilator Confounder:</strong> ${esc(D.excursion.confounder)}</p>
-        </article>
-        <article class="eep-card">
-          <h3>Thickening Fraction (ZOA Linear)</h3>
-          <p><strong>Probe &amp; Appearance:</strong> ${esc(D.thickeningFraction.probe)} ${esc(D.thickeningFraction.appearance)}</p>
-          <p><strong>Normal:</strong> ${esc(D.thickeningFraction.normal)}</p>
+          <h3>${state.diaphMode === 'mmode' ? "M-Mode Subcostal Excursion" : "B-Mode Zone of Apposition"}</h3>
+          <p>${state.diaphMode === 'mmode' ? esc(D.excursion.probe + " " + D.excursion.confounder) : esc(D.thickeningFraction.probe + " " + D.thickeningFraction.normal)}</p>
           <p><strong>Weaning Limitations:</strong> ${esc(D.weaningLimitations)}</p>
         </article>
         <article class="eep-card">
-          <h3>🧮 Diaphragm Excursion &amp; DTF Calculator</h3>
+          <h3>🧮 Interactive Diaphragm Marker Simulator</h3>
           <div class="eep-calc-inputs">
-            <label>Excursion (cm, SBT)<input type="number" id="ecDiaphExc" value="1.6" step="0.1"></label>
-            <label>T_insp (mm)<input type="number" id="ecDiaphTi" value="3.0" step="0.1"></label>
-            <label>T_exp (mm)<input type="number" id="ecDiaphTe" value="2.2" step="0.1"></label>
+            <label>Excursion (cm, SBT): <span id="ecDiaphExcLbl">1.6</span><input type="range" id="ecDiaphExc" value="1.6" min="0.2" max="4.5" step="0.1" data-ec-live="diaphragm"></label>
+            <label>T_insp (mm): <span id="ecDiaphTiLbl">3.0</span><input type="range" id="ecDiaphTi" value="3.0" min="1.0" max="6.0" step="0.1" data-ec-live="diaphragm"></label>
+            <label>T_exp (mm): <span id="ecDiaphTeLbl">2.2</span><input type="range" id="ecDiaphTe" value="2.2" min="1.0" max="4.5" step="0.1" data-ec-live="diaphragm"></label>
           </div>
-          <button type="button" class="eep-btn-primary" data-ec-run="diaphragm">Calculate Diaphragm Metrics</button>
-          <div id="ecOutDiaph"></div>
+          <div id="ecOutDiaph">${renderCalcResultHTML(window.KN_ECHO_CALC.calcDiaphragmMetrics({ excursionCm: 1.6, tInspMm: 3.0, tExpMm: 2.2 }))}</div>
         </article>
       </div>
     `;
@@ -443,42 +564,51 @@
 
   function renderCases() {
     const cases = window.KN_ECHO_DATA.CASE_LIBRARY;
+    const c = cases[state.activeCaseIdx] || cases[0];
+    const rev = Boolean(state.caseRevealed[c.id]);
+    const done = isCompleted("case:" + c.id);
+    const doneCount = countCompleted(cases.map(x => "case:" + x.id));
+
     return `
       <section class="eep-hero-banner">
-        <h1>🩺 Interactive Clinical Case Library (${cases.length} Educational Cases)</h1>
-        <p>All cases below are fictional educational scenarios paired with illustrative anatomical schematics (not real patient records).</p>
+        <h1>🩺 Interactive Case Library (Case ${state.activeCaseIdx + 1} of ${cases.length} · ${doneCount} Solved)</h1>
+        <p>Fictional educational cases with illustrative anatomical schematics. Step through View → Findings → Interpretation before revealing the explanation.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button type="button" class="eep-btn-ghost" data-eep-cnav="-1" ${state.activeCaseIdx === 0 ? 'disabled' : ''}>← Prev Case</button>
+          <button type="button" class="eep-btn-ghost" data-eep-cnav="1" ${state.activeCaseIdx >= cases.length - 1 ? 'disabled' : ''}>Next Case →</button>
+          <select id="eepCaseSelect" style="padding:7px 10px; border-radius:9px; border:1px solid var(--kn-border); background:var(--kn-surface); color:var(--kn-text-primary); font-weight:700;">
+            ${cases.map((cs, i) => `<option value="${i}" ${i === state.activeCaseIdx ? 'selected' : ''}>Case ${i + 1}: ${esc(cs.title)}</option>`).join("")}
+          </select>
+        </div>
       </section>
-      <div class="eep-dash-grid">
-        ${cases.map(c => {
-          const rev = Boolean(state.caseRevealed[c.id]);
-          const done = isCompleted("case:" + c.id);
-          return `
-            <article class="eep-card">
-              <div class="eep-card-meta"><span>${esc(c.label)}</span><span class="eep-evidence-tag">${done ? "✓ Completed" : "Interactive Case"}</span></div>
-              <h3>${esc(c.title)}</h3>
-              <p><strong>Presentation:</strong> ${esc(c.presentation)}</p>
-              <p><strong>Exam &amp; Vitals:</strong> ${esc(c.exam)} | ${esc(c.haemodynamics)}</p>
-              ${c.schematicSvg}
-              <p><strong>Questions:</strong> 1) Identify view 2) Identify findings 3) Interpret &amp; correlate</p>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="eep-btn-primary" data-eep-case-reveal="${esc(c.id)}">${rev ? "Hide Answer" : "Reveal Answer & Explanation"}</button>
-                <button type="button" class="eep-btn-ghost" data-eep-complete="case:${esc(c.id)}">${done ? "✓ Completed" : "Mark Solved"}</button>
-              </div>
-              ${rev ? `
-                <div class="eep-calc-result is-good" style="margin-top:6px;">
-                  <div><strong>View:</strong> ${esc(c.qView)}</div>
-                  <div><strong>Findings:</strong> ${esc(c.qFindings)}</div>
-                  <div><strong>Interpretation:</strong> ${esc(c.qInterpret)}</div>
-                  <div style="margin-top:4px;"><strong>Explanation:</strong> ${esc(c.explanation)}</div>
-                  <div><strong>Clinical Correlation:</strong> ${esc(c.correlation)}</div>
-                  <div><strong>Pitfalls:</strong> ${esc(c.pitfalls)}</div>
-                  <div style="font-size:11.5px;"><strong>Ref:</strong> ${esc((c.references || []).join("; "))}</div>
-                </div>
-              ` : ""}
-            </article>
-          `;
-        }).join("")}
-      </div>
+      <article class="eep-card">
+        <div class="eep-card-meta"><span>${esc(c.label)}</span><span class="eep-evidence-tag">${done ? "✓ Completed" : "In Progress"}</span></div>
+        <h2 style="margin:0;">${esc(c.title)}</h2>
+        <p><strong>Step 1 — Presentation:</strong> ${esc(c.presentation)} (${esc(c.history)})</p>
+        <p><strong>Exam &amp; Haemodynamics:</strong> ${esc(c.exam)} | ${esc(c.haemodynamics)}</p>
+        ${c.schematicSvg}
+        <div class="eep-stepper-box">
+          <strong>Steps 2–4 Assessment Prompts:</strong><br>
+          • Identify best ultrasound window/view.<br>
+          • Identify key abnormal findings.<br>
+          • Interpret haemodynamic / pulmonary pathophysiology.
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="eep-btn-primary" data-eep-case-reveal="${esc(c.id)}">${rev ? "Hide Explanation" : "Step 5–7: Reveal Answer & Explanation"}</button>
+          <button type="button" class="eep-btn-ghost" data-eep-complete="case:${esc(c.id)}">${done ? "✓ Completed" : "Mark Case Completed"}</button>
+        </div>
+        ${rev ? `
+          <div class="eep-calc-result is-good" style="margin-top:8px;">
+            <div><strong>View:</strong> ${esc(c.qView)}</div>
+            <div><strong>Findings:</strong> ${esc(c.qFindings)}</div>
+            <div><strong>Interpretation:</strong> ${esc(c.qInterpret)}</div>
+            <div style="margin-top:4px;"><strong>Explanation:</strong> ${esc(c.explanation)}</div>
+            <div><strong>Clinical Correlation:</strong> ${esc(c.correlation)}</div>
+            <div><strong>Pitfalls:</strong> ${esc(c.pitfalls)}</div>
+            <div style="font-size:11.5px;"><strong>References:</strong> ${esc((c.references || []).join("; "))}</div>
+          </div>
+        ` : ""}
+      </article>
     `;
   }
 
@@ -487,34 +617,60 @@
     const filteredQ = D.LEARNING_QUIZZES.filter(q => state.quizFilter === "All" || q.level === state.quizFilter);
     const activeProbe = D.PROBE_POSITIONS.find(p => p.id === state.activeProbeId) || D.PROBE_POSITIONS[0];
     const targetView = D.CARDIAC_VIEWS.find(v => v.id === activeProbe.viewId) || D.CARDIAC_VIEWS[0];
+    const badges = getUnlockedBadges();
+    const score = Object.keys(state.quizAnswers).filter(qid => {
+      const q = D.LEARNING_QUIZZES.find(x => x.id === qid);
+      return q && state.quizAnswers[qid] === q.ans;
+    }).length;
 
     return `
       <section class="eep-hero-banner">
-        <h1>🎓 Learning Lab &amp; 2D Probe Simulator</h1>
-        <p>Progressive echocardiography drills (Beginner / Intermediate / Advanced) and lightweight 2D chest probe simulation (Educational Simulation — Not Diagnostic Imaging).</p>
+        <h1>🎓 Learning Lab &amp; Interactive 2D Probe Simulator</h1>
+        <p>Track authentic learning badges, quiz accuracy (${score}/${Object.keys(state.quizAnswers).length} correct), and explore probe placement.</p>
+        <div class="eep-chip-row" style="margin-top:10px;">
+          ${badges.map(b => `<span class="${b.unlocked ? 'eep-badge-unlocked' : 'eep-badge-locked'}">${esc(b.label)}</span>`).join("")}
+        </div>
       </section>
 
       <article class="eep-card" style="margin-bottom:16px;">
-        <div class="eep-card-meta"><span>🧭 Probe Lab (Interactive 2D Chest Simulator)</span><span class="eep-evidence-tag">Educational Simulation</span></div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="eep-card-meta"><span>🧭 Probe Lab — Interactive 2D Chest Simulator</span><span class="eep-evidence-tag">Educational Simulation – Not Diagnostic Imaging</span></div>
+        <div class="eep-chip-row">
           ${D.PROBE_POSITIONS.map(p => `
             <button type="button" class="eep-nav-tab ${p.id === activeProbe.id ? 'is-active' : ''}" data-eep-probe="${esc(p.id)}">${esc(p.label)}</button>
           `).join("")}
+          <button type="button" class="eep-btn-ghost" data-eep-probe-reset="1">↺ Reset Position</button>
+        </div>
+        <div class="eep-calc-inputs" style="margin-top:6px;">
+          <label>Marker Direction
+            <select id="eepProbeMarkerSel">
+              <option value="Right Shoulder (10–11 o'clock)" ${state.probeMarker.includes('Right') ? 'selected' : ''}>Right Shoulder (10–11 o'clock)</option>
+              <option value="Left Shoulder (1–2 o'clock)" ${state.probeMarker.includes('Left Shoulder') ? 'selected' : ''}>Left Shoulder (1–2 o'clock)</option>
+              <option value="Left Axilla (3 o'clock)" ${state.probeMarker.includes('Axilla') ? 'selected' : ''}>Left Axilla (3 o'clock)</option>
+              <option value="Head (12 o'clock)" ${state.probeMarker.includes('Head') ? 'selected' : ''}>Head (12 o'clock)</option>
+            </select>
+          </label>
+          <label>Probe Angulation
+            <select id="eepProbeTiltSel">
+              <option value="Neutral / Perpendicular" ${state.probeTilt.includes('Neutral') ? 'selected' : ''}>Neutral / Perpendicular</option>
+              <option value="Anterior / Base Tilt" ${state.probeTilt.includes('Base') ? 'selected' : ''}>Anterior / Base Tilt</option>
+              <option value="Inferior / Apical Fan" ${state.probeTilt.includes('Apical') ? 'selected' : ''}>Inferior / Apical Fan</option>
+            </select>
+          </label>
         </div>
         <div class="eep-view-detail-grid">
           <div class="eep-field-box">
-            <strong>Probe Placement &amp; Indicator</strong>
-            Position: ${esc(activeProbe.label)}<br>
-            Marker Direction: ${esc(activeProbe.marker)}<br>
-            Angulation / Fanning: ${esc(activeProbe.tilt)}<br>
-            Key Yield: ${esc(activeProbe.hint)}<br>
-            <em>Landmarks:</em> ${esc(targetView.structures)}
+            <strong>2D Chest Acoustic Window: ${esc(activeProbe.label)}</strong>
+            Marker: ${esc(state.probeMarker)}<br>
+            Angulation: ${esc(state.probeTilt)}<br>
+            Corresponding View: <strong>${esc(targetView.name)}</strong><br>
+            Acquisition Guidance: ${esc(activeProbe.hint)}<br>
+            Expected Structures: ${esc(targetView.structures)}
           </div>
           <div class="eep-field-box">${targetView.schematicSvg}</div>
         </div>
       </article>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+      <div class="eep-chip-row" style="margin-bottom:12px;">
         ${["All", "Beginner", "Intermediate", "Advanced"].map(lvl => `
           <button type="button" class="eep-nav-tab ${state.quizFilter === lvl ? 'is-active' : ''}" data-eep-qfilter="${lvl}">${lvl}</button>
         `).join("")}
@@ -546,6 +702,38 @@
     `;
   }
 
+  function runCalc(kind, logUsage) {
+    const C = window.KN_ECHO_CALC;
+    if (!C) return;
+    const val = id => document.getElementById(id)?.value;
+    if (logUsage) recordMeasurementUsed();
+    if (kind === "lvef") {
+      document.getElementById("ecOutLvef").innerHTML = renderCalcResultHTML(C.calcLVEFSimpson(val("ecEdv"), val("ecEsv")), true);
+    } else if (kind === "lvot") {
+      document.getElementById("ecOutLvot").innerHTML = renderCalcResultHTML(C.calcLVOTStrokeVolumeAndCO(val("ecLvotD"), val("ecLvotVti"), val("ecHr"), val("ecBsa")));
+    } else if (kind === "fsMass") {
+      const fs = C.calcFractionalShortening(val("ecEdd"), val("ecEsd"));
+      const ms = C.calcLVMass(val("ecEdd"), val("ecIvs"), val("ecPw"), val("ecBsa"));
+      document.getElementById("ecOutFsMass").innerHTML = renderCalcResultHTML(fs) + renderCalcResultHTML(ms);
+    } else if (kind === "rv") {
+      document.getElementById("ecOutRv").innerHTML = renderCalcResultHTML(C.calcRVAssessment({ tapseMm: val("ecTapse"), rvSPrimeCmS: val("ecRvS"), trVelMs: val("ecTrv"), rapMmHg: val("ecRap") }));
+    } else if (kind === "diast") {
+      document.getElementById("ecOutDiast").innerHTML = renderCalcResultHTML(C.calcDiastolicFunction({ eVelCmS: val("ecE"), aVelCmS: val("ecA"), ePrimeSeptalCmS: val("ecESep"), ePrimeLateralCmS: val("ecELat") }));
+    } else if (kind === "valve") {
+      const asRes = C.calcAorticStenosis({ lvotDiamCm: val("ecAsD"), lvotVtiCm: val("ecAsLvti"), avVtiCm: val("ecAsAvti") });
+      const mvRes = val("ecMvPht") ? C.calcMitralValveAreaPHT(val("ecMvPht")) : null;
+      document.getElementById("ecOutValve").innerHTML = renderCalcResultHTML(asRes) + (mvRes ? renderCalcResultHTML(mvRes) : "");
+    } else if (kind === "res") {
+      document.getElementById("ecOutRes").innerHTML = renderCalcResultHTML(C.calcVascularResistance({ mapMmHg: val("ecMap"), cvpMmHg: val("ecCvp"), mpapMmHg: val("ecMpap"), pcwpMmHg: val("ecPcwp"), coLMin: val("ecCo") }));
+    } else if (kind === "diaphragm") {
+      const exc = val("ecDiaphExc"), ti = val("ecDiaphTi"), te = val("ecDiaphTe");
+      const l1 = document.getElementById("ecDiaphExcLbl"); if (l1) l1.textContent = exc;
+      const l2 = document.getElementById("ecDiaphTiLbl"); if (l2) l2.textContent = ti;
+      const l3 = document.getElementById("ecDiaphTeLbl"); if (l3) l3.textContent = te;
+      document.getElementById("ecOutDiaph").innerHTML = renderCalcResultHTML(C.calcDiaphragmMetrics({ excursionCm: exc, tInspMm: ti, tExpMm: te }));
+    }
+  }
+
   function render() {
     const stage = document.getElementById("eepMainStage");
     if (!stage) return;
@@ -554,22 +742,60 @@
       btn.classList.toggle("is-active", btn.getAttribute("data-eep-tab") === state.tab);
     });
 
-    if (state.tab === "dashboard") stage.innerHTML = renderDashboard();
-    else if (state.tab === "cardiac") stage.innerHTML = renderCardiacEchoLab();
-    else if (state.tab === "measurements") stage.innerHTML = renderMeasurements();
-    else if (state.tab === "lung") stage.innerHTML = renderLungPocus();
-    else if (state.tab === "haemodynamics") stage.innerHTML = renderHaemodynamics();
-    else if (state.tab === "diaphragm") stage.innerHTML = renderDiaphragm();
-    else if (state.tab === "cases") stage.innerHTML = renderCases();
-    else if (state.tab === "learning") stage.innerHTML = renderLearningAndProbeLab();
+    let bodyHTML = "";
+    if (state.tab === "dashboard") bodyHTML = renderDashboard();
+    else if (state.tab === "cardiac") bodyHTML = renderCardiacEchoLab();
+    else if (state.tab === "measurements") bodyHTML = renderMeasurements();
+    else if (state.tab === "lung") bodyHTML = renderLungPocus();
+    else if (state.tab === "haemodynamics") bodyHTML = renderHaemodynamics();
+    else if (state.tab === "diaphragm") bodyHTML = renderDiaphragm();
+    else if (state.tab === "cases") bodyHTML = renderCases();
+    else if (state.tab === "learning") bodyHTML = renderLearningAndProbeLab();
+
+    stage.innerHTML = renderBreadcrumbBar() + bodyHTML;
   }
 
   function bindEvents() {
+    document.addEventListener("input", (e) => {
+      if (e.target && e.target.id === "eepQuickSearchInput") {
+        state.search = e.target.value || "";
+        const pos = e.target.selectionStart;
+        render();
+        const re = document.getElementById("eepQuickSearchInput");
+        if (re) { re.focus(); try { re.setSelectionRange(pos, pos); } catch (_) {} }
+        return;
+      }
+      const liveKind = e.target.getAttribute && e.target.getAttribute("data-ec-live");
+      if (liveKind) { runCalc(liveKind, false); return; }
+      const card = e.target.closest && e.target.closest("[data-ec-card]");
+      if (card) { runCalc(card.getAttribute("data-ec-card"), false); }
+    });
+
+    document.addEventListener("change", (e) => {
+      if (e.target && e.target.id === "eepCaseSelect") {
+        state.activeCaseIdx = Number(e.target.value) || 0;
+        render();
+      } else if (e.target && e.target.id === "eepProbeMarkerSel") {
+        state.probeMarker = e.target.value;
+        render();
+      } else if (e.target && e.target.id === "eepProbeTiltSel") {
+        state.probeTilt = e.target.value;
+        render();
+      }
+    });
+
     document.addEventListener("click", (e) => {
+      const anat = e.target.closest("[data-anat-label]");
+      if (anat) {
+        state.anatNote = `${anat.getAttribute("data-anat-label")}: ${anat.getAttribute("data-anat-desc")}`;
+        const tip = document.getElementById("eepAnatTooltip");
+        if (tip) tip.textContent = state.anatNote;
+        return;
+      }
       const tabBtn = e.target.closest("[data-eep-tab]");
       if (tabBtn) {
         state.tab = tabBtn.getAttribute("data-eep-tab") || "dashboard";
-        state.activeViewId = "";
+        recordActivity("module", state.tab, state.tab.toUpperCase());
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
@@ -577,20 +803,48 @@
       const viewBtn = e.target.closest("[data-eep-view]");
       if (viewBtn) {
         state.activeViewId = viewBtn.getAttribute("data-eep-view");
+        state.acqStep = 0;
+        state.anatNote = "";
+        recordActivity("view", state.activeViewId, state.activeViewId.toUpperCase());
         render();
         return;
       }
-      if (e.target.closest("[data-eep-back-views]")) {
-        state.activeViewId = "";
+      if (e.target.closest("[data-eep-prev-view]") || e.target.closest("[data-eep-next-view]")) {
+        const list = window.KN_ECHO_DATA.CARDIAC_VIEWS;
+        const idx = list.findIndex(v => v.id === state.activeViewId);
+        const dir = e.target.closest("[data-eep-next-view]") ? 1 : -1;
+        const nextIdx = (idx + dir + list.length) % list.length;
+        state.activeViewId = list[nextIdx].id;
+        state.acqStep = 0;
+        state.anatNote = "";
+        render();
+        return;
+      }
+      const acqBtn = e.target.closest("[data-eep-acq]");
+      if (acqBtn) {
+        state.acqStep = Math.max(0, Math.min(5, state.acqStep + Number(acqBtn.getAttribute("data-eep-acq"))));
+        render();
+        return;
+      }
+      const lZone = e.target.closest("[data-eep-lzone]");
+      if (lZone) { state.activeLungZone = lZone.getAttribute("data-eep-lzone"); render(); return; }
+      const lComp = e.target.closest("[data-eep-lcomp]");
+      if (lComp) { state.lungCompareMode = lComp.getAttribute("data-eep-lcomp"); render(); return; }
+      const vxBtn = e.target.closest("[data-eep-vexus]");
+      if (vxBtn) { state.vexusVessel = vxBtn.getAttribute("data-eep-vexus"); render(); return; }
+      const vxStep = e.target.closest("[data-eep-vstep]");
+      if (vxStep) { state.vexusStep = Number(vxStep.getAttribute("data-eep-vstep")); render(); return; }
+      const dMode = e.target.closest("[data-eep-dmode]");
+      if (dMode) { state.diaphMode = dMode.getAttribute("data-eep-dmode"); render(); return; }
+      const cNav = e.target.closest("[data-eep-cnav]");
+      if (cNav) {
+        const cases = window.KN_ECHO_DATA.CASE_LIBRARY;
+        state.activeCaseIdx = Math.max(0, Math.min(cases.length - 1, state.activeCaseIdx + Number(cNav.getAttribute("data-eep-cnav"))));
         render();
         return;
       }
       const compBtn = e.target.closest("[data-eep-complete]");
-      if (compBtn) {
-        markCompleted(compBtn.getAttribute("data-eep-complete"));
-        render();
-        return;
-      }
+      if (compBtn) { markCompleted(compBtn.getAttribute("data-eep-complete")); render(); return; }
       const caseRev = e.target.closest("[data-eep-case-reveal]");
       if (caseRev) {
         const cid = caseRev.getAttribute("data-eep-case-reveal");
@@ -599,50 +853,43 @@
         return;
       }
       const qFilter = e.target.closest("[data-eep-qfilter]");
-      if (qFilter) {
-        state.quizFilter = qFilter.getAttribute("data-eep-qfilter");
-        render();
-        return;
-      }
+      if (qFilter) { state.quizFilter = qFilter.getAttribute("data-eep-qfilter"); render(); return; }
       const qPick = e.target.closest("[data-eep-quiz]");
-      if (qPick) {
-        state.quizAnswers[qPick.getAttribute("data-eep-quiz")] = Number(qPick.getAttribute("data-eep-qopt"));
-        render();
-        return;
-      }
+      if (qPick) { state.quizAnswers[qPick.getAttribute("data-eep-quiz")] = Number(qPick.getAttribute("data-eep-qopt")); render(); return; }
       const probeBtn = e.target.closest("[data-eep-probe]");
       if (probeBtn) {
         state.activeProbeId = probeBtn.getAttribute("data-eep-probe");
+        const pObj = window.KN_ECHO_DATA.PROBE_POSITIONS.find(p => p.id === state.activeProbeId);
+        if (pObj) state.probeMarker = pObj.marker;
         render();
         return;
       }
-      const calcBtn = e.target.closest("[data-ec-run]");
-      if (calcBtn && window.KN_ECHO_CALC) {
-        const C = window.KN_ECHO_CALC;
-        const kind = calcBtn.getAttribute("data-ec-run");
-        const val = id => document.getElementById(id)?.value;
-        if (kind === "lvef") {
-          document.getElementById("ecOutLvef").innerHTML = renderCalcResultHTML(C.calcLVEFSimpson(val("ecEdv"), val("ecEsv")));
-        } else if (kind === "lvot") {
-          document.getElementById("ecOutLvot").innerHTML = renderCalcResultHTML(C.calcLVOTStrokeVolumeAndCO(val("ecLvotD"), val("ecLvotVti"), val("ecHr"), val("ecBsa")));
-        } else if (kind === "fsMass") {
-          const fs = C.calcFractionalShortening(val("ecEdd"), val("ecEsd"));
-          const ms = C.calcLVMass(val("ecEdd"), val("ecIvs"), val("ecPw"), val("ecBsa"));
-          document.getElementById("ecOutFsMass").innerHTML = renderCalcResultHTML(fs) + renderCalcResultHTML(ms);
-        } else if (kind === "rv") {
-          document.getElementById("ecOutRv").innerHTML = renderCalcResultHTML(C.calcRVAssessment({ tapseMm: val("ecTapse"), rvSPrimeCmS: val("ecRvS"), trVelMs: val("ecTrv"), rapMmHg: val("ecRap") }));
-        } else if (kind === "diast") {
-          document.getElementById("ecOutDiast").innerHTML = renderCalcResultHTML(C.calcDiastolicFunction({ eVelCmS: val("ecE"), aVelCmS: val("ecA"), ePrimeSeptalCmS: val("ecESep"), ePrimeLateralCmS: val("ecELat") }));
-        } else if (kind === "valve") {
-          const asRes = C.calcAorticStenosis({ lvotDiamCm: val("ecAsD"), lvotVtiCm: val("ecAsLvti"), avVtiCm: val("ecAsAvti") });
-          const mvRes = val("ecMvPht") ? C.calcMitralValveAreaPHT(val("ecMvPht")) : null;
-          document.getElementById("ecOutValve").innerHTML = renderCalcResultHTML(asRes) + (mvRes ? renderCalcResultHTML(mvRes) : "");
-        } else if (kind === "res") {
-          document.getElementById("ecOutRes").innerHTML = renderCalcResultHTML(C.calcVascularResistance({ mapMmHg: val("ecMap"), cvpMmHg: val("ecCvp"), mpapMmHg: val("ecMpap"), pcwpMmHg: val("ecPcwp"), coLMin: val("ecCo") }));
-        } else if (kind === "diaphragm") {
-          document.getElementById("ecOutDiaph").innerHTML = renderCalcResultHTML(C.calcDiaphragmMetrics({ excursionCm: val("ecDiaphExc"), tInspMm: val("ecDiaphTi"), tExpMm: val("ecDiaphTe") }));
-        }
+      if (e.target.closest("[data-eep-probe-reset]")) {
+        state.activeProbeId = "plax";
+        state.probeMarker = "Right Shoulder (10–11 o'clock)";
+        state.probeTilt = "Neutral / Perpendicular";
+        render();
+        return;
       }
+      const copyBtn = e.target.closest("[data-ec-copy]");
+      if (copyBtn) {
+        const outEl = document.getElementById(copyBtn.getAttribute("data-ec-copy"));
+        if (outEl && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(outEl.textContent.replace(/\s+/g, " ").trim()).catch(() => {});
+        }
+        return;
+      }
+      const resetBtn = e.target.closest("[data-ec-reset]");
+      if (resetBtn) {
+        const card = document.querySelector(`[data-ec-card="${resetBtn.getAttribute("data-ec-reset")}"]`);
+        if (card) {
+          card.querySelectorAll("input").forEach(inp => { inp.value = inp.defaultValue || ""; });
+          runCalc(resetBtn.getAttribute("data-ec-reset"), false);
+        }
+        return;
+      }
+      const calcBtn = e.target.closest("[data-ec-run]");
+      if (calcBtn) { runCalc(calcBtn.getAttribute("data-ec-run"), true); }
     });
   }
 
