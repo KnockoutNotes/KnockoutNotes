@@ -331,6 +331,9 @@
     if (na === null || cl === null || hco3 === null) {
       return { error: "Please enter Sodium, Chloride, and Bicarbonate." };
     }
+    if (na <= 0 || cl <= 0 || hco3 <= 0) {
+      return { error: "Serum Sodium, Chloride, and Bicarbonate must be positive physiological values." };
+    }
 
     // Standard uncorrected AG = Na - (Cl + HCO3)
     const ag = round(na - (cl + hco3), 1);
@@ -434,6 +437,9 @@
 
     if (na === null || cl === null || hco3 === null) {
       return { error: "Please enter Sodium, Chloride, and Bicarbonate." };
+    }
+    if (na <= 0 || cl <= 0 || hco3 <= 0) {
+      return { error: "Serum Sodium, Chloride, and Bicarbonate must be positive physiological values." };
     }
 
     const ag = round(na - (cl + hco3), 1);

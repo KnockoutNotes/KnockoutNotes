@@ -42,7 +42,7 @@ const calcChecks = [
   ['3. DASI', () => { const r = C.calculateDASI(['q1', 'q2']); assert.ok(r.dasiScore > 0 && r.estimatedMETs > 0); }],
   ['4. STOP-Bang', () => { assert.strictEqual(C.calculateStopBang({ snoring: true, tired: true, observed: true, pressure: true, bmi35: true, age50: true, neck: true, male: true }).score, 8); }],
   ['5. Cockcroft-Gault', () => { const r = C.calculateCockcroftGault({ age: 50, weight: 70, sCr: 1.0, sex: 'male' }); assert.ok(Math.abs(r.crCl - 87.5) <= 1, 'got ' + JSON.stringify(r)); assert.ok(C.calculateCockcroftGault({ age: -5, weight: 70, sCr: 1.0, sex: 'male' }).error); }],
-  ['6. Anion Gap', () => { assert.strictEqual(C.calculateAnionGap({ na: 140, cl: 100, hco3: 24, albumin: 4.0 }).ag, 16); }],
+  ['6. Anion Gap', () => { assert.strictEqual(C.calculateAnionGap({ na: 140, cl: 100, hco3: 24, albumin: 4.0 }).ag, 16); assert.ok(C.calculateAnionGap({ na: -10, cl: 100, hco3: 24 }).error, 'Negative electrolytes rejected'); }],
   ['7. Winters', () => { assert.strictEqual(C.calculateWinters(12, 26).centerPaco2, 26); }],
   ['8. Delta Gap', () => { assert.strictEqual(C.calculateDeltaGap({ na: 140, cl: 100, hco3: 12 }).deltaRatio, 1.33); }],
   ['9. Parkland', () => { assert.strictEqual(C.calculateParkland(70, 40, 0, 0).total24h, 11200); }],

@@ -2601,23 +2601,33 @@
         { id: "sec-complications", title: "17–18. Adverse Effects, Interactions, Monitoring & Safety Warnings", text: item.complications }
       ];
 
+      const isVasopressin = /vasopressin/i.test(item.name || "");
+      const defaultUnit = isVasopressin ? "units/min" : (/propofol|dexmedetomidine/i.test(item.name || "") ? "mcg/kg/h" : "mcg/kg/min");
       const infusionCalcHTML = `
-        <div class="ron-card ron-notes-card" id="sec-infusion-calc">
+        <div class="ron-card ron-notes-card" id="sec-infusion-calc" data-drug-id="${esc(item.id)}" data-drug-name="${esc(item.name)}">
           <div class="ron-card-header">
             <h3 class="ron-card-title" style="text-transform:uppercase; font-size:15px; letter-spacing:0.04em; color:var(--ron-accent); margin:0;">
-              🧮 Infusion, Dilution &amp; Weight-Based Dose Validator
+              🧮 Maintenance Infusion &amp; Dilution Validator
             </h3>
           </div>
           <p style="font-size:12.5px; color:var(--ron-text-muted); margin:6px 0 12px;">
-            Formula: Rate (mL/h) = [Dose (mcg/kg/min) × Weight (kg) × 60] ÷ Concentration (mcg/mL). Verify drug units &amp; institutional protocol before administration.
+            <strong>Maintenance Continuous Infusion Only</strong> (do not use for bolus/loading doses). Supports explicit unit conversion between <code>mcg/kg/min</code>, <code>mcg/kg/h</code>, <code>mg/kg/h</code>, and <code>units/min</code>. Always cross-check drug-specific reference limits and institutional smart-pump libraries.
           </p>
           <div class="kn-drug-calc-grid">
-            <label>Weight (kg)<input type="number" id="knDrugCalcWt" value="70" min="1" max="300" step="0.5"></label>
-            <label>Drug Mass (mg)<input type="number" id="knDrugCalcMg" value="4" min="0.01" step="0.1"></label>
-            <label>Diluent Volume (mL)<input type="number" id="knDrugCalcMl" value="50" min="1" max="1000" step="1"></label>
-            <label>Target Dose (mcg/kg/min)<input type="number" id="knDrugCalcDose" value="0.05" min="0.001" step="0.01"></label>
+            <label>Weight (kg)<input type="number" id="knDrugCalcWt" value="70" min="1" max="350" step="0.5"></label>
+            <label>${isVasopressin ? 'Total Drug (units)' : 'Total Drug Mass (mg)'}<input type="number" id="knDrugCalcMg" value="${isVasopressin ? '20' : '4'}" min="0.01" step="0.1"></label>
+            <label>Diluent Volume (mL)<input type="number" id="knDrugCalcMl" value="${isVasopressin ? '20' : '50'}" min="1" max="2000" step="1"></label>
+            <label>Target Maintenance Dose<input type="number" id="knDrugCalcDose" value="${isVasopressin ? '0.03' : (defaultUnit === 'mcg/kg/h' ? '0.5' : '0.05')}" min="0.001" step="0.01"></label>
+            <label>Dose Unit
+              <select id="knDrugCalcUnit">
+                <option value="mcg/kg/min" ${defaultUnit === 'mcg/kg/min' ? 'selected' : ''}>mcg/kg/min</option>
+                <option value="mcg/kg/h" ${defaultUnit === 'mcg/kg/h' ? 'selected' : ''}>mcg/kg/h</option>
+                <option value="mg/kg/h" ${defaultUnit === 'mg/kg/h' ? 'selected' : ''}>mg/kg/h</option>
+                <option value="units/min" ${defaultUnit === 'units/min' ? 'selected' : ''}>units/min (Vasopressin)</option>
+              </select>
+            </label>
           </div>
-          <button type="button" class="kn-drug-calc-btn" data-kn-drug-calc="run">Calculate Infusion Rate</button>
+          <button type="button" class="kn-drug-calc-btn" data-kn-drug-calc="run">Calculate Maintenance Rate</button>
           <div id="knDrugCalcOut" class="kn-drug-calc-out" aria-live="polite"></div>
         </div>
       `;
@@ -3786,26 +3796,79 @@ function renderTopicsModal() {
       return;
     }
 
-    // 0b4. Inline Drug Infusion & Dilution Calculator with Validation
+    // 0b4. Inline Drug Maintenance Infusion & Dilution Validator
     if (e.target.closest("[data-kn-drug-calc='run']")) {
       e.preventDefault();
+      const wrap = document.getElementById("sec-infusion-calc");
+      const drugName = (wrap?.getAttribute("data-drug-name") || "").toLowerCase();
       const wt = parseFloat(document.getElementById("knDrugCalcWt")?.value || "");
-      const mg = parseFloat(document.getElementById("knDrugCalcMg")?.value || "");
+      const amt = parseFloat(document.getElementById("knDrugCalcMg")?.value || "");
       const ml = parseFloat(document.getElementById("knDrugCalcMl")?.value || "");
       const dose = parseFloat(document.getElementById("knDrugCalcDose")?.value || "");
+      const unit = document.getElementById("knDrugCalcUnit")?.value || "mcg/kg/min";
       const out = document.getElementById("knDrugCalcOut");
       if (!out) return;
-      if (!(wt > 0 && wt <= 350) || !(mg > 0) || !(ml > 0 && ml <= 2000) || !(dose > 0)) {
-        out.innerHTML = '<span style="color:#dc2626; font-weight:700;">⚠ Invalid input: weight (1–350 kg), drug mass (>0 mg), diluent volume (1–2000 mL), and dose (>0) must all be positive numbers.</span>';
+
+      if (!(wt > 0 && wt <= 350) || !(amt > 0) || !(ml > 0 && ml <= 2000) || !(dose > 0)) {
+        out.innerHTML = '<span style="color:#dc2626; font-weight:700;">⚠ Invalid input: weight (1–350 kg), drug amount (>0), diluent volume (1–2000 mL), and maintenance dose (>0) must be positive numbers.</span>';
         return;
       }
-      const concMcgMl = (mg * 1000) / ml;
-      const rateMlHr = (dose * wt * 60) / concMcgMl;
+
+      const isVaso = /vasopressin/.test(drugName);
+      if (isVaso && unit !== "units/min") {
+        out.innerHTML = '<span style="color:#dc2626; font-weight:700;">⚠ Unit Error: Vasopressin is dosed strictly in units/min (typical adjunct 0.01–0.04 units/min), never mcg or mg mass units.</span>';
+        return;
+      }
+      if (!isVaso && unit === "units/min") {
+        out.innerHTML = '<span style="color:#dc2626; font-weight:700;">⚠ Unit Error: units/min applies to unit-dosed agents (e.g. Vasopressin), not mass-dosed drugs.</span>';
+        return;
+      }
+
+      let concDisplay = "";
+      let rateMlHr = 0;
+      let deliveredDisplay = "";
+      if (unit === "units/min") {
+        const concUnitsMl = amt / ml;
+        rateMlHr = (dose * 60) / concUnitsMl;
+        concDisplay = `${concUnitsMl.toFixed(2)} units/mL`;
+        deliveredDisplay = `${(dose * 60).toFixed(2)} units/h`;
+      } else {
+        const concMcgMl = (amt * 1000) / ml;
+        concDisplay = `${concMcgMl.toFixed(1)} mcg/mL (${(amt / ml).toFixed(3)} mg/mL)`;
+        if (unit === "mcg/kg/min") {
+          rateMlHr = (dose * wt * 60) / concMcgMl;
+          deliveredDisplay = `${(dose * wt).toFixed(2)} mcg/min`;
+        } else if (unit === "mcg/kg/h") {
+          rateMlHr = (dose * wt) / concMcgMl;
+          deliveredDisplay = `${(dose * wt).toFixed(2)} mcg/h`;
+        } else {
+          // mg/kg/h
+          rateMlHr = (dose * 1000 * wt) / concMcgMl;
+          deliveredDisplay = `${(dose * wt).toFixed(2)} mg/h`;
+        }
+      }
+
       if (!isFinite(rateMlHr) || rateMlHr > 1000) {
-        out.innerHTML = `<span style="color:#d97706; font-weight:700;">⚠ Calculated rate (${rateMlHr.toFixed(2)} mL/h) exceeds safe syringe/pump ceiling (1000 mL/h). Check concentration or units (mg vs mcg).</span>`;
+        out.innerHTML = `<span style="color:#dc2626; font-weight:700;">⚠ Technical input limit exceeded (${rateMlHr.toFixed(2)} mL/h &gt; 1000 mL/h mechanical ceiling). Verify concentration, mg vs mcg units, and diluent volume.</span>`;
         return;
       }
-      out.innerHTML = `<strong>Concentration:</strong> ${concMcgMl.toFixed(1)} mcg/mL (${(mg / ml).toFixed(3)} mg/mL) · <strong>Infusion Rate:</strong> <span style="color:var(--ron-accent); font-size:15px;">${rateMlHr.toFixed(2)} mL/h</span> (${(dose * wt).toFixed(2)} mcg/min)`;
+
+      const clinicalWarnings = [];
+      if (/norepinephrine|noradrenaline/.test(drugName) && unit === "mcg/kg/min" && dose > 1.0) {
+        clinicalWarnings.push("Clinical Alert: Norepinephrine > 1.0 mcg/kg/min is an extreme vasopressor requirement — verify concentration and consider adjunctive therapy.");
+      }
+      if (isVaso && dose > 0.04) {
+        clinicalWarnings.push("Clinical Alert: Vasopressin > 0.04 units/min exceeds standard septic shock adjunct dosing (0.01–0.04 units/min; ischemia risk).");
+      }
+      if (/propofol/.test(drugName) && unit === "mg/kg/h" && dose > 4.0) {
+        clinicalWarnings.push("Clinical Alert: Prolonged Propofol > 4 mg/kg/h increases Propofol Infusion Syndrome (PRIS) risk.");
+      }
+
+      out.innerHTML = `
+        <div><strong>Concentration:</strong> ${concDisplay} · <strong>Maintenance Rate:</strong> <span style="color:var(--ron-accent); font-size:15px;">${rateMlHr.toFixed(2)} mL/h</span> (${deliveredDisplay})</div>
+        <div style="font-size:11.5px; color:var(--ron-text-muted); margin-top:4px;">Note: Passing technical pump bounds is NOT clinical safety approval. Verify syringe capacity &amp; smart-pump limits.</div>
+        ${clinicalWarnings.length ? `<div style="margin-top:6px; padding:6px 10px; border-radius:8px; background:rgba(220,38,38,0.10); border:1px solid rgba(220,38,38,0.35); color:#dc2626; font-size:12px; font-weight:700;">⚠ ${esc(clinicalWarnings.join(" "))}</div>` : ""}
+      `;
       return;
     }
 
