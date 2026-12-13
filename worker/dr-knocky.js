@@ -241,7 +241,7 @@ export async function handleDrKnockyChat(request, env, userAuth, isAdmin = false
   const evidenceList = Array.isArray(body.evidence) ? body.evidence : [];
   const evidenceText = sanitizeEvidenceBlock(evidenceList);
   const level = sanitizeText(body.level || 'postgraduate', 32);
-  const detail = sanitizeText(body.detail || 'standard', 32);
+  const detail = sanitizeText(body.detail || 'quick', 32);
   const pageContext = body.pageContext && typeof body.pageContext === 'object' ? body.pageContext : null;
 
   // Mock / Local Knowledge Mode (no live provider configured)

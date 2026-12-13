@@ -158,18 +158,32 @@ await test('Knowledge engine indexes KN_STUDY, Echo, Guidelines, Calculators & v
   const oldRes = eng.retrieveKnowledge('Old Sepsis 2012');
   assert.equal(oldRes.hasOutdated, true);
 
-  // Empty retrieval handling & mandatory References & Further Reading
+  // Empty retrieval handling & mandatory compact References
   const emptyRes = eng.retrieveKnowledge('zzzzqqqqnonexistent999');
   assert.equal(emptyRes.results.length, 0);
   const synth = eng.synthesizeLocalResponse({ query: 'zzzzqqqqnonexistent999', retrieval: emptyRes });
-  assert.ok(synth.content.includes('I could not locate a verified KnockoutNotes source'));
-  assert.ok(synth.content.includes('### References & Further Reading'));
+  assert.ok(synth.content.includes('No verified KnockoutNotes source matched'));
+  assert.ok(synth.content.includes('### References'));
   assert.ok(synth.content.includes('No verified reference was retrieved for this statement.'));
 
-  // Non-empty retrieval includes References & Further Reading after answer
+  // Non-empty retrieval: Quick Answer, Detailed Explanation, Exam Mode, and Deduplication
   const mechRes = eng.retrieveKnowledge('Mechanical Power');
-  const mechSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power', retrieval: mechRes });
-  assert.ok(mechSynth.content.includes('### References & Further Reading'));
+  const quickSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power', detail: 'quick', retrieval: mechRes });
+  assert.ok(quickSynth.content.includes('### References'));
+  assert.ok(quickSynth.shownReferencesCount <= 3);
+
+  const detailedSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power', detail: 'detailed', retrieval: mechRes });
+  assert.ok(detailedSynth.content.includes('### References'));
+
+  const examSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power', detail: 'exam', retrieval: mechRes });
+  assert.ok(examSynth.content.includes('Exam High-Yield'));
+
+  const deduped = eng.deduplicateReferences([
+    { title: 'Norepinephrine', reference: 'SSC 2021' },
+    { title: 'Norepinephrine', reference: 'SSC 2021' },
+    { title: 'Vasopressin', reference: 'VASST' }
+  ]);
+  assert.equal(deduped.length, 2);
 
   // Citation validator blocks unretrieved/fabricated citations
   const validated = eng.validateCitations(

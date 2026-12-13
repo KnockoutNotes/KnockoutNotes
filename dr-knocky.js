@@ -110,7 +110,7 @@
     status: { online: false, isMock: true, mode: "mock", providerName: "mock", modelId: "", userTier: "public", streamingSupported: false },
     currentMode: "tutor",
     level: "postgraduate",
-    detail: "standard",
+    detail: "quick",
     categoryFilter: "all",
     conversations: [],
     activeConvId: null,
@@ -419,6 +419,7 @@
               query: text,
               mode: state.currentMode,
               level: state.level,
+              detail: state.detail,
               retrieval,
               pageContext: state.pageContext
             });
@@ -442,6 +443,7 @@
           query: text,
           mode: state.currentMode,
           level: state.level,
+          detail: state.detail,
           retrieval,
           pageContext: state.pageContext
         });
@@ -536,6 +538,7 @@
         sendBtn: document.getElementById("dkWsSendBtn"),
         modeSelect: document.getElementById("dkWsModeSelect"),
         levelSelect: document.getElementById("dkWsLevelSelect"),
+        detailSelect: document.getElementById("dkWsDetailSelect"),
         followupsEl: document.getElementById("dkWsFollowups"),
         convListEl: document.getElementById("dkWsConvList"),
         noticeEl: document.getElementById("dkWsNotice")
@@ -547,6 +550,7 @@
       sendBtn: document.getElementById("dkSendBtn"),
       modeSelect: document.getElementById("dkModeSelect"),
       levelSelect: document.getElementById("dkLevelSelect"),
+      detailSelect: document.getElementById("dkDetailSelect"),
       followupsEl: document.getElementById("dkFollowups"),
       convListEl: null,
       noticeEl: document.getElementById("dkNotice")
@@ -595,22 +599,26 @@
 
     messagesEl.innerHTML = conv.messages.map((m, idx) => {
       const isUser = m.role === "user";
-      const citationsHtml = !isUser && Array.isArray(m.citations) && m.citations.length
-        ? `<div class="dk-citations">${m.citations.map(c => {
+      const allCits = (!isUser && Array.isArray(m.citations)) ? m.citations : [];
+      const showAllRefs = Boolean(m._showAllRefs);
+      const visibleCits = showAllRefs ? allCits : allCits.slice(0, 3);
+      const citationsHtml = visibleCits.length
+        ? `<div class="dk-citations">${visibleCits.map(c => {
             const badgeCls = c.evidenceStatus === "Outdated" ? "outdated" : (c.evidenceStatus === "Verified" ? "" : "unreviewed");
             const href = c.route || "#";
             return `<a class="dk-citation-chip" href="${esc(href)}" title="${esc(c.reference || "")}">
               <span>📄 ${esc(c.title)}</span>
               <span class="dk-badge ${badgeCls}">${esc(c.evidenceStatus)}</span>
             </a>`;
-          }).join("")}</div>`
+          }).join("")}${allCits.length > 3 ? `<button type="button" class="dk-mini-btn" data-dk-toggle-refs="${esc(m.id)}">${showAllRefs ? "Hide extra refs" : `View all references (${allCits.length})`}</button>` : ""}</div>`
         : "";
 
-      const hasRefs = !isUser && Array.isArray(m.citations) && m.citations.length > 0;
+      const hasRefs = allCits.length > 0;
       const actionsHtml = !isUser && idx > 0
         ? `<div class="dk-msg-actions">
             <button type="button" class="dk-mini-btn" data-dk-copy="${esc(m.id)}">Copy</button>
             ${hasRefs ? `<button type="button" class="dk-mini-btn" data-dk-copy-refs="${esc(m.id)}">Copy Refs</button>` : ""}
+            <button type="button" class="dk-mini-btn" data-dk-expand-detail="${esc(m.id)}">View detailed explanation</button>
             <button type="button" class="dk-mini-btn" data-dk-save="${esc(m.id)}">Save</button>
             <button type="button" class="dk-mini-btn" data-dk-regen>Regenerate</button>
             <button type="button" class="dk-mini-btn" data-dk-fb="helpful" data-req="${esc(m.requestId || "")}">👍</button>
@@ -767,6 +775,11 @@
         <select id="dkModeSelect" class="dk-select" aria-label="Select AI Mode">
           ${MODES.map(m => `<option value="${m.id}">${m.label}</option>`).join("")}
         </select>
+        <select id="dkDetailSelect" class="dk-select" aria-label="Response Length">
+          <option value="quick" selected>⚡ Quick Answer</option>
+          <option value="detailed">📖 Detailed</option>
+          <option value="exam">🎯 Exam Mode</option>
+        </select>
         <select id="dkLevelSelect" class="dk-select" aria-label="Training Level">
           <option value="beginner">Beginner</option>
           <option value="undergraduate">UG</option>
@@ -852,7 +865,7 @@
   }
 
   function bindSharedInteractions(container) {
-    const { inputEl, sendBtn, modeSelect, levelSelect } = getContainers();
+    const { inputEl, sendBtn, modeSelect, levelSelect, detailSelect } = getContainers();
 
     if (modeSelect) {
       modeSelect.value = state.currentMode;
@@ -866,6 +879,10 @@
     if (levelSelect) {
       levelSelect.value = state.level;
       levelSelect.addEventListener("change", () => { state.level = levelSelect.value; });
+    }
+    if (detailSelect) {
+      detailSelect.value = state.detail;
+      detailSelect.addEventListener("change", () => { state.detail = detailSelect.value; });
     }
     if (sendBtn && inputEl) {
       sendBtn.addEventListener("click", () => {
@@ -924,6 +941,28 @@
         const conv = getActiveConversation();
         const msg = conv.messages.find(m => m.id === saveBtn.dataset.dkSave);
         if (msg) saveAnswer(msg);
+        return;
+      }
+      const toggleRefsBtn = e.target.closest("[data-dk-toggle-refs]");
+      if (toggleRefsBtn) {
+        const conv = getActiveConversation();
+        const msg = conv.messages.find(m => m.id === toggleRefsBtn.dataset.dkToggleRefs);
+        if (msg) {
+          msg._showAllRefs = !msg._showAllRefs;
+          renderMessages();
+        }
+        return;
+      }
+      const expandDetailBtn = e.target.closest("[data-dk-expand-detail]");
+      if (expandDetailBtn) {
+        const conv = getActiveConversation();
+        const msgIdx = conv.messages.findIndex(m => m.id === expandDetailBtn.dataset.dkExpandDetail);
+        const prevUser = msgIdx > 0 ? [...conv.messages.slice(0, msgIdx)].reverse().find(m => m.role === "user") : null;
+        if (prevUser) {
+          state.detail = "detailed";
+          if (detailSelect) detailSelect.value = "detailed";
+          sendMessage(prevUser.content);
+        }
         return;
       }
       if (e.target.closest("[data-dk-regen]")) {
@@ -1011,6 +1050,11 @@
           <div class="dk-toolbar">
             <select id="dkWsModeSelect" class="dk-select" aria-label="AI Mode">
               ${MODES.map(m => `<option value="${m.id}">${m.label}</option>`).join("")}
+            </select>
+            <select id="dkWsDetailSelect" class="dk-select" aria-label="Response Length">
+              <option value="quick" selected>⚡ Quick Answer</option>
+              <option value="detailed">📖 Detailed</option>
+              <option value="exam">🎯 Exam Mode</option>
             </select>
             <select id="dkWsLevelSelect" class="dk-select" aria-label="Level">
               <option value="beginner">Beginner</option>

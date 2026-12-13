@@ -432,18 +432,18 @@ html.dark body {
 .dk-messages {
   flex: 1;
   overflow-y: auto;
-  padding: 14px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   scroll-behavior: smooth;
 }
 
 .dk-msg {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-width: 92%;
+  gap: 4px;
+  max-width: 94%;
 }
 
 .dk-msg.user {
@@ -456,10 +456,10 @@ html.dark body {
 }
 
 .dk-bubble {
-  padding: 11px 14px;
-  border-radius: 14px;
+  padding: 10px 12px;
+  border-radius: 13px;
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.5;
   word-wrap: break-word;
   overflow-wrap: anywhere;
 }

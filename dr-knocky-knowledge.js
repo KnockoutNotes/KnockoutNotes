@@ -466,94 +466,147 @@
   }
 
   /**
-   * Format mandatory References & Further Reading Markdown block.
+   * Deduplicate references across retrieved documents by normalized title & reference key.
    */
-  function formatReferencesSection(results) {
-    const out = ["", "### References & Further Reading"];
-    if (!results || !results.length) {
+  function deduplicateReferences(results) {
+    const seen = new Set();
+    const deduped = [];
+    for (const r of (results || [])) {
+      if (!r || !r.title) continue;
+      const key = norm(r.title) + "|" + norm(r.reference || "");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(r);
+    }
+    return deduped;
+  }
+
+  /**
+   * Extract 1-3 crisp sentences from snippet for Quick Answer mode, preserving safety sentences.
+   */
+  function extractConciseSummary(snippet, maxSentences = 2) {
+    const clean = String(snippet || "").replace(/\s+/g, " ").trim();
+    if (!clean) return "";
+    const sentences = clean.split(/(?<=[.!?])\s+/).filter(Boolean);
+    if (sentences.length <= maxSentences) return clean;
+    const primary = sentences.slice(0, maxSentences);
+    // Retain any safety/contraindication/dose sentence if omitted
+    const safetySentence = sentences.slice(maxSentences).find(s =>
+      /\b(contraindicat|warning|avoid|never|monitor|toxic|dose|mcg|mg|units|ml\/kg)\b/i.test(s)
+    );
+    if (safetySentence) primary.push(safetySentence);
+    return primary.join(" ");
+  }
+
+  /**
+   * Format compact References section (max 2-4 by default, deduplicated).
+   */
+  function formatReferencesSection(results, opts = {}) {
+    const maxRefs = opts.maxRefs || 3;
+    const deduped = deduplicateReferences(results);
+    const shown = deduped.slice(0, maxRefs);
+    const out = ["", "### References"];
+    if (!shown.length) {
       out.push("- No verified reference was retrieved for this statement.");
-      out.push("- *Source distinction:* No KnockoutNotes or external source matched this query.");
       return out.join("\n");
     }
 
-    out.push("**KnockoutNotes Retrieved Sources:**");
-    results.forEach((r, idx) => {
+    shown.forEach((r) => {
       const linkPart = r.validRoute ? `[${r.title}](${r.route})` : r.title;
-      const meta = [
-        r.category,
-        `Status: \`${r.evidenceStatus}\``,
-        r.lastReviewed ? `Reviewed/Year: ${r.lastReviewed}` : ""
-      ].filter(Boolean).join(" · ");
-      const refDetail = r.reference ? ` — *Source:* ${r.reference}` : "";
-      out.push(`${idx + 1}. **${linkPart}** (${meta})${refDetail}`);
+      const refSrc = r.reference && r.reference !== "KnockoutNotes Knowledge Base" ? r.reference : r.category;
+      const yr = r.lastReviewed ? `, ${r.lastReviewed}` : "";
+      out.push(`- ${refSrc}${yr} — **${linkPart}** (\`${r.evidenceStatus}\`)`);
     });
-    if (results.some(r => r.evidenceStatus === "Outdated")) {
-      out.push("- ⚠️ *Outdated/Superseded Notice:* One or more retrieved sources are marked `Outdated`. Verify against current guidelines.");
+    if (deduped.some(r => r.evidenceStatus === "Outdated")) {
+      out.push("- ⚠️ *Outdated source flagged — verify against current guidelines.*");
     }
     return out.join("\n");
   }
 
   /**
-   * Local Knowledge Synthesis (Mock / Offline Mode)
-   * Clearly labelled as local knowledge synthesis — never disguised as a live LLM.
+   * Group related KnockoutNotes links cleanly by type without repeating page content.
    */
-  function synthesizeLocalResponse({ query, mode = "tutor", level = "postgraduate", retrieval, pageContext }) {
+  function formatRelatedLinks(results) {
+    if (!results || !results.length) return [];
+    const valid = results.filter(r => r.validRoute);
+    if (!valid.length) return [];
+    const lines = ["", "**Related KnockoutNotes resources**"];
+    valid.slice(0, 5).forEach(r => {
+      lines.push(`- [${r.title}](${r.route}) *(${r.category})*`);
+    });
+    return lines;
+  }
+
+  /**
+   * Local Knowledge Synthesis (Mock / Offline Mode)
+   * Supports 'quick' (default concise), 'detailed', and 'exam' response lengths.
+   */
+  function synthesizeLocalResponse({ query, mode = "tutor", level = "postgraduate", detail = "quick", retrieval, pageContext }) {
     const results = (retrieval && retrieval.results) || [];
+    const deduped = deduplicateReferences(results);
     const lines = [];
 
-    lines.push(`> **Local Knowledge Synthesis Mode** — No live LLM provider is connected. This structured response is synthesized directly from KnockoutNotes' verified local medical index (${retrieval?.totalIndexed || 0} indexed items).`);
+    lines.push(`> **Local Knowledge Mode** (${retrieval?.totalIndexed || 0} indexed sources · no live LLM key).`);
     lines.push("");
 
     if (mode === "night_duty") {
-      lines.push("### Night Duty Simulator — Case Briefing (Simulated Educational Scenario)");
-      lines.push("**Scenario:** 58-year-old male (70 kg) in ICU Day 2 post-laparotomy develops acute hypoxaemia (SpO₂ 84% on FiO₂ 0.60, RR 30/min, BP 88/52 mmHg, HR 118 bpm, Temp 38.6°C).");
+      lines.push("### Night Duty Simulator *(Simulated Educational Case)*");
+      lines.push("**Scenario:** 58M (70 kg), ICU Day 2 post-laparotomy: SpO₂ 84% (FiO₂ 0.60), RR 30/min, BP 88/52 mmHg, HR 118 bpm, Temp 38.6°C.");
       lines.push("");
-      lines.push("**Your First Step:**");
-      lines.push("1. What immediate **ABCDE assessment** and **bedside investigations** (ABG, POCUS/Echo, CXR, lactate) do you request?");
-      lines.push("2. What is your top **differential diagnosis** (ARDS vs septic shock vs pulmonary embolism vs pneumothorax)?");
-      lines.push("");
-      lines.push("*Reply with your assessment and initial orders to advance the simulation.*");
+      lines.push("**Your next step:**");
+      lines.push("- Immediate ABCDE assessment & bedside investigations (ABG, POCUS/Echo, CXR, lactate)?");
+      lines.push("- Top differential (ARDS vs septic shock vs PE vs pneumothorax)?");
     } else if (mode === "knowledge_navigator") {
-      lines.push(`### Knowledge Navigator Results for "${query}"`);
+      lines.push(`### KnockoutNotes Resources for "${query}"`);
       if (results.length) {
-        results.forEach((r, i) => {
-          lines.push(`${i + 1}. **[${r.title}](${r.route})** — *${r.category}* (${r.evidenceStatus})`);
+        results.slice(0, 6).forEach((r, i) => {
+          lines.push(`${i + 1}. **[${r.title}](${r.route})** — *${r.category}* (\`${r.evidenceStatus}\`)`);
         });
       } else {
-        lines.push("I could not locate a verified KnockoutNotes source for this point. Try broader terms like `ARDS`, `norepinephrine`, `PLAX`, or `anion gap`.");
+        lines.push("No matching KnockoutNotes resource found. Try `ARDS`, `norepinephrine`, `PLAX`, or `anion gap`.");
       }
     } else if (results.length) {
       const primary = results[0];
       lines.push(`### ${primary.title}`);
-      lines.push(`**Source Status:** \`${primary.evidenceStatus}\` · **Category:** ${primary.category} · **Target Level:** ${level}`);
-      lines.push("");
-      lines.push(primary.snippet);
-      if (results.length > 1) {
+
+      if (detail === "detailed") {
+        lines.push(`*${primary.category} · ${primary.evidenceStatus} · Level: ${level}*`);
         lines.push("");
-        lines.push("#### Connected KnockoutNotes Resources");
-        results.slice(1, 5).forEach(r => {
-          lines.push(`- **[${r.title}](${r.route})** (*${r.category}*, \`${r.evidenceStatus}\`) — ${r.snippet.slice(0, 140)}…`);
-        });
-      }
-      if (retrieval.hasOutdated) {
+        lines.push(primary.snippet);
+      } else if (detail === "exam") {
+        lines.push(`**Exam High-Yield (${level})**`);
         lines.push("");
-        lines.push("⚠️ **Source Notice:** One or more retrieved entries are marked `Outdated`. Cross-check with current guidelines.");
+        lines.push(extractConciseSummary(primary.snippet, 3));
+        lines.push("");
+        lines.push("**Exam Pitfalls & Thresholds**");
+        lines.push("- Verify exact units (mcg/kg/min vs units/min, mL/kg PBW) and contraindications before selecting options.");
+        if (primary.reference) lines.push(`- Core source: *${primary.reference}*`);
+      } else {
+        // Quick Answer (Default): 80-180 words, direct answer + key points
+        lines.push(extractConciseSummary(primary.snippet, 2));
+        if (results.length > 1) {
+          lines.push("");
+          lines.push("**Key points**");
+          results.slice(0, 3).forEach(r => {
+            const pt = extractConciseSummary(r.snippet, 1);
+            if (pt) lines.push(`- **${r.title}:** ${pt.slice(0, 160)}${pt.length > 160 ? "…" : ""}`);
+          });
+        }
       }
+
+      const relLinks = formatRelatedLinks(results.slice(0, 5));
+      if (relLinks.length) lines.push(...relLinks);
     } else {
-      lines.push(`I could not locate a verified KnockoutNotes source for **"${query}"**.`);
-      lines.push("");
+      lines.push(`No verified KnockoutNotes source matched **"${query}"**.`);
       if (pageContext && pageContext.title) {
-        lines.push(`*Current page context:* **${pageContext.title}** (\`${pageContext.route}\`).`);
+        lines.push(`- Current context: [${pageContext.title}](${pageContext.route})`);
       }
-      lines.push("To enable full LLM reasoning and custom clinical Q&A, configure a free-tier or local Ollama provider in Worker secrets (see `docs/DR_KNOCKY_PROVIDER_SETUP.md`).");
     }
 
-    lines.push(formatReferencesSection(results));
-    lines.push("");
-    lines.push("---");
-    lines.push("*Educational reference only. Dr. Knocky is not a licensed clinician and does not replace clinical judgement or institutional protocols.*");
+    const maxRefs = detail === "detailed" ? 6 : 3;
+    lines.push(formatReferencesSection(deduped, { maxRefs }));
 
-    const rawCitations = results.map(r => ({
+    const rawCitations = deduped.map(r => ({
       title: r.title,
       category: r.category,
       evidenceStatus: r.evidenceStatus,
@@ -564,7 +617,9 @@
 
     return {
       content: lines.join("\n"),
-      citations: validateCitations(rawCitations, results)
+      citations: validateCitations(rawCitations, deduped),
+      allReferencesCount: deduped.length,
+      shownReferencesCount: Math.min(deduped.length, maxRefs)
     };
   }
 
@@ -573,6 +628,7 @@
     extractPageContext,
     synthesizeLocalResponse,
     validateCitations,
+    deduplicateReferences,
     formatReferencesSection,
     runDeterministicCalculation,
     validateRoute,
