@@ -1,15 +1,12 @@
 /**
- * Dr. Knocky 2.0 — Clinical Answer Engine & Unified Knowledge Pipeline (dr-knocky-knowledge.js)
+ * Dr. Knocky 3.0 — Hybrid Clinical Intelligence, Universal Site-Wide Search & Planning Engine
  *
- * 9-Stage Clinical Pipeline:
- *   1. Intent classification & clinical topic identification
- *   2. Query normalization & medical synonym/abbreviation expansion
- *   3. Multi-source knowledge indexing (KN_STUDY topics/drugs, KN_ECHO_DATA, KN_GUIDELINES_ENGINE, calculators)
- *   4. Strict relevance filtering (stopword removal, intent-aware calculator suppression, minimum score threshold)
- *   5. Intent-structured clinical answer generation (Local Knowledge Mode)
- *   6. Source verification & provenance tracking (optional View Source Details)
- *   7. Related internal resource pill matching (human-readable titles, valid routes only)
- *   8. Verified external reference extraction (never internal records, never fabricated DOIs)
+ * Capabilities:
+ *  - Universal lazy-loading of all KnockoutNotes datasets (Study topics, Drugs, Echo, Lung/Diaphragm POCUS, Guidelines, PYQs/MCQs, Code Room, Calculators)
+ *  - Layered search pipeline: Exact Title -> Phrase -> Keyword -> Synonym/Abbreviation -> Fuzzy Typo -> Multi-Stage Fallback
+ *  - Conversational context resolution for follow-up questions
+ *  - Intelligent Planning Agent (7/14/30/60-day Study Plans, Clinical Learning Pathways, Research PICO/CTRI Plans, Checklists)
+ *  - Strict separation of Internal Resource Pills vs Verified External References
  */
 (function (root) {
   "use strict";
@@ -21,24 +18,34 @@
     "workspace.html", "dr-knocky.html", "/dr-knocky"
   ]);
 
-  // Generic words that must NOT drive false-positive calculator/topic matches
   const STOPWORDS = new Set([
-    "a", "an", "the", "in", "on", "of", "for", "to", "with", "and", "or", "is", "are",
-    "how", "what", "when", "why", "which", "who", "plan", "patient", "patients",
-    "explain", "summarise", "summarize", "describe", "tell", "me", "about", "latest",
-    "relevant", "answer", "question", "clinical", "management", "considerations",
-    "anaesthesia", "anesthesia", "anaesthetic", "anesthetic", "perioperative", "icu"
+    "a", "an", "the", "in", "on", "of", "for", "to", "with", "and", "or", "is", "are", "was",
+    "how", "what", "when", "why", "which", "who", "plan", "prepare", "make", "create", "build",
+    "organise", "organize", "schedule", "patient", "patients", "explain", "summarise", "summarize",
+    "describe", "tell", "me", "about", "latest", "relevant", "answer", "question", "clinical",
+    "management", "considerations", "anaesthesia", "anesthesia", "anaesthetic", "anesthetic",
+    "perioperative", "icu", "severe", "mild", "moderate", "should", "i", "day", "days"
   ]);
 
   const MED_SYNONYMS = {
-    ckd: ["chronic kidney disease", "renal failure", "esrd", "renal transplant", "kdigo"],
+    ckd: ["chronic kidney disease", "chronic renal disease", "renal failure", "esrd", "renal transplant", "kdigo"],
+    kidney: ["renal", "ckd", "aki", "nephro"],
+    renal: ["kidney", "ckd", "aki", "nephro"],
     esrd: ["chronic kidney disease", "ckd", "renal failure", "hemodialysis"],
+    aki: ["acute kidney injury", "kdigo", "crrt", "renal replacement"],
     hyperkalaemia: ["hyperkalemia", "potassium", "ecg hyperkalemia"],
     hyperkalemia: ["hyperkalaemia", "potassium", "ecg hyperkalemia"],
     ards: ["acute respiratory distress syndrome", "lung protective", "prone", "peep"],
-    aki: ["acute kidney injury", "kdigo", "crrt", "renal replacement"],
-    last: ["local anaesthetic systemic toxicity", "lipid emulsion", "intralipid"],
-    fona: ["cricothyroidotomy", "front of neck airway", "cico"],
+    pe: ["pulmonary embolism", "wells", "pesi"],
+    lv: ["left ventricle", "lvef", "lvot"],
+    rv: ["right ventricle", "tapse", "rv fac"],
+    lvef: ["ejection fraction", "left ventricle", "echo"],
+    tapse: ["tricuspid annular plane systolic excursion", "right ventricular", "rv", "a4c"],
+    vexus: ["venous excess ultrasound", "ivc", "hepatic vein", "portal vein", "renal vein"],
+    peep: ["positive end expiratory pressure", "ards", "recruitment", "ventilation"],
+    pbw: ["predicted body weight", "tidal volume", "ardsnet"],
+    etco2: ["end tidal carbon dioxide", "capnography"],
+    abg: ["arterial blood gas", "metabolic acidosis", "anion gap", "winters"],
     adrenaline: ["epinephrine"],
     epinephrine: ["adrenaline"],
     noradrenaline: ["norepinephrine", "levophed"],
@@ -48,12 +55,11 @@
     suxamethonium: ["succinylcholine", "scoline"],
     succinylcholine: ["suxamethonium", "scoline"],
     ssc: ["surviving sepsis campaign", "sepsis", "septic shock"],
-    abg: ["arterial blood gas", "metabolic acidosis", "anion gap", "winters"],
     plax: ["parasternal long axis", "echocardiography"],
     psax: ["parasternal short axis", "echocardiography"],
     a4c: ["apical 4 chamber", "apical four chamber", "tapse", "lvef"],
-    tapse: ["tricuspid annular plane systolic excursion", "right ventricular", "rv", "a4c"],
-    vexus: ["venous excess ultrasound", "ivc", "hepatic vein", "portal vein", "renal vein"],
+    last: ["local anaesthetic systemic toxicity", "lipid emulsion", "intralipid"],
+    fona: ["cricothyroidotomy", "front of neck airway", "cico"],
     rsi: ["rapid sequence induction", "cricoid", "rocuronium"],
     dka: ["diabetic ketoacidosis", "insulin", "ketones"],
     pyq: ["previous year question", "mcq", "exam"]
@@ -68,6 +74,11 @@
     { id: "cockcroft-gault", title: "Cockcroft-Gault Creatinine Clearance", keywords: "cockcroft gault creatinine clearance crcl egfr", formula: "CrCl = [(140 − Age) × Weight] / (72 × SCr) × (0.85 if Female)", units: "mL/min, mg/dL", assumptions: "Steady-state serum creatinine.", limitations: "Inaccurate in AKI, extremes of muscle mass, or pregnancy.", route: "calculators.html#calcCockcroft", category: "Calculator" },
     { id: "echo-calc", title: "Echo Haemodynamic & VTI Calculator", keywords: "echo stroke volume lvot vti cardiac output", formula: "SV = π × (LVOTd / 2)² × LVOT VTI; CO = SV × HR", units: "cm, mL, L/min", assumptions: "Circular LVOT; Doppler beam aligned < 20°.", limitations: "Invalid in moderate-severe AR or SAM.", route: "echo-expert-pro.html", category: "Echo Calculator" }
   ];
+
+  let _loadPromise = null;
+  let _cachedDocs = null;
+  let _extraMcqs = [];
+  let _extraPyqs = [];
 
   function norm(s) {
     return String(s || "")
@@ -118,7 +129,83 @@
   }
 
   /**
-   * Stage 1: Clinical Intent Classification & Topic Identification
+   * Universal Lazy Loader: ensures study-data.js, echo-expert-pro-data.js, guidelines-engine.js,
+   * code-room-2-data.js, and PYQ/MCQ JSONs are available on ANY page (homepage, calculators, notes, etc.).
+   */
+  function ensureKnowledgeLoaded() {
+    if (_loadPromise) return _loadPromise;
+    if (typeof document === "undefined" || typeof fetch !== "function") {
+      return Promise.resolve();
+    }
+
+    const loadScriptOnce = (src, checkFn) => new Promise((resolve) => {
+      try {
+        if (checkFn()) return resolve();
+        if (document.querySelector(`script[src*="${src}"]`)) {
+          setTimeout(resolve, 350);
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = "/" + src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => resolve();
+        document.head.appendChild(s);
+      } catch (_) { resolve(); }
+    });
+
+    const fetchJsonSafe = (url) => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+
+    _loadPromise = Promise.all([
+      loadScriptOnce("study-data.js", () => Boolean(root.KN_STUDY)),
+      loadScriptOnce("echo-expert-pro-data.js", () => Boolean(root.KN_ECHO_DATA)),
+      loadScriptOnce("guidelines-engine.js", () => Boolean(root.KN_GUIDELINES_ENGINE)),
+      loadScriptOnce("code-room-2-data.js", () => Boolean(root.KN_CODE_ROOM_2_DATA)),
+      fetchJsonSafe("/criticalCare/mcqs.json").then(d => { if (Array.isArray(d)) _extraMcqs = d; }),
+      fetchJsonSafe("/INI_CET_SS_2026_Critical_Care_PYQs.json").then(d => {
+        if (d && Array.isArray(d.questions)) _extraPyqs = d.questions;
+        else if (Array.isArray(d)) _extraPyqs = d;
+      })
+    ]).then(() => {
+      _cachedDocs = null; // force index rebuild with newly loaded datasets
+    });
+
+    return _loadPromise;
+  }
+
+  /**
+   * Conversational Follow-Up Resolver
+   * Resolves short follow-ups ("What about severe ARDS?", "When should I prone?", "Its side effects?")
+   * using recent user/assistant messages without losing context.
+   */
+  function resolveFollowUpQuery(query, history = []) {
+    const clean = String(query || "").trim();
+    const qNorm = norm(clean);
+    const words = qNorm.split(/\s+/).filter(w => w.length >= 2 && !STOPWORDS.has(w));
+    const isShortFollowUp = words.length <= 3 || /\b(it|its|that|this|them|those|same|what about|when should|dose of it)\b/i.test(clean);
+
+    if (!isShortFollowUp || !Array.isArray(history) || !history.length) {
+      return { effectiveQuery: clean, inheritedTopic: "" };
+    }
+
+    // Find most recent user message with substantial clinical topic
+    const prevUsers = history.filter(m => m && m.role === "user" && m.content && norm(m.content) !== qNorm).reverse();
+    for (const pm of prevUsers.slice(0, 4)) {
+      const pWords = norm(pm.content).split(/\s+/).filter(w => w.length >= 3 && !STOPWORDS.has(w));
+      if (pWords.length >= 1) {
+        const inherited = pWords.slice(0, 4).join(" ");
+        // Avoid duplicating if already present
+        const missing = pWords.filter(w => !qNorm.includes(w));
+        if (missing.length) {
+          return { effectiveQuery: `${clean} (${missing.slice(0, 3).join(" ")})`, inheritedTopic: inherited };
+        }
+      }
+    }
+    return { effectiveQuery: clean, inheritedTopic: "" };
+  }
+
+  /**
+   * Stage 1: Clinical & Planning Intent Classification
    */
   function classifyClinicalQuery(query, currentMode = "tutor") {
     const q = norm(query);
@@ -127,6 +214,12 @@
 
     if (currentMode === "night_duty" || /\b(night duty|case simulation|simulate)\b/.test(q)) {
       intent = "case_sim";
+    } else if (/\b(\d+\s*day|\d+d|study plan|timetable|revision plan|schedule|teach me|help me revise|learning pathway)\b/.test(q) || (currentMode === "study_planner" && /\b(plan|prepare|organise|organize|schedule|revise)\b/.test(q))) {
+      intent = "study_plan";
+    } else if (/\b(research|pico|study design|sample size|ctri|ethics|protocol outline|literature search)\b/.test(q) || currentMode === "research_assistant") {
+      intent = "research_plan";
+    } else if (/\b(checklist|build a protocol|protocol for)\b/.test(q)) {
+      intent = "checklist";
     } else if (currentMode === "exam_attack" || /\b(pyq|mcq|quiz|previous year|exam trap)\b/.test(q)) {
       intent = "exam_pyq";
     } else if (/\b(compare|versus|vs|difference between)\b/.test(q)) {
@@ -155,7 +248,6 @@
       intent = "echo_pocus";
     }
 
-    // Extract clean core topic terms (stripping stopwords)
     const topicTokens = q.split(/\s+/).filter(t => t.length >= 2 && !STOPWORDS.has(t));
     const topicLabel = topicTokens.join(" ") || q;
 
@@ -169,10 +261,10 @@
   }
 
   /**
-   * Stage 3: Build unified, non-duplicating index from live KnockoutNotes globals.
-   * Uses actual schema fields: KN_STUDY.topics uses t.name, t.short, t.tags, t.sections[{h,b}].
+   * Build Universal Knowledge Index across all KnockoutNotes modules.
    */
-  function buildKnowledgeIndex() {
+  function buildKnowledgeIndex(forceRebuild = false) {
+    if (_cachedDocs && !forceRebuild) return _cachedDocs;
     const docs = [];
 
     if (root.KN_STUDY) {
@@ -190,7 +282,8 @@
           rawId: t.id,
           title,
           shortTitle: t.short || title,
-          category: t.cat || "Study Note",
+          category: t.cat || "Notes",
+          group: "Notes",
           type: "topic",
           route: `study.html?item=${encodeURIComponent(t.id)}`,
           evidenceStatus: normalizeEvidenceStatus(t.evidenceStatus || t.status || "Verified"),
@@ -212,7 +305,8 @@
           rawId: d.id,
           title,
           shortTitle: title,
-          category: "Drug Monograph",
+          category: "Drugs",
+          group: "Drugs",
           type: "drug",
           route: `study.html?item=${encodeURIComponent(d.id)}`,
           evidenceStatus: normalizeEvidenceStatus(d.evidenceStatus || "Verified"),
@@ -233,7 +327,8 @@
           rawId: v.id || v.name,
           title: v.name || v.title,
           shortTitle: v.name || v.title,
-          category: "Echo Expert Pro",
+          category: "POCUS",
+          group: "POCUS",
           type: "echo",
           route: `echo-expert-pro.html#${encodeURIComponent(v.id || "")}`,
           evidenceStatus: normalizeEvidenceStatus(v.evidenceStatus || "Verified"),
@@ -257,7 +352,8 @@
           rawId: key,
           title: label,
           shortTitle: label,
-          category: "Echo Haemodynamics",
+          category: "POCUS",
+          group: "POCUS",
           type: "echo",
           route: `echo-expert-pro.html#${encodeURIComponent(key)}`,
           evidenceStatus: "Verified",
@@ -269,13 +365,54 @@
         });
       });
 
+      if (root.KN_ECHO_DATA.LUNG_DATA) {
+        const ld = root.KN_ECHO_DATA.LUNG_DATA;
+        docs.push({
+          id: "echo-lung",
+          rawId: "lung-pocus",
+          title: "Lung POCUS & BLUE Protocol",
+          shortTitle: "Lung POCUS",
+          category: "POCUS",
+          group: "POCUS",
+          type: "echo",
+          route: "echo-expert-pro.html#lung",
+          evidenceStatus: "Verified",
+          reference: "Echo Expert Pro Lung Ultrasound",
+          lastReviewed: "",
+          echoRecord: ld,
+          snippet: stripHtml(JSON.stringify(ld)).slice(0, 700),
+          searchBlob: norm("lung pocus blue protocol b lines pneumothorax effusion consolidation")
+        });
+      }
+
+      if (root.KN_ECHO_DATA.DIAPHRAGM_DATA) {
+        const dd = root.KN_ECHO_DATA.DIAPHRAGM_DATA;
+        docs.push({
+          id: "echo-diaphragm",
+          rawId: "diaphragm-pocus",
+          title: "Diaphragm Ultrasound & Weaning",
+          shortTitle: "Diaphragm POCUS",
+          category: "POCUS",
+          group: "POCUS",
+          type: "echo",
+          route: "echo-expert-pro.html#diaphragm",
+          evidenceStatus: "Verified",
+          reference: "Echo Expert Pro Diaphragm Ultrasound",
+          lastReviewed: "",
+          echoRecord: dd,
+          snippet: stripHtml(JSON.stringify(dd)).slice(0, 700),
+          searchBlob: norm("diaphragm ultrasound excursion thickening fraction weaning")
+        });
+      }
+
       (root.KN_ECHO_DATA.CASE_LIBRARY || []).forEach(c => {
         docs.push({
           id: `echo-case:${c.id || c.title}`,
           rawId: c.id,
           title: c.title || "Echo Case",
           shortTitle: c.title || "Echo Case",
-          category: "Echo Case",
+          category: "Cases",
+          group: "Cases",
           type: "echo_case",
           route: "echo-expert-pro.html#cases",
           evidenceStatus: "Verified",
@@ -294,7 +431,8 @@
           rawId: g.id,
           title: `${g.title} (${g.year || ""})`.trim(),
           shortTitle: g.title,
-          category: "Guideline",
+          category: "Guidelines",
+          group: "Guidelines",
           type: "guideline",
           route: `critical-care.html#${encodeURIComponent(g.id)}`,
           evidenceStatus: normalizeEvidenceStatus(g.status || "Verified"),
@@ -312,7 +450,8 @@
           rawId: p.id,
           title: p.title,
           shortTitle: p.title,
-          category: "Clinical Protocol",
+          category: "Guidelines",
+          group: "Guidelines",
           type: "protocol",
           route: `critical-care.html#${encodeURIComponent(p.id)}`,
           evidenceStatus: normalizeEvidenceStatus(p.status || "Verified"),
@@ -330,7 +469,8 @@
         rawId: c.id,
         title: c.title,
         shortTitle: c.title,
-        category: c.category,
+        category: "Calculators",
+        group: "Calculators",
         type: "calculator",
         route: c.route,
         evidenceStatus: "Verified",
@@ -342,6 +482,51 @@
       });
     });
 
+    // PYQs & MCQs (if fetched or preloaded)
+    const allQ = [..._extraPyqs, ..._extraMcqs];
+    allQ.slice(0, 350).forEach((q, idx) => {
+      if (!q || !q.question) return;
+      const qTitle = stripHtml(q.question).slice(0, 95);
+      docs.push({
+        id: `pyq:${q.id || idx}`,
+        rawId: q.id || `q${idx}`,
+        title: qTitle,
+        shortTitle: q.topic ? `${q.topic} (PYQ/MCQ)` : qTitle,
+        category: "PYQs/MCQs",
+        group: "PYQs/MCQs",
+        type: "pyq",
+        route: "study.html?view=pyq",
+        evidenceStatus: normalizeEvidenceStatus(q.evidenceStatus || "Verified"),
+        reference: q.exam || q.source || "KnockoutNotes Question Bank",
+        lastReviewed: q.year ? String(q.year) : "",
+        pyqRecord: q,
+        snippet: stripHtml(`${q.question} Answer: ${q.answer || ""} ${q.explanation || ""}`).slice(0, 700),
+        searchBlob: norm(`${q.topic || ""} ${q.exam || ""} ${q.question} ${q.explanation || ""}`)
+      });
+    });
+
+    // Code Room 2.0 Scenarios
+    if (root.KN_CODE_ROOM_2_DATA && Array.isArray(root.KN_CODE_ROOM_2_DATA.SCENARIOS)) {
+      root.KN_CODE_ROOM_2_DATA.SCENARIOS.forEach(sc => {
+        docs.push({
+          id: `coderoom:${sc.id || sc.title}`,
+          rawId: sc.id || sc.title,
+          title: sc.title || "Resuscitation Scenario",
+          shortTitle: sc.title || "Resuscitation",
+          category: "Cases",
+          group: "Cases",
+          type: "coderoom",
+          route: "resuscitation-chamber.html",
+          evidenceStatus: "Verified",
+          reference: "Code Room 2.0 ACLS/PALS",
+          lastReviewed: "",
+          snippet: stripHtml(`${sc.summary || ""} ${sc.initialRhythm || ""}`).slice(0, 500),
+          searchBlob: norm(`${sc.title || ""} ${sc.summary || ""} ${sc.initialRhythm || ""} acls pals code`)
+        });
+      });
+    }
+
+    _cachedDocs = docs;
     return docs;
   }
 
@@ -364,80 +549,97 @@
     return { cleanTopic: baseTokens.join(" "), baseTokens, expandedTokens: Array.from(expanded) };
   }
 
-  /**
-   * Stage 4: Relevance-filtered retrieval (suppresses unrelated calculators & low-score noise).
-   */
-  function retrieveKnowledge(query, options = {}) {
-    const docs = buildKnowledgeIndex();
-    const classification = classifyClinicalQuery(query, options.mode);
-    const { cleanTopic, baseTokens, expandedTokens } = expandQueryTokens(query, classification);
-    const categoryFilter = options.categoryFilter || "all";
+  function scoreDocument(doc, { cleanTopic, baseTokens, expandedTokens, classification, relaxed = false }) {
+    // Intent-aware calculator gating in strict mode
+    if (!relaxed && doc.type === "calculator" && classification.intent !== "calculator" && classification.intent !== "drug_dosing") {
+      const calcTitleNorm = norm(doc.title + " " + (doc.calcRecord?.keywords || ""));
+      const directCalcHit = baseTokens.some(tok => tok.length >= 3 && calcTitleNorm.includes(tok));
+      if (!directCalcHit) return 0;
+    }
 
-    const scored = [];
-    for (const doc of docs) {
-      if (categoryFilter !== "all" && doc.type !== categoryFilter) continue;
+    let score = 0;
+    const titleNorm = norm(doc.title);
+    const idNorm = norm(doc.rawId);
 
-      // Intent-aware calculator gating: only include calculators if intent is calculator/drug_dosing OR a core token matches calculator title/keywords directly
-      if (doc.type === "calculator" && classification.intent !== "calculator" && classification.intent !== "drug_dosing") {
-        const calcTitleNorm = norm(doc.title + " " + (doc.calcRecord?.keywords || ""));
-        const directCalcHit = baseTokens.some(tok => tok.length >= 3 && calcTitleNorm.includes(tok));
-        if (!directCalcHit) continue;
-      }
+    if (cleanTopic.length >= 3 && titleNorm.includes(cleanTopic)) score += 75;
+    if (cleanTopic.length >= 3 && doc.searchBlob.includes(cleanTopic)) score += 45;
 
-      let score = 0;
-      const titleNorm = norm(doc.title);
-      const idNorm = norm(doc.rawId);
-
-      if (cleanTopic.length >= 3 && titleNorm.includes(cleanTopic)) score += 75;
-      if (cleanTopic.length >= 3 && doc.searchBlob.includes(cleanTopic)) score += 45;
-
-      let directTokenHits = 0;
-      for (const tok of baseTokens) {
-        if (titleNorm.includes(tok) || idNorm.includes(tok)) {
-          score += 32;
+    let directTokenHits = 0;
+    for (const tok of baseTokens) {
+      if (titleNorm.includes(tok) || idNorm.includes(tok)) {
+        score += 32;
+        directTokenHits++;
+      } else if (doc.searchBlob.includes(tok)) {
+        score += 12;
+        directTokenHits++;
+      } else if (tok.length >= 4) {
+        const titleWords = titleNorm.split(/\s+/);
+        if (titleWords.some(w => editDistance(tok, w) <= (tok.length >= 6 ? 2 : 1))) {
+          score += 18;
           directTokenHits++;
-        } else if (doc.searchBlob.includes(tok)) {
-          score += 12;
-          directTokenHits++;
-        } else if (tok.length >= 5) {
-          const titleWords = titleNorm.split(/\s+/);
-          if (titleWords.some(w => editDistance(tok, w) <= 1)) {
-            score += 16;
+        } else if (relaxed) {
+          const blobWords = doc.searchBlob.split(/\s+/).slice(0, 80);
+          if (blobWords.some(w => w.length >= 4 && editDistance(tok, w) <= 1)) {
+            score += 10;
             directTokenHits++;
           }
         }
       }
-
-      for (const exp of expandedTokens) {
-        if (!baseTokens.includes(exp)) {
-          if (titleNorm.includes(exp)) score += 16;
-          else if (doc.searchBlob.includes(exp)) score += 6;
-        }
-      }
-
-      // Require at least 1 meaningful token or synonym hit
-      if (score < 24 || (baseTokens.length > 0 && directTokenHits === 0 && score < 30)) continue;
-
-      // Intent boosts
-      if ((classification.intent === "drug_info" || classification.intent === "drug_dosing") && doc.type === "drug") score += 18;
-      if (classification.intent === "calculator" && doc.type === "calculator") score += 24;
-      if (classification.intent === "echo_pocus" && doc.type === "echo") score += 22;
-      if (classification.intent === "guideline_summary" && (doc.type === "guideline" || doc.type === "protocol")) score += 20;
-      if (classification.intent === "management_plan" && doc.type === "topic") score += 14;
-
-      scored.push({
-        ...doc,
-        score,
-        validRoute: validateRoute(doc.route)
-      });
     }
 
-    scored.sort((a, b) => b.score - a.score);
-    const maxScore = scored.length ? scored[0].score : 0;
-    const minThreshold = Math.max(24, Math.round(maxScore * 0.5));
-    const filtered = scored.filter(item => item.score >= minThreshold);
+    for (const exp of expandedTokens) {
+      if (!baseTokens.includes(exp)) {
+        if (titleNorm.includes(exp)) score += 18;
+        else if (doc.searchBlob.includes(exp)) score += 7;
+      }
+    }
 
-    // Duplicate suppression by normalized title
+    const minScore = relaxed ? 10 : 24;
+    if (score < minScore) return 0;
+    if (!relaxed && baseTokens.length > 0 && directTokenHits === 0 && score < 28) return 0;
+
+    if ((classification.intent === "drug_info" || classification.intent === "drug_dosing") && doc.type === "drug") score += 18;
+    if (classification.intent === "calculator" && doc.type === "calculator") score += 24;
+    if (classification.intent === "echo_pocus" && doc.type === "echo") score += 22;
+    if (classification.intent === "guideline_summary" && (doc.type === "guideline" || doc.type === "protocol")) score += 20;
+    if (classification.intent === "management_plan" && doc.type === "topic") score += 14;
+    if (classification.intent === "exam_pyq" && doc.type === "pyq") score += 18;
+
+    return score;
+  }
+
+  /**
+   * Layered Search with Multi-Stage Fallback:
+   *  Stage 1: Strict ranked retrieval (with category filter & intent gating)
+   *  Stage 2: Fallback without category filter & relaxed synonym/fuzzy threshold
+   */
+  function retrieveKnowledge(query, options = {}) {
+    const docs = buildKnowledgeIndex();
+    const classification = classifyClinicalQuery(query, options.mode);
+    const tokens = expandQueryTokens(query, classification);
+    const categoryFilter = options.categoryFilter || "all";
+
+    const runPass = (useFilter, relaxed) => {
+      const scored = [];
+      for (const doc of docs) {
+        if (useFilter && categoryFilter !== "all" && doc.type !== categoryFilter) continue;
+        const score = scoreDocument(doc, { ...tokens, classification, relaxed });
+        if (score > 0) scored.push({ ...doc, score, validRoute: validateRoute(doc.route) });
+      }
+      scored.sort((a, b) => b.score - a.score);
+      const maxScore = scored.length ? scored[0].score : 0;
+      const minThreshold = relaxed ? 10 : Math.max(24, Math.round(maxScore * 0.5));
+      return scored.filter(item => item.score >= minThreshold);
+    };
+
+    let fallbackUsed = null;
+    let filtered = runPass(true, false);
+
+    if (!filtered.length) {
+      filtered = runPass(false, true);
+      if (filtered.length) fallbackUsed = "synonym_fuzzy_relaxed";
+    }
+
     const seenTitles = new Set();
     const deduped = [];
     for (const item of filtered) {
@@ -448,23 +650,26 @@
     }
 
     const top = deduped.slice(0, options.limit || 6);
-    const hasOutdated = top.some(r => r.evidenceStatus === "Outdated");
-    const hasUnreviewed = top.some(r => r.evidenceStatus === "Unreviewed" || r.evidenceStatus === "Pending review");
+    const grouped = {};
+    top.forEach(item => {
+      const g = item.group || "Notes";
+      if (!grouped[g]) grouped[g] = [];
+      grouped[g].push(item);
+    });
 
     return {
       query,
       classification,
       intent: classification.intent,
       totalIndexed: docs.length,
+      fallbackUsed,
       results: top,
-      hasOutdated,
-      hasUnreviewed
+      grouped,
+      hasOutdated: top.some(r => r.evidenceStatus === "Outdated"),
+      hasUnreviewed: top.some(r => r.evidenceStatus === "Unreviewed" || r.evidenceStatus === "Pending review")
     };
   }
 
-  /**
-   * Verified External Authoritative References (Real DOIs & Official Society URLs only)
-   */
   const VERIFIED_EXTERNAL_REFERENCES = [
     { match: /\b(ckd|chronic kidney|renal transplant|esrd|kdigo)\b/i, citation: "KDIGO CKD Work Group. Clinical Practice Guideline for Chronic Kidney Disease. Kidney Int, 2024.", url: "https://kdigo.org/guidelines/ckd-evaluation-and-management/", year: 2024 },
     { match: /\b(hyperkalaemia|hyperkalemia|potassium)\b/i, citation: "Clase CM et al. Potassium homeostasis and management of dyskalemia in kidney diseases (KDIGO). Kidney Int, 2020.", url: "https://doi.org/10.1016/j.kint.2019.09.018", year: 2020 },
@@ -476,7 +681,8 @@
     { match: /\b(vasopressin|vasst|septic shock)\b/i, citation: "Russell JA et al. Vasopressin vs Norepinephrine in Septic Shock (VASST). NEJM, 2008.", url: "https://doi.org/10.1056/NEJMoa067373", year: 2008 },
     { match: /\b(abg|anion gap|winters|metabolic acidosis)\b/i, citation: "Kraut JA, Madias NE. Serum Anion Gap: Its Uses and Limitations. CJASN, 2007.", url: "https://doi.org/10.2215/CJN.03020906", year: 2007 },
     { match: /\b(echo|plax|psax|a4c|lvef|tapse|lvot|vti)\b/i, citation: "Lang RM et al. Cardiac Chamber Quantification by Echocardiography in Adults (ASE/EACVI). JASE, 2015.", url: "https://doi.org/10.1016/j.echo.2014.10.003", year: 2015 },
-    { match: /\b(vexus|venous excess)\b/i, citation: "Beaubien-Souligny W et al. Quantifying systemic congestion with POCUS (VExUS). Ultrasound J, 2020.", url: "https://doi.org/10.1186/s13089-020-00163-w", year: 2020 }
+    { match: /\b(vexus|venous excess)\b/i, citation: "Beaubien-Souligny W et al. Quantifying systemic congestion with POCUS (VExUS). Ultrasound J, 2020.", url: "https://doi.org/10.1186/s13089-020-00163-w", year: 2020 },
+    { match: /\b(airway|das|intubation|fona|cico)\b/i, citation: "Frerk C et al. Difficult Airway Society 2015 guidelines for unanticipated difficult intubation. BJA, 2015.", url: "https://doi.org/10.1093/bja/aev371", year: 2015 }
   ];
 
   function extractExternalReferences(query, internalResults) {
@@ -519,6 +725,7 @@
       title: r.shortTitle || r.title,
       fullTitle: r.title,
       category: r.category,
+      group: r.group || r.category,
       type: r.type,
       route: r.route,
       evidenceStatus: normalizeEvidenceStatus(r.evidenceStatus)
@@ -534,9 +741,6 @@
     }));
   }
 
-  /**
-   * Helper: Extract concise bullets from a matched topic's sections by heading keywords.
-   */
   function extractSectionBullets(sections, headingRegex, maxBullets = 3) {
     if (!Array.isArray(sections)) return [];
     const bullets = [];
@@ -554,8 +758,67 @@
   }
 
   /**
-   * Stage 5: Intent-Structured Local Knowledge Synthesis
-   * Never dumps raw database records or combines unrelated calculators.
+   * Phase 5: Intelligent Planning Generator (Study Plan, Research Plan, Checklist)
+   */
+  function generatePlanResponse(query, classification, results) {
+    const q = norm(query);
+    const lines = [];
+
+    if (classification.intent === "study_plan") {
+      const daysMatch = q.match(/\b(7|14|30|60)\b/);
+      const days = daysMatch ? parseInt(daysMatch[1], 10) : 30;
+      const exam = /\bneet\b/.test(q) ? "NEET SS" : (/\bini\b/.test(q) ? "INI SS" : "Postgraduate Exam");
+      const subject = /\bcritical care|icu\b/.test(q) ? "Critical Care" : "Anaesthesiology & Critical Care";
+      const allTopics = (root.KN_STUDY && Array.isArray(root.KN_STUDY.topics)) ? root.KN_STUDY.topics : [];
+      const matchingTopics = results.filter(r => r.type === "topic").map(r => r.shortTitle);
+      const sampleTopics = matchingTopics.length ? matchingTopics.slice(0, 4) : allTopics.slice(0, 4).map(t => t.short || t.name);
+
+      lines.push(`**Objective:** ${days}-Day ${exam} ${subject} Structured Study Plan`);
+      lines.push("");
+      lines.push("**Timeline & Weekly Milestones**");
+      if (days <= 14) {
+        lines.push(`- **Days 1–${Math.ceil(days * 0.6)}:** Core high-yield topics (${sampleTopics.join(", ") || "Respiratory, Haemodynamics, Sepsis, Renal"}) + 40 PYQs/day.`);
+        lines.push(`- **Days ${Math.ceil(days * 0.6) + 1}–${days}:** Timed mock blocks, weak-topic revision, and drug/calculator drills.`);
+      } else {
+        const w1 = Math.round(days * 0.35);
+        const w2 = Math.round(days * 0.7);
+        lines.push(`- **Phase 1 (Days 1–${w1}):** Foundation mastery — ${sampleTopics.slice(0, 2).join(", ") || "Ventilation & Shock"} + Drug Monographs + 30 MCQs/day.`);
+        lines.push(`- **Phase 2 (Days ${w1 + 1}–${w2}):** Subspecialty & POCUS — Echo Expert Pro, ABG/Acid-Base, Guidelines + 50 PYQs/day.`);
+        lines.push(`- **Phase 3 (Days ${w2 + 1}–${days}):** Spaced-repetition consolidation, full-length timed mocks, and error-log remediation.`);
+      }
+      lines.push("");
+      lines.push("**Daily Target:** 2 core topics + 1 drug/calculator drill + 30–50 PYQs with explanation review.");
+      lines.push("*Note: Tell me your weak topics or daily hours to customise this schedule.*");
+      return lines.join("\n");
+    }
+
+    if (classification.intent === "research_plan") {
+      lines.push(`**Objective:** Structured Research Protocol Outline (${classification.topic || "Clinical Study"})`);
+      lines.push("");
+      lines.push("**Steps & Deliverables**");
+      lines.push("- **1. PICO Formulation:** Define Population (ICU/perioperative cohort), Intervention, Comparator, and Primary/Secondary Outcomes (e.g., 28-day mortality, ventilator-free days).");
+      lines.push("- **2. Study Design & Eligibility:** Select RCT, prospective cohort, or observational design with explicit inclusion/exclusion criteria.");
+      lines.push("- **3. Sample Size & Statistical Plan:** Specify α (0.05), power (80–90%), expected effect size, and primary test (chi-square/Cox/linear mixed model).");
+      lines.push("- **4. Ethics & Registry:** Institutional Ethics Committee (IEC) approval, informed consent, and CTRI/ClinicalTrials.gov registration prior to enrolment.");
+      lines.push("*Educational planning template only — confirm formal sample size and biostatistics with an institutional statistician.*");
+      return lines.join("\n");
+    }
+
+    // Checklist / Protocol
+    lines.push(`**Checklist: ${results[0]?.shortTitle || classification.topic}**`);
+    const bullets = results[0]?.sections ? extractSectionBullets(results[0].sections, null, 5) : [];
+    if (bullets.length) {
+      bullets.forEach((b, i) => lines.push(`- [ ] **Step ${i + 1}:** ${b}`));
+    } else {
+      lines.push("- [ ] **Pre-procedure:** Verify patient identity, airway/haemodynamic backup, monitors, and emergency drugs.");
+      lines.push("- [ ] **Execution:** Follow Plan A → Plan B/C → Plan D escalation without delay; confirm end-points objectively.");
+      lines.push("- [ ] **Post-procedure:** Document complications, handover plan, and monitoring targets.");
+    }
+    return lines.join("\n");
+  }
+
+  /**
+   * Intent-Structured Local Knowledge Synthesis
    */
   function synthesizeLocalResponse({ query, mode = "tutor", level = "postgraduate", detail = "quick", retrieval, pageContext }) {
     const results = (retrieval && retrieval.results) || [];
@@ -569,16 +832,15 @@
       lines.push("**Your next step:**");
       lines.push("- Immediate ABCDE assessment and bedside tests (ABG, POCUS/Echo, CXR, lactate)?");
       lines.push("- Leading differential diagnosis?");
+    } else if (intent === "study_plan" || intent === "research_plan" || intent === "checklist") {
+      lines.push(generatePlanResponse(query, classification, results));
     } else if (!results.length) {
-      lines.push(`No matching verified entry was found in the local KnockoutNotes index for **"${query}"**.`);
-      if (pageContext && pageContext.title) {
-        lines.push(`Try asking about a specific topic, drug, or echo view (e.g. *CKD anaesthesia*, *hyperkalaemia*, *mechanical power*, *TAPSE*, or *VExUS*).`);
-      }
+      lines.push(`No matching verified entry was found in the local index (${retrieval?.totalIndexed || 0} indexed items) for **"${query}"**.`);
+      lines.push("- Try a broader clinical term (e.g., *CKD anaesthesia*, *ARDS*, *norepinephrine*, *TAPSE*, *VExUS*) or ask me to build a study/research plan.");
     } else {
       const primary = results[0];
 
       if (intent === "management_plan" && primary.sections && primary.sections.length) {
-        // Structured perioperative / clinical management plan
         const preop = extractSectionBullets(primary.sections, /preop|definition|staging|dialysis|assessment|optimis|electrolyte|anemia|coagul/i, 3);
         const intraop = extractSectionBullets(primary.sections, /intraop|induction|volatile|relaxant|fluid|monitoring|hemodynamic|regional|neuraxial/i, 3);
         const postop = extractSectionBullets(primary.sections, /postop|analgesia|pain|recovery|disposition|monitoring/i, 2);
@@ -615,7 +877,7 @@
           lines.push(`- ${stripHtml(d.complications).slice(0, 240)}`);
         }
         if (/\b(calculate|rate|ml\/hr)\b/i.test(query)) {
-          lines.push("- *Missing patient variables:* Provide weight (kg), target dose (mcg/kg/min or units/min), and syringe concentration (e.g., 4 mg/50 mL) to compute exact mL/hr via the Vasopressor Calculator.");
+          lines.push("- *Missing patient variables:* Provide weight (kg), target dose (mcg/kg/min or units/min), and syringe concentration to compute mL/hr.");
         }
       } else if (intent === "comparison" && results.length >= 2) {
         lines.push(`**Comparison: ${results[0].shortTitle} vs ${results[1].shortTitle}**`);
@@ -652,7 +914,6 @@
         const bullets = primary.sections ? extractSectionBullets(primary.sections, null, 4) : [primary.snippet.slice(0, 280)];
         bullets.forEach(b => lines.push(`- ${b}`));
       } else {
-        // Concise direct answer from top matched source
         const sentences = stripHtml(primary.snippet).split(/(?<=[.!?])\s+/).filter(Boolean);
         lines.push(sentences.slice(0, detail === "detailed" ? 5 : 3).join(" ").slice(0, detail === "detailed" ? 700 : 380));
         if (primary.sections && primary.sections.length > 1) {
@@ -744,8 +1005,8 @@
     } else {
       suggestedPrompts = [
         "Plan CKD in anaesthesia",
-        "Explain mechanical power in ventilation",
-        "Compare norepinephrine and vasopressin in septic shock"
+        "Prepare a 30-day NEET SS Critical Care study plan",
+        "Compare noradrenaline and vasopressin in septic shock"
       ];
     }
 
@@ -769,7 +1030,10 @@
   }
 
   root.KN_DR_KNOCKY_KNOWLEDGE = {
+    ensureKnowledgeLoaded,
+    resolveFollowUpQuery,
     classifyClinicalQuery,
+    buildKnowledgeIndex,
     retrieveKnowledge,
     extractPageContext,
     synthesizeLocalResponse,
