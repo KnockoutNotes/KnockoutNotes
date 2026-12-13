@@ -1042,6 +1042,32 @@
     };
   }
 
+  function getPlatformCatalogSummary() {
+    const docs = buildKnowledgeIndex();
+    const counts = {};
+    const samples = {};
+    docs.forEach(d => {
+      const cat = d.category || "Other";
+      counts[cat] = (counts[cat] || 0) + 1;
+      if (!samples[cat]) samples[cat] = [];
+      if (samples[cat].length < 5 && d.shortTitle) samples[cat].push(d.shortTitle);
+    });
+    return {
+      totalIndexed: docs.length,
+      modules: [
+        "Study Mode (/study.html)",
+        "Drug Monographs (/drugs.html)",
+        "Clinical Calculators (/calculators.html)",
+        "Critical Care & PYQs (/critical-care.html)",
+        "Echo Expert Pro & POCUS (/echo-expert-pro.html)",
+        "Guidelines & Protocols (/notes.html)",
+        "Code Room 2.0 (/resuscitation-chamber.html)"
+      ],
+      counts,
+      samples
+    };
+  }
+
   function runDeterministicCalculation(kind, inputs) {
     const adv = root.KN_ADV_CALC;
     if (kind === "pbw" && adv && typeof adv.computePBW === "function") return adv.computePBW(inputs);
@@ -1056,6 +1082,7 @@
     resolveFollowUpQuery,
     classifyClinicalQuery,
     buildKnowledgeIndex,
+    getPlatformCatalogSummary,
     retrieveKnowledge,
     extractPageContext,
     synthesizeLocalResponse,

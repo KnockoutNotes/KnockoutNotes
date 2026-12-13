@@ -376,6 +376,10 @@
         detail: state.detail,
         stream: Boolean(state.status.streamingSupported),
         pageContext: state.pageContext,
+        classification: retrieval.classification || null,
+        platformCatalog: (knowledge && typeof knowledge.getPlatformCatalogSummary === "function")
+          ? knowledge.getPlatformCatalogSummary()
+          : null,
         evidence: retrieval.results || [],
         messages: conv.messages.filter(m => m.id !== assistantMsg.id && !m.id.startsWith("msg_welcome_")).slice(-12).map(m => ({
           role: m.role,

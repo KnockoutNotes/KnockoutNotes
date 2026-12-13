@@ -256,6 +256,8 @@ export async function handleDrKnockyChat(request, env, userAuth, isAdmin = false
   const level = sanitizeText(body.level || 'postgraduate', 32);
   const detail = sanitizeText(body.detail || 'quick', 32);
   const pageContext = body.pageContext && typeof body.pageContext === 'object' ? body.pageContext : null;
+  const classification = body.classification && typeof body.classification === 'object' ? body.classification : null;
+  const platformCatalog = body.platformCatalog && typeof body.platformCatalog === 'object' ? body.platformCatalog : null;
 
   // Mock / Local Knowledge Mode (no live provider configured)
   if (config.isMock || !config.available) {
@@ -286,7 +288,7 @@ export async function handleDrKnockyChat(request, env, userAuth, isAdmin = false
     };
   }
 
-  const systemPrompt = buildDrKnockySystemPrompt({ mode, level, detail, evidenceText, sourceMap, pageContext });
+  const systemPrompt = buildDrKnockySystemPrompt({ mode, level, detail, evidenceText, sourceMap, pageContext, classification, platformCatalog });
   const llmMessages = [
     { role: 'system', content: systemPrompt },
     ...boundedHistory
