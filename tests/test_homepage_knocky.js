@@ -61,7 +61,11 @@ async function run() {
 
     console.log(`=== HOMEPAGE E2E VERIFICATION (${BASE_URL}) ===`);
     await send('Page.navigate', { url: BASE_URL + '/' });
-    await delay(2600);
+    for (let i = 0; i < 40; i++) {
+      const ready = await evalJS(`Boolean(document.querySelector('.kn-updates-pill') && document.getElementById('dkMascotWrap') && document.getElementById('dkMascotSpeech')?.classList.contains('visible'))`);
+      if (ready) break;
+      await delay(300);
+    }
 
     // 1. Dr. Knocky mounted above Recent Updates, climbed, waved, and greeted
     const initCheck = await evalJS(`(() => {
