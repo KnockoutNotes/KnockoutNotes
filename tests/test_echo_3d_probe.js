@@ -133,17 +133,35 @@ async function main() {
     assert(loaded.includes('ribcage') && loaded.includes('heart') && loaded.includes('lungs'), `Expected ribcage, heart, lungs loaded; got ${JSON.stringify(loaded)}`);
     console.log('✅ Initial GLBs loaded in WebGL:', loaded.join(', '));
 
-    // Verify A4C loads clinical <video>
+    // Verify A4C loads clinical <video> in Mode A
     await evalJS(`window.__ECHO_3D_LAB__.selectPreset('a4c', true)`);
     await delay(300);
     const hasVideo = await evalJS(`!!document.querySelector('#plUsStage video')`);
     assert.strictEqual(hasVideo, true, 'Expected clinical <video> for A4C');
 
-    // Verify PSAX-AV shows honest unavailable message (not SVG)
+    // Verify PSAX-AV falls back to Mode B (Live Anatomical Simulation) instead of blank monitor
     await evalJS(`window.__ECHO_3D_LAB__.selectPreset('psax-av', true)`);
-    await delay(200);
-    const stageText = await evalJS(`document.getElementById('plUsStage').textContent`);
-    assert(stageText.includes('Clinical ultrasound cine loop not yet available.'), `Unexpected PSAX-AV text: ${stageText}`);
+    await delay(350);
+    const simVisibleOnFallback = await evalJS(`document.getElementById('plUsSimPane').style.display !== 'none'`);
+    assert.strictEqual(simVisibleOnFallback, true, 'Expected PSAX-AV to fall back to Live Anatomical Simulation');
+
+    // Verify Live Anatomical Simulation renders dynamic cross-section & interactive labels
+    const labelCount = await evalJS(`document.querySelectorAll('#plSimLabels .pl-label-btn').length`);
+    assert(labelCount >= 1, `Expected intersected GLB anatomical labels in Live Simulation, got ${labelCount}`);
+    const hasNonBlackPixels = await evalJS(`(() => {
+      const c = document.getElementById('plSimCanvas');
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let lit = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] > 20 || d[i+1] > 20 || d[i+2] > 20) lit++;
+      return lit > 100;
+    })()`);
+    assert.strictEqual(hasNonBlackPixels, true, 'Expected live cross-sectional GLB pixels in #plSimCanvas');
+
+    // Switch back to Mode A on PLAX and verify preserved cine loop
+    await evalJS(`window.__ECHO_3D_LAB__.setUsMode('clinical'); window.__ECHO_3D_LAB__.selectPreset('plax', true);`);
+    await delay(300);
+    const plaxVideoSrc = await evalJS(`document.querySelector('#plUsStage video')?.getAttribute('src')`);
+    assert.strictEqual(plaxVideoSrc, '/echo-expert-pro/3d-probe/assets/clinical-ultrasound/plax.webm', 'PLAX clinical cine loop preserved');
 
     // Verify Subcostal triggers liver.glb & Abdominal triggers kidney.glb
     await evalJS(`window.__ECHO_3D_LAB__.selectPreset('subcostal-4c', true)`);

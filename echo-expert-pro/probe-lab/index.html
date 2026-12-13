@@ -148,8 +148,8 @@
           </label>
         </div>
 
-        <div style="margin-top:10px;">
-          <button type="button" id="plResetProbeBtn" class="pl-btn pl-btn-primary" style="width:100%;">↺ Reset Probe to Preset</button>
+        <div style="margin-top:10px;display:grid;gap:6px;">
+          <button type="button" id="plResetProbeBtn" class="pl-btn pl-btn-primary" style="width:100%;">↺ Return to Standard Preset</button>
         </div>
       </div>
     </aside>
@@ -254,25 +254,59 @@
 
       <div class="pl-panel">
         <div class="pl-panel-header">
-          <span class="pl-panel-title-text">Clinical Ultrasound Monitor</span>
+          <span class="pl-panel-title-text">Ultrasound Monitor (Dual Mode)</span>
         </div>
         <div class="pl-panel-body">
+          <div class="pl-monitor-tabs" role="tablist" aria-label="Ultrasound display mode">
+            <button type="button" class="pl-tab-btn active" data-us-mode="clinical" role="tab" aria-selected="true">Mode A · Clinical Reference</button>
+            <button type="button" class="pl-tab-btn" data-us-mode="simulation" role="tab" aria-selected="false">Mode B · Live Simulation</button>
+          </div>
+
           <div id="plUsMonitor" class="pl-us-monitor">
             <div class="pl-us-topbar">
               <strong id="plUsMonitorTitle">Parasternal Long Axis (PLAX)</strong>
-              <button type="button" id="plUsFsBtn" class="pl-btn pl-btn-sm">⛶ Fullscreen</button>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" id="plReturnPresetBtn" class="pl-btn pl-btn-sm" style="display:none;">↺ Preset</button>
+                <button type="button" id="plUsFsBtn" class="pl-btn pl-btn-sm">⛶ Fullscreen</button>
+              </div>
             </div>
-            <div id="plUsStage" class="pl-us-stage">
-              <div class="pl-us-empty">Loading clinical ultrasound acquisition...</div>
+
+            <div id="plUsRefNote" class="pl-us-ref-note" style="display:none;">
+              <span id="plUsRefNoteText">Free exploration – no standard clinical view mapped. Showing reference recording.</span>
             </div>
-            <div id="plUsControls" class="pl-us-controls" style="display:none;">
-              <button type="button" id="plUsPlayBtn" class="pl-btn pl-btn-sm">❚❚ Pause</button>
-              <input id="plUsSeek" type="range" min="0" max="100" step="0.5" value="0" aria-label="Cine loop playback position">
-              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;">
-                <input id="plUsLoopChk" type="checkbox" checked> Loop
-              </label>
+
+            <!-- Mode A: Clinical Reference -->
+            <div id="plUsClinicalPane">
+              <div id="plUsStage" class="pl-us-stage">
+                <div class="pl-us-empty">Loading clinical ultrasound acquisition...</div>
+              </div>
+              <div id="plUsControls" class="pl-us-controls" style="display:none;">
+                <button type="button" id="plUsPlayBtn" class="pl-btn pl-btn-sm">❚❚ Pause</button>
+                <input id="plUsSeek" type="range" min="0" max="100" step="0.5" value="0" aria-label="Cine loop playback position">
+                <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;">
+                  <input id="plUsLoopChk" type="checkbox" checked> Loop
+                </label>
+              </div>
+              <div id="plUsAttribution" class="pl-us-attribution"></div>
             </div>
-            <div id="plUsAttribution" class="pl-us-attribution"></div>
+
+            <!-- Mode B: Live Anatomical Simulation -->
+            <div id="plUsSimPane" style="display:none;">
+              <div class="pl-sim-banner">INTERACTIVE ANATOMICAL ULTRASOUND SIMULATION – NOT A CLINICAL SCAN</div>
+              <div class="pl-us-stage">
+                <div class="pl-sim-wrap">
+                  <canvas id="plSimCanvas" width="360" height="260" aria-label="Live cross-sectional anatomical ultrasound simulation"></canvas>
+                </div>
+              </div>
+              <div class="pl-sim-labels-bar">
+                <span style="font-size:11px;color:#94a3b8;font-weight:700;">Structures in Plane:</span>
+                <div id="plSimLabels" style="display:flex;flex-wrap:wrap;gap:5px;flex:1;"></div>
+                <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#94a3b8;cursor:pointer;">
+                  <input type="checkbox" id="plHideLabelsChk"> Hide Labels
+                </label>
+              </div>
+              <div id="plLabelDetail" class="pl-label-detail" style="display:none;"></div>
+            </div>
           </div>
 
           <details class="pl-schematic-drawer">
