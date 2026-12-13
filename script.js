@@ -1522,10 +1522,14 @@
     }
 
     window.KnockoutNotesData = { loadData, newest };
+  }
 
-    // Bootstrap Dr. Knocky AI Companion across all public KnockoutNotes pages
-    if (!document.getElementById("dkWorkspaceApp") && !document.querySelector('link[href*="dr-knocky.css"]')) {
-      const ver = "20261213d";
+  // Independent, fault-isolated global bootstrapper for Dr. Knocky across all pages
+  function bootstrapDrKnocky() {
+    try {
+      if (document.getElementById("dkWorkspaceApp") || document.getElementById("dkMascotWrap")) return;
+      if (document.querySelector('link[href*="dr-knocky.css"]')) return;
+      const ver = "20261213e";
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = "/dr-knocky.css?v=" + ver;
@@ -1541,12 +1545,16 @@
         document.body.appendChild(s);
       });
       loadScript("dr-knocky-knowledge.js").then(() => loadScript("dr-knocky.js"));
-    }
+    } catch (_) {}
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initKnockoutNotes);
+    document.addEventListener("DOMContentLoaded", () => {
+      bootstrapDrKnocky();
+      initKnockoutNotes();
+    });
   } else {
+    bootstrapDrKnocky();
     initKnockoutNotes();
   }
 })();

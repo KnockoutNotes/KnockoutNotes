@@ -2129,7 +2129,7 @@ html.dark .viewer-stage,
    ========================================================================== */
 .kn-updates-pill {
   position: fixed;
-  right: 28px;
+  right: 120px;
   bottom: 28px;
   z-index: 1100;
   display: flex;
@@ -2604,7 +2604,7 @@ body.is-mobile-app .footer-app-row {
     gap: 10px;
   }
   .kn-updates-pill {
-    right: 14px;
+    right: 92px;
     bottom: 14px;
     padding: 8px 14px;
     font-size: 12px;

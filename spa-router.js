@@ -38,7 +38,12 @@
     "knBubbleOverlay",
     "knSearchModal",
     "knPageStage",
-    "knSpatialViewer"
+    "knSpatialViewer",
+    "dkMascotWrap",
+    "dkDrawer",
+    "dkReopenTab",
+    "dkSelectionPill",
+    "dkFab"
   ]);
 
   var SHELL_CLASSES = [

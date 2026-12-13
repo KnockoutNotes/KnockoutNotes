@@ -705,13 +705,13 @@
   }
 
   function isMascotDismissed() {
-    try { return localStorage.getItem(MASCOT_DISMISS_KEY) === "1"; } catch (_) { return false; }
+    try { return sessionStorage.getItem(MASCOT_DISMISS_KEY) === "1"; } catch (_) { return false; }
   }
 
   function setMascotDismissed(dismissed) {
     try {
-      if (dismissed) localStorage.setItem(MASCOT_DISMISS_KEY, "1");
-      else localStorage.removeItem(MASCOT_DISMISS_KEY);
+      if (dismissed) sessionStorage.setItem(MASCOT_DISMISS_KEY, "1");
+      else sessionStorage.removeItem(MASCOT_DISMISS_KEY);
     } catch (_) {}
     const wrap = document.getElementById("dkMascotWrap");
     const reopen = document.getElementById("dkReopenTab");
@@ -719,34 +719,6 @@
     if (wrap) wrap.classList.toggle("hidden", dismissed);
     if (reopen) reopen.classList.toggle("visible", dismissed);
     if (speech && dismissed) speech.classList.remove("visible");
-  }
-
-  function anchorMascotToRecentUpdates() {
-    const wrap = document.getElementById("dkMascotWrap");
-    const reopen = document.getElementById("dkReopenTab");
-    const updatesPill = document.querySelector(".kn-updates-pill");
-    if (!wrap) return;
-
-    if (updatesPill) {
-      const rect = updatesPill.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const bottomPx = Math.max(14, Math.round(window.innerHeight - rect.top - 4));
-        const rightPx = Math.max(12, Math.round(window.innerWidth - rect.right + 4));
-        wrap.style.bottom = bottomPx + "px";
-        wrap.style.right = rightPx + "px";
-        if (reopen) {
-          reopen.style.bottom = (bottomPx + 4) + "px";
-          reopen.style.right = rightPx + "px";
-        }
-        return;
-      }
-    }
-    wrap.style.bottom = "";
-    wrap.style.right = "";
-    if (reopen) {
-      reopen.style.bottom = "";
-      reopen.style.right = "";
-    }
   }
 
   function runHomepageEntrance() {
@@ -777,18 +749,18 @@
       return;
     }
 
-    // 1-4: Climb smoothly onto Recent Updates bar
+    // 1-4: Briefly climb toward Recent Updates bar, wave, greet, then return to fixed bottom-right corner
     wrap.classList.add("dk-climbing");
+    wrap.style.transform = "translate(-78px, -24px)";
     setTimeout(() => {
       wrap.classList.remove("dk-climbing");
-      // 5-6: Wave hand toward user
       wrap.classList.add("dk-waving");
-      // 7: Show greeting bubble
       if (!isMascotDismissed() && !state.isOpen) {
         speech.classList.add("visible");
       }
       setTimeout(() => {
         wrap.classList.remove("dk-waving");
+        wrap.style.transform = "";
       }, 2200);
       setTimeout(() => {
         speech.classList.remove("visible");
@@ -848,13 +820,6 @@
     reopenTab.setAttribute("aria-label", "Restore Dr. Knocky");
     reopenTab.innerHTML = `<span>🩺</span><span>Dr. Knocky</span>`;
     document.body.appendChild(reopenTab);
-
-    anchorMascotToRecentUpdates();
-    window.addEventListener("resize", anchorMascotToRecentUpdates, { passive: true });
-    const updatesPillEl = document.querySelector(".kn-updates-pill");
-    if (updatesPillEl && typeof ResizeObserver === "function") {
-      new ResizeObserver(anchorMascotToRecentUpdates).observe(updatesPillEl);
-    }
 
     if (isMascotDismissed()) {
       setMascotDismissed(true);
