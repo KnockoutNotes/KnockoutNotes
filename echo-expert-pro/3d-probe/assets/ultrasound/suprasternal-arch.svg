@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" width="440" height="280" role="img" aria-label="Suprasternal Notch — Aortic Arch educational ultrasound schematic">
+  <defs>
+    <radialGradient id="bg-suprasternal-arch" cx="50%" cy="10%" r="85%">
+      <stop offset="0%" stop-color="#0b1f33"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </radialGradient>
+    <clipPath id="sector-suprasternal-arch">
+      <path d="M 220 26 L 62 248 Q 220 278 378 248 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="440" height="280" rx="14" fill="#030712"/>
+  <path d="M 220 26 L 62 248 Q 220 278 378 248 Z" fill="url(#bg-suprasternal-arch)" stroke="#1e293b" stroke-width="1.5"/>
+  <g clip-path="url(#sector-suprasternal-arch)">
+    
+      <!-- Candy-cane Aortic Arch -->
+      <path d="M 164 195 Q 164 108 224 108 Q 284 108 284 210 L 258 210 Q 258 134 224 134 Q 190 134 190 195 Z" fill="#07192b" stroke="#f43f5e" stroke-width="2"/>
+      <!-- Arch Branches -->
+      <line x1="202" y1="112" x2="196" y2="82" stroke="#f43f5e" stroke-width="4"/>
+      <line x1="224" y1="108" x2="224" y2="78" stroke="#f43f5e" stroke-width="4"/>
+      <line x1="246" y1="112" x2="254" y2="84" stroke="#f43f5e" stroke-width="4"/>
+      <!-- Right Pulmonary Artery below arch -->
+      <circle cx="224" cy="164" r="16" fill="#040d17" stroke="#38bdf8" stroke-width="1.8"/>
+      <text x="148" y="162" fill="#fda4af" font-size="10" font-weight="600">Asc</text>
+      <text x="288" y="162" fill="#fda4af" font-size="10" font-weight="600">Desc</text>
+      <text x="212" y="168" fill="#7dd3fc" font-size="10" font-weight="700">RPA</text>
+    
+  </g>
+  <!-- Orientation Dot (Standard Cardiology Screen-Right) -->
+  <circle cx="312" cy="52" r="5" fill="#22d3ee"/>
+  <text x="322" y="55" fill="#67e8f9" font-family="system-ui, sans-serif" font-size="9" font-weight="700">PROBE MARKER</text>
+  <!-- Depth scale ticks -->
+  <g stroke="#475569" stroke-width="1">
+    <line x1="392" y1="60" x2="400" y2="60"/>
+    <line x1="392" y1="105" x2="400" y2="105"/>
+    <line x1="392" y1="150" x2="400" y2="150"/>
+    <line x1="392" y1="195" x2="400" y2="195"/>
+    <line x1="392" y1="240" x2="400" y2="240"/>
+  </g>
+  <text x="14" y="22" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="11" font-weight="700">Suprasternal Notch — Aortic Arch</text>
+  <text x="14" y="36" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">Depth: 16 cm | Sector Schematic</text>
+  <text x="14" y="268" fill="#64748b" font-family="system-ui, sans-serif" font-size="8.5" font-weight="600">EDUCATIONAL SCHEMATIC — NOT A REAL PATIENT SCAN</text>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" width="440" height="280" role="img" aria-label="PSAX — Mitral Valve Level educational ultrasound schematic">
+  <defs>
+    <radialGradient id="bg-psax-mv" cx="50%" cy="10%" r="85%">
+      <stop offset="0%" stop-color="#0b1f33"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </radialGradient>
+    <clipPath id="sector-psax-mv">
+      <path d="M 220 26 L 62 248 Q 220 278 378 248 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="440" height="280" rx="14" fill="#030712"/>
+  <path d="M 220 26 L 62 248 Q 220 278 378 248 Z" fill="url(#bg-psax-mv)" stroke="#1e293b" stroke-width="1.5"/>
+  <g clip-path="url(#sector-psax-mv)">
+    
+      <!-- RV Crescent -->
+      <path d="M 142 124 Q 175 94 222 98 Q 196 122 184 156 Q 152 152 142 124 Z" fill="#0d2336" stroke="#38bdf8" stroke-width="1.6"/>
+      <!-- LV Outer Wall -->
+      <circle cx="232" cy="154" r="54" fill="#0a1e30" stroke="#94a3b8" stroke-width="2"/>
+      <!-- LV Cavity -->
+      <circle cx="232" cy="154" r="41" fill="#061320" stroke="#38bdf8" stroke-width="1.6"/>
+      <!-- Fish-mouth Mitral Orifice -->
+      <ellipse cx="232" cy="154" rx="22" ry="11" fill="#040a14" stroke="#f8fafc" stroke-width="2.2"/>
+      <text x="156" y="128" fill="#7dd3fc" font-size="11" font-weight="600">RV</text>
+      <text x="216" y="158" fill="#e0f2fe" font-size="10" font-weight="700">MV</text>
+      <text x="224" y="125" fill="#7dd3fc" font-size="10">Ant</text>
+      <text x="220" y="186" fill="#7dd3fc" font-size="10">Post</text>
+    
+  </g>
+  <!-- Orientation Dot (Standard Cardiology Screen-Right) -->
+  <circle cx="312" cy="52" r="5" fill="#22d3ee"/>
+  <text x="322" y="55" fill="#67e8f9" font-family="system-ui, sans-serif" font-size="9" font-weight="700">PROBE MARKER</text>
+  <!-- Depth scale ticks -->
+  <g stroke="#475569" stroke-width="1">
+    <line x1="392" y1="60" x2="400" y2="60"/>
+    <line x1="392" y1="105" x2="400" y2="105"/>
+    <line x1="392" y1="150" x2="400" y2="150"/>
+    <line x1="392" y1="195" x2="400" y2="195"/>
+    <line x1="392" y1="240" x2="400" y2="240"/>
+  </g>
+  <text x="14" y="22" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="11" font-weight="700">PSAX — Mitral Valve Level</text>
+  <text x="14" y="36" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">Depth: 15 cm | Sector Schematic</text>
+  <text x="14" y="268" fill="#64748b" font-family="system-ui, sans-serif" font-size="8.5" font-weight="600">EDUCATIONAL SCHEMATIC — NOT A REAL PATIENT SCAN</text>
+</svg>

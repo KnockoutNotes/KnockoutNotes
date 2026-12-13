@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" width="440" height="280" role="img" aria-label="A3C — Apical Three Chamber (Long Axis) educational ultrasound schematic">
+  <defs>
+    <radialGradient id="bg-a3c" cx="50%" cy="10%" r="85%">
+      <stop offset="0%" stop-color="#0b1f33"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </radialGradient>
+    <clipPath id="sector-a3c">
+      <path d="M 220 26 L 62 248 Q 220 278 378 248 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="440" height="280" rx="14" fill="#030712"/>
+  <path d="M 220 26 L 62 248 Q 220 278 378 248 Z" fill="url(#bg-a3c)" stroke="#1e293b" stroke-width="1.5"/>
+  <g clip-path="url(#sector-a3c)">
+    
+      <!-- LV -->
+      <path d="M 218 76 Q 168 112 174 164 L 250 156 Q 262 114 218 76 Z" fill="#061320" stroke="#38bdf8" stroke-width="1.8"/>
+      <!-- LVOT / Ao -->
+      <path d="M 248 156 L 288 188 L 270 206 L 234 170 Z" fill="#07192b" stroke="#22d3ee" stroke-width="1.6"/>
+      <!-- LA -->
+      <path d="M 178 164 Q 178 218 218 224 Q 246 218 248 176 Z" fill="#07192b" stroke="#38bdf8" stroke-width="1.6"/>
+      <!-- MV -->
+      <line x1="182" y1="164" x2="214" y2="174" stroke="#f8fafc" stroke-width="2"/>
+      <line x1="242" y1="160" x2="222" y2="174" stroke="#f8fafc" stroke-width="2"/>
+      <text x="206" y="132" fill="#e0f2fe" font-size="12" font-weight="700">LV</text>
+      <text x="202" y="202" fill="#7dd3fc" font-size="11" font-weight="600">LA</text>
+      <text x="268" y="182" fill="#67e8f9" font-size="10" font-weight="600">Ao</text>
+    
+  </g>
+  <!-- Orientation Dot (Standard Cardiology Screen-Right) -->
+  <circle cx="312" cy="52" r="5" fill="#22d3ee"/>
+  <text x="322" y="55" fill="#67e8f9" font-family="system-ui, sans-serif" font-size="9" font-weight="700">PROBE MARKER</text>
+  <!-- Depth scale ticks -->
+  <g stroke="#475569" stroke-width="1">
+    <line x1="392" y1="60" x2="400" y2="60"/>
+    <line x1="392" y1="105" x2="400" y2="105"/>
+    <line x1="392" y1="150" x2="400" y2="150"/>
+    <line x1="392" y1="195" x2="400" y2="195"/>
+    <line x1="392" y1="240" x2="400" y2="240"/>
+  </g>
+  <text x="14" y="22" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="11" font-weight="700">A3C — Apical Three Chamber (Long Axis)</text>
+  <text x="14" y="36" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">Depth: 16 cm | Sector Schematic</text>
+  <text x="14" y="268" fill="#64748b" font-family="system-ui, sans-serif" font-size="8.5" font-weight="600">EDUCATIONAL SCHEMATIC — NOT A REAL PATIENT SCAN</text>
+</svg>

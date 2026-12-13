@@ -67,7 +67,7 @@ function startServer() {
       let cleanUrl = (req.url || '/').split('?')[0];
       if (cleanUrl === '/') cleanUrl = '/index.html';
       let fp = path.join(process.cwd(), cleanUrl);
-      if (!fs.existsSync(fp) && fs.existsSync(fp + '.html')) fp += '.html';
+      if ((!fs.existsSync(fp) || fs.statSync(fp).isDirectory()) && fs.existsSync(fp + '.html')) fp += '.html';
       if (!fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { res.writeHead(404); res.end('Not found'); return; }
       res.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' });
       fs.createReadStream(fp).pipe(res);

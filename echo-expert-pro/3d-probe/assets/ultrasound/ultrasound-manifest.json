@@ -1,0 +1,200 @@
+{
+  "generatedAt": "2026-12-13",
+  "disclaimer": "Educational schematic diagrams created for KnockoutNotes Echo Expert Pro. Not real patient ultrasound acquisitions.",
+  "license": "CC0 / KnockoutNotes Original Educational Schematic",
+  "assets": [
+    {
+      "viewId": "plax",
+      "title": "PLAX — Parasternal Long Axis",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/plax.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "RVOT",
+        "LV",
+        "LA",
+        "Ao Root",
+        "MV",
+        "AV"
+      ]
+    },
+    {
+      "viewId": "psax-av",
+      "title": "PSAX — Aortic Valve Level",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/psax-av.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "AV (3 cusps)",
+        "LA",
+        "RA",
+        "RVOT",
+        "PV",
+        "TV"
+      ]
+    },
+    {
+      "viewId": "psax-mv",
+      "title": "PSAX — Mitral Valve Level",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/psax-mv.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "LV",
+        "MV (Fish-mouth)",
+        "RV",
+        "IVS"
+      ]
+    },
+    {
+      "viewId": "psax-pm",
+      "title": "PSAX — Papillary Muscle Level",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/psax-pm.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "LV",
+        "ALPM",
+        "PMPM",
+        "RV",
+        "IVS"
+      ]
+    },
+    {
+      "viewId": "psax-apical",
+      "title": "PSAX — Apical Level",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/psax-apical.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "LV Apex",
+        "Circumferential Myocardium"
+      ]
+    },
+    {
+      "viewId": "a4c",
+      "title": "A4C — Apical Four Chamber",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/a4c.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "LV",
+        "RV",
+        "LA",
+        "RA",
+        "MV",
+        "TV",
+        "IVS",
+        "IAS"
+      ]
+    },
+    {
+      "viewId": "a2c",
+      "title": "A2C — Apical Two Chamber",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/a2c.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "LV (Anterior & Inferior walls)",
+        "LA",
+        "MV",
+        "LAA"
+      ]
+    },
+    {
+      "viewId": "a3c",
+      "title": "A3C — Apical Three Chamber (Long Axis)",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/a3c.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "LV",
+        "LA",
+        "LVOT",
+        "AV",
+        "Ao Root",
+        "MV"
+      ]
+    },
+    {
+      "viewId": "a5c",
+      "title": "A5C — Apical Five Chamber",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/a5c.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "LV",
+        "RV",
+        "LA",
+        "RA",
+        "LVOT / AV (5th chamber)"
+      ]
+    },
+    {
+      "viewId": "subcostal-4c",
+      "title": "Subcostal Four Chamber",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/subcostal-4c.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "Liver (Acoustic Window)",
+        "RV",
+        "RA",
+        "LV",
+        "LA",
+        "IAS"
+      ]
+    },
+    {
+      "viewId": "subcostal-ivc",
+      "title": "Subcostal IVC Long Axis",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/subcostal-ivc.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "Liver",
+        "IVC",
+        "Hepatic Vein",
+        "RA"
+      ]
+    },
+    {
+      "viewId": "suprasternal-arch",
+      "title": "Suprasternal Notch — Aortic Arch",
+      "file": "echo-expert-pro/3d-probe/assets/ultrasound/suprasternal-arch.svg",
+      "source": "KnockoutNotes Original Educational Schematic",
+      "license": "CC0 / KnockoutNotes",
+      "acquisitionType": "Educational Vector Schematic",
+      "category": "Normal Reference Anatomy",
+      "structures": [
+        "Asc Ao",
+        "Aortic Arch",
+        "Desc Ao",
+        "Head & Neck Vessels",
+        "RPA"
+      ]
+    }
+  ]
+}

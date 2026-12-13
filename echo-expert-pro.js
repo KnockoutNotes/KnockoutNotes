@@ -634,6 +634,10 @@
 
       <article class="eep-card" style="margin-bottom:16px;">
         <div class="eep-card-meta"><span>🧭 Probe Lab — Interactive 2D Chest Simulator</span><span class="eep-evidence-tag">Educational Simulation – Not Diagnostic Imaging</span></div>
+        <div style="margin:10px 0 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.28);">
+          <div style="font-size:13px;"><strong>NEW: Interactive 3D Thoracic Ultrasound Simulator</strong> — Rotate 3D anatomy, drag the transducer across the chest wall &amp; practice all 12 echo views.</div>
+          <a href="/echo-expert-pro/probe-lab" class="eep-btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">Launch 3D Probe Lab →</a>
+        </div>
         <div class="eep-chip-row">
           ${D.PROBE_POSITIONS.map(p => `
             <button type="button" class="eep-nav-tab ${p.id === activeProbe.id ? 'is-active' : ''}" data-eep-probe="${esc(p.id)}">${esc(p.label)}</button>

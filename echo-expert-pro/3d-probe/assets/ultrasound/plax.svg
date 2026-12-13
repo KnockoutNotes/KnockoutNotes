@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" width="440" height="280" role="img" aria-label="PLAX — Parasternal Long Axis educational ultrasound schematic">
+  <defs>
+    <radialGradient id="bg-plax" cx="50%" cy="10%" r="85%">
+      <stop offset="0%" stop-color="#0b1f33"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </radialGradient>
+    <clipPath id="sector-plax">
+      <path d="M 220 26 L 62 248 Q 220 278 378 248 Z"/>
+    </clipPath>
+  </defs>
+  <rect width="440" height="280" rx="14" fill="#030712"/>
+  <path d="M 220 26 L 62 248 Q 220 278 378 248 Z" fill="url(#bg-plax)" stroke="#1e293b" stroke-width="1.5"/>
+  <g clip-path="url(#sector-plax)">
+    
+      <!-- RVOT -->
+      <path d="M 135 95 Q 200 72 275 88 L 268 122 Q 200 112 142 126 Z" fill="#0d2336" stroke="#38bdf8" stroke-width="1.6" opacity="0.85"/>
+      <!-- Interventricular Septum -->
+      <path d="M 142 126 Q 210 112 272 122 L 268 135 Q 205 127 146 140 Z" fill="#1e3a52" stroke="#94a3b8" stroke-width="1.2"/>
+      <!-- LV Cavity -->
+      <path d="M 146 140 Q 210 127 268 135 L 258 192 Q 195 198 148 175 Z" fill="#061320" stroke="#38bdf8" stroke-width="1.8"/>
+      <!-- Ao Root & AV -->
+      <path d="M 272 122 Q 312 115 348 125 L 344 152 Q 305 148 268 135 Z" fill="#07192b" stroke="#22d3ee" stroke-width="1.6"/>
+      <line x1="286" y1="124" x2="296" y2="138" stroke="#f8fafc" stroke-width="2"/>
+      <line x1="284" y1="143" x2="296" y2="138" stroke="#f8fafc" stroke-width="2"/>
+      <!-- Left Atrium -->
+      <path d="M 268 135 Q 308 148 340 155 Q 345 190 308 205 Q 272 205 258 192 Z" fill="#07192b" stroke="#38bdf8" stroke-width="1.6"/>
+      <!-- Mitral Leaflets -->
+      <line x1="268" y1="138" x2="245" y2="162" stroke="#f8fafc" stroke-width="2.2"/>
+      <line x1="258" y1="190" x2="242" y2="168" stroke="#f8fafc" stroke-width="2.2"/>
+      <!-- Descending Aorta -->
+      <circle cx="285" cy="218" r="12" fill="#040d17" stroke="#f43f5e" stroke-width="1.5"/>
+      <!-- Labels -->
+      <text x="195" y="106" fill="#7dd3fc" font-size="11" font-weight="600">RVOT</text>
+      <text x="192" y="166" fill="#e0f2fe" font-size="12" font-weight="700">LV</text>
+      <text x="296" y="182" fill="#7dd3fc" font-size="11" font-weight="600">LA</text>
+      <text x="302" y="139" fill="#67e8f9" font-size="10" font-weight="600">Ao</text>
+      <text x="275" y="242" fill="#fda4af" font-size="9">Desc Ao</text>
+    
+  </g>
+  <!-- Orientation Dot (Standard Cardiology Screen-Right) -->
+  <circle cx="312" cy="52" r="5" fill="#22d3ee"/>
+  <text x="322" y="55" fill="#67e8f9" font-family="system-ui, sans-serif" font-size="9" font-weight="700">PROBE MARKER</text>
+  <!-- Depth scale ticks -->
+  <g stroke="#475569" stroke-width="1">
+    <line x1="392" y1="60" x2="400" y2="60"/>
+    <line x1="392" y1="105" x2="400" y2="105"/>
+    <line x1="392" y1="150" x2="400" y2="150"/>
+    <line x1="392" y1="195" x2="400" y2="195"/>
+    <line x1="392" y1="240" x2="400" y2="240"/>
+  </g>
+  <text x="14" y="22" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="11" font-weight="700">PLAX — Parasternal Long Axis</text>
+  <text x="14" y="36" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">Depth: 16 cm | Sector Schematic</text>
+  <text x="14" y="268" fill="#64748b" font-family="system-ui, sans-serif" font-size="8.5" font-weight="600">EDUCATIONAL SCHEMATIC — NOT A REAL PATIENT SCAN</text>
+</svg>
