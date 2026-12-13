@@ -1525,15 +1525,16 @@
 
     // Bootstrap Dr. Knocky AI Companion across all public KnockoutNotes pages
     if (!document.getElementById("dkWorkspaceApp") && !document.querySelector('link[href*="dr-knocky.css"]')) {
+      const ver = "20261213c";
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = "/dr-knocky.css";
+      link.href = "/dr-knocky.css?v=" + ver;
       document.head.appendChild(link);
 
       const loadScript = (src) => new Promise((resolve) => {
         if (document.querySelector(`script[src*="${src}"]`)) return resolve();
         const s = document.createElement("script");
-        s.src = "/" + src;
+        s.src = "/" + src + "?v=" + ver;
         s.defer = true;
         s.onload = resolve;
         s.onerror = resolve;
