@@ -1,0 +1,95 @@
+{
+  "updatedAt": "2026-12-13",
+  "media": {
+    "plax": {
+      "file": "/echo-expert-pro/3d-probe/assets/clinical-ultrasound/plax.webm",
+      "title": "PLAX — Parasternal Long Axis (Normal)",
+      "source": "CardioNetworks ECHOpedia (User: Vdbilt) via Wikimedia Commons",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cd/PLAXnormal_%28CardioNetworks_ECHOpedia%29.webm",
+      "license": "CC BY-SA 3.0",
+      "mimeType": "video/webm",
+      "bytes": 290807
+    },
+    "psax-pm": {
+      "file": "/echo-expert-pro/3d-probe/assets/clinical-ultrasound/psax-pm.webm",
+      "title": "PSAX — Papillary Muscle Level (Normal)",
+      "source": "CardioNetworks ECHOpedia (User: Vdbilt) via Wikimedia Commons",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/SAXPAP_normal_%28CardioNetworks_ECHOpedia%29.webm",
+      "license": "CC BY-SA 3.0",
+      "mimeType": "video/webm",
+      "bytes": 537289
+    },
+    "psax-apical": {
+      "file": "/echo-expert-pro/3d-probe/assets/clinical-ultrasound/psax-apical.webm",
+      "title": "PSAX — Apical Level (Normal)",
+      "source": "CardioNetworks ECHOpedia (User: Vdbilt) via Wikimedia Commons",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a0/SAXAP_normal_%28CardioNetworks_ECHOpedia%29.webm",
+      "license": "CC BY-SA 3.0",
+      "mimeType": "video/webm",
+      "bytes": 454635
+    },
+    "a4c": {
+      "file": "/echo-expert-pro/3d-probe/assets/clinical-ultrasound/a4c.webm",
+      "title": "A4C — Apical Four Chamber (Normal)",
+      "source": "CardioNetworks ECHOpedia (User: Vdbilt) via Wikimedia Commons",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/A4C_normal_%28CardioNetworks_ECHOpedia%29.webm",
+      "license": "CC BY-SA 3.0",
+      "mimeType": "video/webm",
+      "bytes": 288005
+    },
+    "a2c": {
+      "file": "/echo-expert-pro/3d-probe/assets/clinical-ultrasound/a2c.webm",
+      "title": "A2C — Apical Two Chamber (Normal)",
+      "source": "CardioNetworks ECGpedia / ECHOpedia (User: Vdbilt) via Wikimedia Commons",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/21/A2Cnormal_%28CardioNetworks_ECGpedia%29.avi.webm",
+      "license": "CC BY-SA 3.0",
+      "mimeType": "video/webm",
+      "bytes": 537194
+    },
+    "a3c": {
+      "file": "/echo-expert-pro/3d-probe/assets/clinical-ultrasound/a3c.webm",
+      "title": "A3C — Apical Three Chamber (Normal)",
+      "source": "CardioNetworks ECGpedia / ECHOpedia (User: Vdbilt) via Wikimedia Commons",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/9/98/A3Cnormal_%28CardioNetworks_ECGpedia%29.avi.webm",
+      "license": "CC BY-SA 3.0",
+      "mimeType": "video/webm",
+      "bytes": 606933
+    },
+    "a5c": {
+      "file": "/echo-expert-pro/3d-probe/assets/clinical-ultrasound/a5c.webm",
+      "title": "A5C — Apical Five Chamber (Normal)",
+      "source": "CardioNetworks ECHOpedia (User: Vdbilt) via Wikimedia Commons",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6d/A5Cnormal_%28CardioNetworks_ECHOpedia%29.webm",
+      "license": "CC BY-SA 3.0",
+      "mimeType": "video/webm",
+      "bytes": 359578
+    },
+    "subcostal-4c": {
+      "file": "/echo-expert-pro/3d-probe/assets/clinical-ultrasound/subcostal-4c.webm",
+      "title": "Subcostal Four Chamber (Normal)",
+      "source": "CardioNetworks ECHOpedia (User: Vdbilt) via Wikimedia Commons",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/7/70/Subcostal_normal_%28CardioNetworks_ECHOpedia%29.webm",
+      "license": "CC BY-SA 3.0",
+      "mimeType": "video/webm",
+      "bytes": 235568
+    },
+    "subcostal-ivc": {
+      "file": "/echo-expert-pro/3d-probe/assets/clinical-ultrasound/subcostal-ivc.gif",
+      "title": "Subcostal IVC Longitudinal Cine",
+      "source": "Tinss via Wikimedia Commons",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/Inferior_vena_cava_ultrasound.gif",
+      "license": "CC BY-SA 4.0",
+      "mimeType": "image/gif",
+      "bytes": 2463306
+    },
+    "suprasternal-arch": {
+      "file": "/echo-expert-pro/3d-probe/assets/clinical-ultrasound/suprasternal-arch.webm",
+      "title": "Suprasternal Notch — Aortic Arch (Normal)",
+      "source": "CardioNetworks ECHOpedia (User: Vdbilt) via Wikimedia Commons",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/24/SuprasternalNormal_%28CardioNetworks_ECHOpedia%29.webm",
+      "license": "CC BY-SA 3.0",
+      "mimeType": "video/webm",
+      "bytes": 341014
+    }
+  }
+}

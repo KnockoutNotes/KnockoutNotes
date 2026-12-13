@@ -1,19 +1,55 @@
 import * as THREE from 'three';
 import { OrbitControls } from '/vendor/three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from '/vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { ECHO_3D_PRESETS } from './probe-lab-presets.js';
 
+const MODEL_SPECS = {
+  ribcage: {
+    url: '/assets/models/ribcage.glb',
+    scale: 4.0,
+    pos: [0, -0.53, 0],
+    label: 'Rib Cage, Sternum & Thoracic Spine (ribcage.glb)',
+    defaultOpacity: 1.0
+  },
+  heart: {
+    url: '/assets/models/heart.glb',
+    scale: 3.9,
+    pos: [0.10, -0.05, 0.08],
+    label: 'Heart — Unified Exterior Mesh (heart.glb)',
+    defaultOpacity: 1.0
+  },
+  lungs: {
+    url: '/assets/models/lungs.glb',
+    scale: 3.45,
+    pos: [0, -0.36, -0.02],
+    label: 'Lungs — Bilateral Translucent Parenchyma (lungs.glb)',
+    defaultOpacity: 0.40,
+    transparent: true
+  },
+  liver: {
+    url: '/assets/models/liver.glb',
+    scale: 2.65,
+    pos: [-0.14, -0.68, 0.06],
+    label: 'Liver — Right Upper Quadrant Acoustic Window (liver.glb)',
+    defaultOpacity: 1.0
+  },
+  kidney: {
+    url: '/assets/models/kidney.glb',
+    scale: 3.2,
+    pos: [-0.24, -0.82, -0.14],
+    label: 'Right Kidney — Single Unilateral Retroperitoneal Model (kidney.glb)',
+    defaultOpacity: 1.0
+  }
+};
+
 const ANATOMY_INFO = {
-  chest: 'Thoracic Wall — Translucent shell representing anterior chest wall & intercostal spaces',
-  ribs: 'Rib Cage & Sternum — Key acoustic landmarks (2nd–5th ICS left parasternal, apex)',
-  spine: 'Thoracic Spine — Posterior reference landmark',
-  lungs: 'Lungs (L/R) — Air-filled parenchyma; left cardiac notch creates parasternal window',
-  heart: 'Heart (LV/RV/LA/RA) — Tilted leftward & anteriorly in the middle mediastinum',
-  aorta: 'Aorta — Ascending aorta, arch & descending thoracic aorta',
-  pa: 'Pulmonary Artery — Main pulmonary trunk & bifurcation',
-  ivc: 'Inferior Vena Cava (IVC) — Enters RA; assessed via Subcostal IVC window',
-  diaphragm: 'Diaphragm — Muscular dome separating thorax from abdomen',
-  liver: 'Liver — Acoustic window for Subcostal 4C & Subcostal IVC views',
-  probe: 'Phased-Array Transducer — Drag on chest or use sliders to rotate & tilt'
+  chest: 'Chest Wall Contact Envelope — Translucent external surface guiding probe contact',
+  ribcage: MODEL_SPECS.ribcage.label,
+  heart: MODEL_SPECS.heart.label,
+  lungs: MODEL_SPECS.lungs.label,
+  liver: MODEL_SPECS.liver.label,
+  kidney: MODEL_SPECS.kidney.label,
+  probe: 'Phased-Array Transducer — Drag on chest surface or use orientation sliders'
 };
 
 class EchoProbeLab3D {
@@ -21,12 +57,15 @@ class EchoProbeLab3D {
     this.host = document.getElementById('plCanvasHost');
     this.tooltipEl = document.getElementById('plTooltip');
     this.fallbackEl = document.getElementById('plWebglFallback');
+    this.loadingEl = document.getElementById('plLoadingPill');
 
     this.mode = 'free'; // 'free' | 'guided'
-    this.pointerMode = 'orbit'; // 'orbit' | 'probe'
+    this.pointerMode = 'probe'; // 'probe' | 'orbit'
     this.activePreset = ECHO_3D_PRESETS[0];
+    this.isFreeExploration = false;
     this.guidedStepIndex = 0;
     this.qualityMode = 'auto';
+    this.selectedLayer = 'heart';
     this.reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     this.probeState = {
@@ -38,18 +77,30 @@ class EchoProbeLab3D {
     };
 
     this.layerGroups = {};
+    this.layerMaterials = {};
+    this.layerOpacities = {
+      chest: 0.14,
+      ribcage: 1.0,
+      heart: 1.0,
+      lungs: 0.40,
+      liver: 1.0,
+      kidney: 1.0,
+      probe: 1.0
+    };
+    this.loadedModels = new Set();
+    this.loadingPromises = new Map();
     this.interactiveMeshes = [];
-    this.highlightedKey = null;
+    this.clinicalManifest = { media: {} };
+
     this.isDraggingProbe = false;
     this.isPaused = false;
-    this.rafId = null;
     this.clock = new THREE.Clock();
-
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
 
-    this.initUI();
     this.initTheme();
+    this.initUI();
+    this.loadClinicalManifest();
     this.initThree();
     this.selectPreset(this.activePreset.id, { snapProbe: true });
     this.exposeDebugHook();
@@ -57,9 +108,7 @@ class EchoProbeLab3D {
 
   initTheme() {
     const saved = localStorage.getItem('kn_theme');
-    if (saved === 'light') {
-      document.body.classList.add('pl-light');
-    }
+    if (saved === 'light') document.body.classList.add('pl-light');
     const themeBtn = document.getElementById('plThemeBtn');
     const syncLabel = () => {
       const isLight = document.body.classList.contains('pl-light');
@@ -69,18 +118,26 @@ class EchoProbeLab3D {
     if (themeBtn) {
       themeBtn.addEventListener('click', () => {
         document.body.classList.toggle('pl-light');
-        const isLight = document.body.classList.contains('pl-light');
-        localStorage.setItem('kn_theme', isLight ? 'light' : 'dark');
+        localStorage.setItem('kn_theme', document.body.classList.contains('pl-light') ? 'light' : 'dark');
         syncLabel();
-        if (this.scene) {
-          this.scene.background = null;
-        }
       });
     }
   }
 
+  async loadClinicalManifest() {
+    try {
+      const res = await fetch('/echo-expert-pro/3d-probe/assets/clinical-ultrasound/clinical-manifest.json');
+      if (res.ok) {
+        this.clinicalManifest = await res.json();
+        this.renderUltrasoundMonitor();
+      }
+    } catch (e) {
+      console.warn('Could not load clinical ultrasound manifest:', e);
+    }
+  }
+
   initUI() {
-    // Render preset buttons grouped by window
+    // 12 Presets
     const presetContainer = document.getElementById('plPresetGroups');
     if (presetContainer) {
       const groups = ['Parasternal', 'Apical', 'Subcostal', 'Suprasternal'];
@@ -108,48 +165,55 @@ class EchoProbeLab3D {
       });
     }
 
+    // Visual Mode selector (7 modes)
+    const visSelect = document.getElementById('plVisualModeSelect');
+    if (visSelect) {
+      visSelect.addEventListener('change', () => this.applyVisualMode(visSelect.value));
+    }
+
     // Mode tabs (Free vs Guided)
     document.querySelectorAll('[data-mode-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.setMode(btn.dataset.modeTab);
-      });
+      btn.addEventListener('click', () => this.setMode(btn.dataset.modeTab));
     });
 
-    // Pointer interaction mode (Orbit vs Move Probe)
-    const pointerToggle = document.getElementById('plPointerModeBtn');
-    if (pointerToggle) {
-      pointerToggle.addEventListener('click', () => {
-        this.setPointerMode(this.pointerMode === 'orbit' ? 'probe' : 'orbit');
-      });
-    }
+    // Camera vs Probe interaction mode buttons
+    document.querySelectorAll('[data-pointer-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => this.setPointerMode(btn.dataset.pointerMode));
+    });
 
     // Camera quick views
     document.querySelectorAll('[data-cam-view]').forEach((btn) => {
       btn.addEventListener('click', () => this.setCameraView(btn.dataset.camView));
     });
 
-    // Layer toggles
+    // Layer selection + show/hide
     document.querySelectorAll('[data-layer-toggle]').forEach((chk) => {
       chk.addEventListener('change', () => {
         this.setLayerVisibility(chk.dataset.layerToggle, chk.checked);
       });
     });
 
-    // Chest wall transparency slider
-    const chestOpacity = document.getElementById('plChestOpacity');
-    if (chestOpacity) {
-      chestOpacity.addEventListener('input', () => {
-        const val = parseFloat(chestOpacity.value);
-        if (this.chestMaterial) {
-          this.chestMaterial.opacity = val;
-          this.chestMaterial.visible = val > 0.02;
-        }
-        const lbl = document.getElementById('plChestOpacityVal');
+    document.querySelectorAll('[data-layer-select]').forEach((el) => {
+      el.addEventListener('click', () => this.selectLayer(el.dataset.layerSelect));
+    });
+
+    // Selected Layer Opacity slider
+    const opSlider = document.getElementById('plLayerOpacitySlider');
+    if (opSlider) {
+      opSlider.addEventListener('input', () => {
+        const val = parseFloat(opSlider.value);
+        this.setLayerOpacity(this.selectedLayer, val);
+        const lbl = document.getElementById('plLayerOpacityVal');
         if (lbl) lbl.textContent = `${Math.round(val * 100)}%`;
       });
     }
 
-    // Probe sliders (Rotation, Tilt X, Tilt Z)
+    // Isolate / Restore / Reset Layers
+    document.getElementById('plIsolateBtn')?.addEventListener('click', () => this.isolateSelectedLayer());
+    document.getElementById('plRestoreLayersBtn')?.addEventListener('click', () => this.applyVisualMode('complete'));
+    document.getElementById('plResetLayersBtn')?.addEventListener('click', () => this.applyVisualMode('complete'));
+
+    // Probe sliders
     const bindSlider = (id, key, valId) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -159,86 +223,101 @@ class EchoProbeLab3D {
         const vEl = document.getElementById(valId);
         if (vEl) vEl.textContent = `${Math.round(this.probeState.rotDeg[key])}°`;
         this.applyProbeTransform();
-        this.updateGuidedScore();
+        this.checkPresetProximity();
       });
     };
     bindSlider('plProbeRot', 'rz', 'plProbeRotVal');
     bindSlider('plProbeTiltX', 'rx', 'plProbeTiltXVal');
     bindSlider('plProbeTiltY', 'ry', 'plProbeTiltYVal');
 
-    // Reset Probe button
-    const resetProbeBtn = document.getElementById('plResetProbeBtn');
-    if (resetProbeBtn) {
-      resetProbeBtn.addEventListener('click', () => {
-        this.selectPreset(this.activePreset.id, { snapProbe: true });
-      });
-    }
+    // Reset Probe
+    document.getElementById('plResetProbeBtn')?.addEventListener('click', () => {
+      this.selectPreset(this.activePreset.id, { snapProbe: true });
+    });
 
     // Snap to target in Guided mode
-    const snapBtn = document.getElementById('plSnapTargetBtn');
-    if (snapBtn) {
-      snapBtn.addEventListener('click', () => {
-        this.animateProbeTo(this.activePreset.pos, this.activePreset.rotDeg);
-      });
-    }
+    document.getElementById('plSnapTargetBtn')?.addEventListener('click', () => {
+      this.isFreeExploration = false;
+      this.animateProbeTo(this.activePreset.pos, this.activePreset.rotDeg);
+    });
 
     // Step navigation
-    const prevStep = document.getElementById('plPrevStepBtn');
-    const nextStep = document.getElementById('plNextStepBtn');
-    if (prevStep) {
-      prevStep.addEventListener('click', () => {
-        this.guidedStepIndex = Math.max(0, this.guidedStepIndex - 1);
-        this.renderSteps();
-      });
-    }
-    if (nextStep) {
-      nextStep.addEventListener('click', () => {
-        const maxIdx = (this.activePreset.steps?.length || 1) - 1;
-        this.guidedStepIndex = Math.min(maxIdx, this.guidedStepIndex + 1);
-        this.renderSteps();
-      });
-    }
+    document.getElementById('plPrevStepBtn')?.addEventListener('click', () => {
+      this.guidedStepIndex = Math.max(0, this.guidedStepIndex - 1);
+      this.renderSteps();
+    });
+    document.getElementById('plNextStepBtn')?.addEventListener('click', () => {
+      const maxIdx = (this.activePreset.steps?.length || 1) - 1;
+      this.guidedStepIndex = Math.min(maxIdx, this.guidedStepIndex + 1);
+      this.renderSteps();
+    });
 
-    // Fullscreen toggle
+    // Fullscreen 3D
     const fsBtn = document.getElementById('plFullscreenBtn');
     const centerPanel = document.getElementById('plCenterPanel');
     if (fsBtn && centerPanel) {
       fsBtn.addEventListener('click', () => {
         const active = centerPanel.classList.toggle('is-fullscreen');
-        fsBtn.textContent = active ? 'Exit Fullscreen' : 'Fullscreen 3D';
+        fsBtn.textContent = active ? 'Exit 3D Fullscreen' : 'Fullscreen 3D';
         this.handleResize();
       });
     }
 
-    // Panel collapse toggles (desktop)
+    // Ultrasound Monitor controls
+    const usPlayBtn = document.getElementById('plUsPlayBtn');
+    const usLoopChk = document.getElementById('plUsLoopChk');
+    const usSeek = document.getElementById('plUsSeek');
+    const usFsBtn = document.getElementById('plUsFsBtn');
+    const usMonitor = document.getElementById('plUsMonitor');
+
+    usPlayBtn?.addEventListener('click', () => {
+      const vid = document.getElementById('plUsVideo');
+      if (!vid) return;
+      if (vid.paused) {
+        vid.play().catch(() => {});
+        usPlayBtn.textContent = '❚❚ Pause';
+      } else {
+        vid.pause();
+        usPlayBtn.textContent = '▶ Play';
+      }
+    });
+
+    usLoopChk?.addEventListener('change', () => {
+      const vid = document.getElementById('plUsVideo');
+      if (vid) vid.loop = usLoopChk.checked;
+    });
+
+    usSeek?.addEventListener('input', () => {
+      const vid = document.getElementById('plUsVideo');
+      if (vid && vid.duration) {
+        vid.currentTime = (parseFloat(usSeek.value) / 100) * vid.duration;
+      }
+    });
+
+    usFsBtn?.addEventListener('click', () => {
+      if (!usMonitor) return;
+      const active = usMonitor.classList.toggle('is-fullscreen');
+      usFsBtn.textContent = active ? 'Exit' : '⛶ Fullscreen';
+    });
+
+    // Desktop Panel collapse
     const workspace = document.getElementById('plWorkspace');
-    const toggleLeft = document.getElementById('plToggleLeft');
-    const toggleRight = document.getElementById('plToggleRight');
-    if (toggleLeft && workspace) {
-      toggleLeft.addEventListener('click', () => {
-        const leftPanel = document.getElementById('plLeftPanel');
-        const collapsed = leftPanel.classList.toggle('is-collapsed');
-        workspace.classList.toggle('left-collapsed', collapsed);
-        this.handleResize();
-      });
-    }
-    if (toggleRight && workspace) {
-      toggleRight.addEventListener('click', () => {
-        const rightPanel = document.getElementById('plRightPanel');
-        const collapsed = rightPanel.classList.toggle('is-collapsed');
-        workspace.classList.toggle('right-collapsed', collapsed);
-        this.handleResize();
-      });
-    }
+    document.getElementById('plToggleLeft')?.addEventListener('click', () => {
+      const collapsed = document.getElementById('plLeftPanel').classList.toggle('is-collapsed');
+      workspace.classList.toggle('left-collapsed', collapsed);
+      this.handleResize();
+    });
+    document.getElementById('plToggleRight')?.addEventListener('click', () => {
+      const collapsed = document.getElementById('plRightPanel').classList.toggle('is-collapsed');
+      workspace.classList.toggle('right-collapsed', collapsed);
+      this.handleResize();
+    });
 
     // Quality selector
-    const qualSel = document.getElementById('plQualitySelect');
-    if (qualSel) {
-      qualSel.addEventListener('change', () => {
-        this.qualityMode = qualSel.value;
-        this.applyQualitySettings();
-      });
-    }
+    document.getElementById('plQualitySelect')?.addEventListener('change', (e) => {
+      this.qualityMode = e.target.value;
+      this.applyQualitySettings();
+    });
   }
 
   initThree() {
@@ -248,8 +327,8 @@ class EchoProbeLab3D {
       const height = this.host.clientHeight || 480;
 
       this.scene = new THREE.Scene();
-      this.camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 40);
-      this.camera.position.set(0.35, 0.35, 3.15);
+      this.camera = new THREE.PerspectiveCamera(42, width / height, 0.08, 40);
+      this.camera.position.set(0.25, 0.28, 2.75);
 
       this.renderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -265,14 +344,17 @@ class EchoProbeLab3D {
       this.controls = new OrbitControls(this.camera, this.renderer.domElement);
       this.controls.enableDamping = true;
       this.controls.dampingFactor = 0.07;
-      this.controls.minDistance = 1.4;
-      this.controls.maxDistance = 6.0;
-      this.controls.target.set(0, 0.05, 0.1);
+      this.controls.minDistance = 1.1;
+      this.controls.maxDistance = 5.5;
+      this.controls.target.set(0, 0.05, 0.05);
+
+      this.gltfLoader = new GLTFLoader();
 
       this.buildLights();
-      this.buildThoraxAnatomy();
+      this.buildChestContactEnvelope();
       this.buildUltrasoundProbe();
       this.buildTargetRing();
+      this.setPointerMode('probe');
       this.bindViewportEvents();
 
       window.addEventListener('resize', () => this.handleResize());
@@ -281,328 +363,190 @@ class EchoProbeLab3D {
       });
 
       this.startLoop();
+      this.loadInitialAnatomy();
     } catch (err) {
       console.error('WebGL initialization failed:', err);
       if (this.fallbackEl) this.fallbackEl.classList.add('visible');
     }
   }
 
+  async loadInitialAnatomy() {
+    this.setLoadingStatus('Loading ribcage.glb & heart.glb...');
+    await Promise.all([
+      this.loadGlbModel('ribcage'),
+      this.loadGlbModel('heart')
+    ]);
+    // Deferred load for lungs after primary cardiac models render
+    this.setLoadingStatus('Loading lungs.glb...');
+    await this.loadGlbModel('lungs');
+    this.setLoadingStatus('');
+  }
+
+  setLoadingStatus(msg) {
+    if (!this.loadingEl) return;
+    if (msg) {
+      this.loadingEl.textContent = msg;
+      this.loadingEl.style.display = 'inline-flex';
+    } else {
+      this.loadingEl.style.display = 'none';
+    }
+  }
+
+  loadGlbModel(key) {
+    if (this.loadedModels.has(key)) return Promise.resolve(this.layerGroups[key]);
+    if (this.loadingPromises.has(key)) return this.loadingPromises.get(key);
+
+    const spec = MODEL_SPECS[key];
+    if (!spec || !this.gltfLoader) return Promise.resolve(null);
+
+    const statusBadge = document.getElementById(`plStatus-${key}`);
+    if (statusBadge) statusBadge.textContent = 'Loading...';
+
+    const p = new Promise((resolve) => {
+      this.gltfLoader.load(
+        spec.url,
+        (gltf) => {
+          const root = gltf.scene;
+          root.scale.setScalar(spec.scale);
+          root.position.set(...spec.pos);
+
+          const mats = [];
+          root.traverse((obj) => {
+            if (obj.isMesh) {
+              obj.frustumCulled = true;
+              obj.userData.anatomy = key;
+              this.interactiveMeshes.push(obj);
+              if (obj.material) {
+                const mat = obj.material.clone();
+                mat.transparent = true;
+                mat.opacity = spec.defaultOpacity;
+                if (spec.transparent) {
+                  mat.depthWrite = false;
+                }
+                obj.material = mat;
+                mats.push(mat);
+              }
+            }
+          });
+
+          this.layerGroups[key] = root;
+          this.layerMaterials[key] = mats;
+          this.loadedModels.add(key);
+          this.scene.add(root);
+
+          // Apply current checkbox visibility
+          const chk = document.querySelector(`[data-layer-toggle="${key}"]`);
+          if (chk) root.visible = chk.checked;
+          if (statusBadge) statusBadge.textContent = 'Loaded';
+          resolve(root);
+        },
+        undefined,
+        (err) => {
+          console.error(`Failed to load ${spec.url}:`, err);
+          if (statusBadge) statusBadge.textContent = 'Load error';
+          resolve(null);
+        }
+      );
+    });
+
+    this.loadingPromises.set(key, p);
+    return p;
+  }
+
   applyQualitySettings() {
     if (!this.renderer) return;
     const isMobile = window.innerWidth <= 768;
     let dpr = window.devicePixelRatio || 1;
-    if (this.qualityMode === 'low') {
-      dpr = 1;
-    } else if (this.qualityMode === 'balanced' || (this.qualityMode === 'auto' && isMobile)) {
-      dpr = Math.min(dpr, 1.5);
-    } else {
-      dpr = Math.min(dpr, 2);
-    }
+    if (this.qualityMode === 'low') dpr = 1;
+    else if (this.qualityMode === 'balanced' || (this.qualityMode === 'auto' && isMobile)) dpr = Math.min(dpr, 1.5);
+    else dpr = Math.min(dpr, 2);
     this.renderer.setPixelRatio(dpr);
   }
 
   buildLights() {
-    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.05);
-    this.scene.add(hemi);
+    this.scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.25));
 
-    const key = new THREE.DirectionalLight(0xffffff, 1.35);
-    key.position.set(2.5, 3.0, 3.5);
+    const key = new THREE.DirectionalLight(0xffffff, 1.5);
+    key.position.set(2.4, 3.0, 3.4);
     this.scene.add(key);
 
-    const rim = new THREE.DirectionalLight(0x38bdf8, 0.75);
-    rim.position.set(-2.5, 1.2, -2.0);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 0.8);
+    rim.position.set(-2.5, 1.4, -2.0);
     this.scene.add(rim);
 
-    const fill = new THREE.PointLight(0x22d3ee, 0.45, 8);
-    fill.position.set(0, -1.0, 2.0);
+    const fill = new THREE.PointLight(0x22d3ee, 0.55, 8);
+    fill.position.set(0, -0.8, 2.2);
     this.scene.add(fill);
   }
 
-  registerAnatomy(mesh, key) {
-    mesh.userData.anatomy = key;
-    this.interactiveMeshes.push(mesh);
-    return mesh;
-  }
-
-  buildThoraxAnatomy() {
-    this.thoraxRoot = new THREE.Group();
-    this.scene.add(this.thoraxRoot);
-
-    // 1. Chest wall outer translucent shell & surface raycast proxy
+  buildChestContactEnvelope() {
     const chestGroup = new THREE.Group();
-    this.chestMaterial = new THREE.MeshPhysicalMaterial({
+    const chestMat = new THREE.MeshPhysicalMaterial({
       color: 0x94a3b8,
       transparent: true,
-      opacity: 0.2,
-      roughness: 0.45,
-      metalness: 0.05,
+      opacity: this.layerOpacities.chest,
+      roughness: 0.48,
       depthWrite: false,
       side: THREE.DoubleSide
     });
-    const torsoGeo = new THREE.CylinderGeometry(0.76, 0.68, 1.75, 36, 12, false);
-    torsoGeo.scale(1.08, 1.0, 0.66);
-    const torsoMesh = this.registerAnatomy(new THREE.Mesh(torsoGeo, this.chestMaterial), 'chest');
-    torsoMesh.position.set(0, -0.05, -0.02);
+    const torsoGeo = new THREE.CylinderGeometry(0.45, 0.41, 1.48, 36, 12, false);
+    torsoGeo.scale(1.06, 1.0, 0.72);
+    const torsoMesh = new THREE.Mesh(torsoGeo, chestMat);
+    torsoMesh.position.set(0, 0.08, 0.02);
+    torsoMesh.userData.anatomy = 'chest';
     chestGroup.add(torsoMesh);
+
     this.chestProxy = torsoMesh;
-
-    // Neck base for suprasternal context
-    const neckGeo = new THREE.CylinderGeometry(0.24, 0.29, 0.34, 24);
-    neckGeo.scale(1.0, 1.0, 0.85);
-    const neckMesh = this.registerAnatomy(new THREE.Mesh(neckGeo, this.chestMaterial), 'chest');
-    neckMesh.position.set(0, 0.96, -0.05);
-    chestGroup.add(neckMesh);
-
     this.layerGroups.chest = chestGroup;
-    this.thoraxRoot.add(chestGroup);
-
-    // 2. Skeletal Rib Cage, Sternum, Clavicles & Spine
-    const boneMat = new THREE.MeshStandardMaterial({
-      color: 0xe2e8f0,
-      roughness: 0.42,
-      metalness: 0.08
-    });
-    const ribsGroup = new THREE.Group();
-
-    // Sternum (Manubrium + Body + Xiphoid)
-    const manubrium = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.045), boneMat);
-    manubrium.position.set(0, 0.62, 0.44);
-    this.registerAnatomy(manubrium, 'ribs');
-    ribsGroup.add(manubrium);
-
-    const sternalBody = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.44, 0.04), boneMat);
-    sternalBody.position.set(0, 0.32, 0.47);
-    this.registerAnatomy(sternalBody, 'ribs');
-    ribsGroup.add(sternalBody);
-
-    const xiphoid = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.1, 8), boneMat);
-    xiphoid.rotation.x = Math.PI;
-    xiphoid.position.set(0, 0.06, 0.46);
-    this.registerAnatomy(xiphoid, 'ribs');
-    ribsGroup.add(xiphoid);
-
-    // Clavicles (Left & Right)
-    for (const side of [-1, 1]) {
-      const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(side * 0.07, 0.69, 0.43),
-        new THREE.Vector3(side * 0.28, 0.74, 0.38),
-        new THREE.Vector3(side * 0.56, 0.75, 0.18)
-      ]);
-      const clav = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.024, 8, false), boneMat);
-      this.registerAnatomy(clav, 'ribs');
-      ribsGroup.add(clav);
-    }
-
-    // 9 Pairs of Ribs
-    for (let i = 0; i < 9; i++) {
-      const y = 0.62 - i * 0.082;
-      const rx = 0.52 + Math.sin((i / 8) * Math.PI) * 0.2;
-      const rz = 0.34 + Math.sin((i / 8) * Math.PI) * 0.12;
-      for (const side of [-1, 1]) {
-        const ribCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(side * 0.05, y - 0.04, rz + 0.06),
-          new THREE.Vector3(side * (rx * 0.65), y - 0.02, rz * 0.88),
-          new THREE.Vector3(side * rx, y + 0.02, 0.0),
-          new THREE.Vector3(side * (rx * 0.62), y + 0.06, -rz * 0.85),
-          new THREE.Vector3(side * 0.07, y + 0.07, -0.34)
-        ]);
-        const ribMesh = new THREE.Mesh(new THREE.TubeGeometry(ribCurve, 20, 0.015, 7, false), boneMat);
-        this.registerAnatomy(ribMesh, 'ribs');
-        ribsGroup.add(ribMesh);
-      }
-    }
-
-    // Thoracic Spine
-    const spineGroup = new THREE.Group();
-    for (let i = 0; i < 11; i++) {
-      const vert = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.068, 0.075, 12), boneMat);
-      vert.position.set(0, 0.72 - i * 0.11, -0.35);
-      this.registerAnatomy(vert, 'spine');
-      spineGroup.add(vert);
-    }
-    ribsGroup.add(spineGroup);
-
-    this.layerGroups.ribs = ribsGroup;
-    this.thoraxRoot.add(ribsGroup);
-
-    // 3. Lungs (Translucent left & right)
-    const lungsGroup = new THREE.Group();
-    const lungMat = new THREE.MeshPhysicalMaterial({
-      color: 0x60a5fa,
-      transparent: true,
-      opacity: 0.24,
-      roughness: 0.5,
-      depthWrite: false
-    });
-
-    const rLungGeo = new THREE.SphereGeometry(0.32, 20, 18);
-    rLungGeo.scale(0.85, 1.55, 0.9);
-    const rLung = this.registerAnatomy(new THREE.Mesh(rLungGeo, lungMat), 'lungs');
-    rLung.position.set(-0.33, 0.26, 0.02); // Anatomical Right is screen-left (-X)
-    lungsGroup.add(rLung);
-
-    const lLungGeo = new THREE.SphereGeometry(0.3, 20, 18);
-    lLungGeo.scale(0.82, 1.5, 0.88);
-    const lLung = this.registerAnatomy(new THREE.Mesh(lLungGeo, lungMat), 'lungs');
-    lLung.position.set(0.36, 0.28, -0.02); // Anatomical Left is screen-right (+X)
-    lungsGroup.add(lLung);
-
-    this.layerGroups.lungs = lungsGroup;
-    this.thoraxRoot.add(lungsGroup);
-
-    // 4. Heart & Great Vessels
-    const heartGroup = new THREE.Group();
-    this.heartBeatGroup = new THREE.Group();
-    heartGroup.add(this.heartBeatGroup);
-
-    const myoMat = new THREE.MeshStandardMaterial({
-      color: 0xe11d48,
-      roughness: 0.36,
-      metalness: 0.08
-    });
-    const rvMat = new THREE.MeshStandardMaterial({
-      color: 0xf43f5e,
-      roughness: 0.4,
-      metalness: 0.06
-    });
-    const aoMat = new THREE.MeshStandardMaterial({
-      color: 0xdc2626,
-      roughness: 0.32
-    });
-    const veinMat = new THREE.MeshStandardMaterial({
-      color: 0x2563eb,
-      roughness: 0.38
-    });
-
-    // Ventricular cone (LV + RV tilted leftward +X and anteriorly +Z)
-    const lvGeo = new THREE.ConeGeometry(0.14, 0.34, 20);
-    const lvMesh = this.registerAnatomy(new THREE.Mesh(lvGeo, myoMat), 'heart');
-    lvMesh.position.set(0.11, 0.15, 0.16);
-    lvMesh.rotation.set(0.55, 0.1, -0.62);
-    this.heartBeatGroup.add(lvMesh);
-
-    const rvGeo = new THREE.SphereGeometry(0.13, 18, 16);
-    rvGeo.scale(0.95, 1.2, 0.85);
-    const rvMesh = this.registerAnatomy(new THREE.Mesh(rvGeo, rvMat), 'heart');
-    rvMesh.position.set(0.02, 0.19, 0.22);
-    this.heartBeatGroup.add(rvMesh);
-
-    // Atria
-    const raMesh = this.registerAnatomy(new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 14), veinMat), 'heart');
-    raMesh.position.set(-0.08, 0.27, 0.1);
-    this.heartBeatGroup.add(raMesh);
-
-    const laMesh = this.registerAnatomy(new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 14), myoMat), 'heart');
-    laMesh.position.set(0.06, 0.3, 0.04);
-    this.heartBeatGroup.add(laMesh);
-
-    // Aortic Arch
-    const aoCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.02, 0.3, 0.16),
-      new THREE.Vector3(0.0, 0.52, 0.18),
-      new THREE.Vector3(0.05, 0.62, 0.04),
-      new THREE.Vector3(0.06, 0.48, -0.15),
-      new THREE.Vector3(0.04, -0.15, -0.18)
-    ]);
-    const aoMesh = this.registerAnatomy(new THREE.Mesh(new THREE.TubeGeometry(aoCurve, 28, 0.042, 12, false), aoMat), 'aorta');
-    heartGroup.add(aoMesh);
-
-    // Pulmonary Artery Trunk
-    const paCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.03, 0.28, 0.22),
-      new THREE.Vector3(0.07, 0.44, 0.15),
-      new THREE.Vector3(0.12, 0.47, 0.02)
-    ]);
-    const paMesh = this.registerAnatomy(new THREE.Mesh(new THREE.TubeGeometry(paCurve, 14, 0.036, 10, false), veinMat), 'pa');
-    heartGroup.add(paMesh);
-
-    // IVC
-    const ivcCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.08, 0.24, 0.09),
-      new THREE.Vector3(-0.07, -0.04, 0.1),
-      new THREE.Vector3(-0.06, -0.35, 0.06)
-    ]);
-    const ivcMesh = this.registerAnatomy(new THREE.Mesh(new THREE.TubeGeometry(ivcCurve, 14, 0.034, 10, false), veinMat), 'ivc');
-    heartGroup.add(ivcMesh);
-
-    this.layerGroups.heart = heartGroup;
-    this.thoraxRoot.add(heartGroup);
-
-    // 5. Diaphragm & Liver
-    const abdomenGroup = new THREE.Group();
-    const diaphMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf59e0b,
-      transparent: true,
-      opacity: 0.28,
-      roughness: 0.5,
-      side: THREE.DoubleSide,
-      depthWrite: false
-    });
-    const diaphGeo = new THREE.SphereGeometry(0.56, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.45);
-    diaphGeo.scale(1.12, 0.4, 0.65);
-    const diaphMesh = this.registerAnatomy(new THREE.Mesh(diaphGeo, diaphMat), 'diaphragm');
-    diaphMesh.position.set(0, -0.14, 0.02);
-    abdomenGroup.add(diaphMesh);
-
-    const liverMat = new THREE.MeshStandardMaterial({
-      color: 0x991b1b,
-      transparent: true,
-      opacity: 0.68,
-      roughness: 0.45
-    });
-    const liverGeo = new THREE.SphereGeometry(0.28, 20, 16);
-    liverGeo.scale(1.35, 0.68, 0.85);
-    const liverMesh = this.registerAnatomy(new THREE.Mesh(liverGeo, liverMat), 'liver');
-    liverMesh.position.set(-0.22, -0.22, 0.16);
-    abdomenGroup.add(liverMesh);
-
-    this.layerGroups.abdomen = abdomenGroup;
-    this.thoraxRoot.add(abdomenGroup);
+    this.layerMaterials.chest = [chestMat];
+    this.interactiveMeshes.push(torsoMesh);
+    this.scene.add(chestGroup);
   }
 
   buildUltrasoundProbe() {
     this.probeGroup = new THREE.Group();
-
-    const bodyMat = new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
-      roughness: 0.28,
-      metalness: 0.35
-    });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.35 });
     const accentMat = new THREE.MeshStandardMaterial({
       color: 0x22d3ee,
       emissive: 0x0891b2,
-      emissiveIntensity: 0.5,
+      emissiveIntensity: 0.55,
       roughness: 0.25
     });
 
-    // Handle (points along +Z away from chest surface when at default anterior placement)
-    const handleGeo = new THREE.CylinderGeometry(0.036, 0.048, 0.24, 16);
+    const handleGeo = new THREE.CylinderGeometry(0.032, 0.044, 0.21, 16);
     handleGeo.rotateX(Math.PI / 2);
-    const handle = this.registerAnatomy(new THREE.Mesh(handleGeo, bodyMat), 'probe');
-    handle.position.set(0, 0, 0.14);
+    const handle = new THREE.Mesh(handleGeo, bodyMat);
+    handle.position.set(0, 0, 0.125);
+    handle.userData.anatomy = 'probe';
     this.probeGroup.add(handle);
 
-    // Footprint / Acoustic Lens
-    const headGeo = new THREE.BoxGeometry(0.09, 0.045, 0.05);
-    const head = this.registerAnatomy(new THREE.Mesh(headGeo, bodyMat), 'probe');
-    head.position.set(0, 0, 0.025);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.045), bodyMat);
+    head.position.set(0, 0, 0.022);
+    head.userData.anatomy = 'probe';
     this.probeGroup.add(head);
 
-    // Probe Orientation Marker (Glowing Cyan Dot on +X side of transducer head)
-    const markerGeo = new THREE.BoxGeometry(0.022, 0.032, 0.028);
-    const marker = this.registerAnatomy(new THREE.Mesh(markerGeo, accentMat), 'probe');
-    marker.position.set(0.048, 0, 0.035);
+    // Orientation Marker
+    const marker = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.028, 0.026), accentMat);
+    marker.position.set(0.042, 0, 0.032);
+    marker.userData.anatomy = 'probe';
     this.probeGroup.add(marker);
 
-    // Translucent Scanning Fan emerging along -Z into the thorax
+    // Contact point ring
+    const contactDot = new THREE.Mesh(
+      new THREE.RingGeometry(0.014, 0.024, 20),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide })
+    );
+    contactDot.position.set(0, 0, 0.002);
+    this.probeGroup.add(contactDot);
+
+    // Scanning Plane Fan
     const fanShape = new THREE.Shape();
     fanShape.moveTo(0, 0);
-    fanShape.lineTo(-0.34, -0.78);
-    fanShape.quadraticCurveTo(0, -0.88, 0.34, -0.78);
+    fanShape.lineTo(-0.30, -0.68);
+    fanShape.quadraticCurveTo(0, -0.76, 0.30, -0.68);
     fanShape.closePath();
 
     const fanGeo = new THREE.ShapeGeometry(fanShape, 16);
-    // Rotate so fan lies in X-Z plane extending toward -Z (into chest)
     fanGeo.rotateX(Math.PI / 2);
     const fanMat = new THREE.MeshBasicMaterial({
       color: 0x22d3ee,
@@ -611,53 +555,87 @@ class EchoProbeLab3D {
       side: THREE.DoubleSide,
       depthWrite: false
     });
-    this.scanFan = new THREE.Mesh(fanGeo, fanMat);
-    this.probeGroup.add(this.scanFan);
+    this.probeGroup.add(new THREE.Mesh(fanGeo, fanMat));
+    this.probeGroup.add(new THREE.LineSegments(
+      new THREE.EdgesGeometry(fanGeo),
+      new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.72 })
+    ));
 
-    // Fan border wireframe
-    const edges = new THREE.EdgesGeometry(fanGeo);
-    const lineMat = new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.72 });
-    this.probeGroup.add(new THREE.LineSegments(edges, lineMat));
-
+    this.layerGroups.probe = this.probeGroup;
+    this.interactiveMeshes.push(handle, head, marker);
     this.scene.add(this.probeGroup);
   }
 
   buildTargetRing() {
-    const ringGeo = new THREE.RingGeometry(0.065, 0.088, 28);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.85
-    });
-    this.targetRing = new THREE.Mesh(ringGeo, ringMat);
+    this.targetRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.055, 0.078, 28),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
+    );
     this.targetRing.visible = false;
     this.scene.add(this.targetRing);
+  }
+
+  setPointerMode(mode) {
+    this.pointerMode = mode === 'orbit' ? 'orbit' : 'probe';
+    document.querySelectorAll('[data-pointer-mode]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.pointerMode === this.pointerMode);
+    });
+    if (this.host) {
+      this.host.classList.toggle('mode-probe', this.pointerMode === 'probe');
+    }
+    if (this.controls) {
+      if (this.pointerMode === 'probe') {
+        // Desktop: Right-click rotates camera, wheel zooms; Mobile: 2-finger pinch/orbit
+        this.controls.mouseButtons = {
+          LEFT: null,
+          MIDDLE: THREE.MOUSE.DOLLY,
+          RIGHT: THREE.MOUSE.ROTATE
+        };
+        this.controls.touches = {
+          ONE: null,
+          TWO: THREE.TOUCH.DOLLY_ROTATE
+        };
+      } else {
+        this.controls.mouseButtons = {
+          LEFT: THREE.MOUSE.ROTATE,
+          MIDDLE: THREE.MOUSE.DOLLY,
+          RIGHT: THREE.MOUSE.PAN
+        };
+        this.controls.touches = {
+          ONE: THREE.TOUCH.ROTATE,
+          TWO: THREE.TOUCH.DOLLY_PAN
+        };
+      }
+    }
   }
 
   bindViewportEvents() {
     const dom = this.renderer.domElement;
 
-    const getHitOnChest = (clientX, clientY) => {
+    const hitChestSurface = (clientX, clientY) => {
       const rect = dom.getBoundingClientRect();
       this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       this.raycaster.setFromCamera(this.pointer, this.camera);
-      return this.raycaster.intersectObject(this.chestProxy, false);
+      // Temporarily ensure chestProxy is raycastable even if visually hidden
+      const prevVis = this.layerGroups.chest.visible;
+      this.layerGroups.chest.visible = true;
+      const hits = this.raycaster.intersectObject(this.chestProxy, false);
+      this.layerGroups.chest.visible = prevVis;
+      return hits;
     };
 
     const onPointerDown = (e) => {
+      if (e.button === 2) return; // Right-click reserved for camera orbit/pan
       const rect = dom.getBoundingClientRect();
       this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       this.raycaster.setFromCamera(this.pointer, this.camera);
 
-      // Drag probe if in probe mode OR clicking directly on probe OR holding Shift
       const probeHits = this.raycaster.intersectObject(this.probeGroup, true);
       if (this.pointerMode === 'probe' || probeHits.length > 0 || e.shiftKey) {
         this.isDraggingProbe = true;
         this.controls.enabled = false;
-        this.host.classList.add('probe-dragging');
         if (dom.setPointerCapture) {
           try { dom.setPointerCapture(e.pointerId); } catch (_) {}
         }
@@ -670,18 +648,18 @@ class EchoProbeLab3D {
       this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
       if (this.isDraggingProbe) {
-        const hits = getHitOnChest(e.clientX, e.clientY);
+        const hits = hitChestSurface(e.clientX, e.clientY);
         if (hits.length > 0) {
           const hit = hits[0];
           this.probeState.animating = false;
-          this.probeState.pos.copy(hit.point).addScaledVector(hit.face.normal, 0.015);
+          this.probeState.pos.copy(hit.point).addScaledVector(hit.face.normal, 0.01);
           this.applyProbeTransform();
-          this.updateGuidedScore();
+          this.checkPresetProximity();
         }
         return;
       }
 
-      // Hover tooltip for anatomical structures
+      // Hover tooltip
       this.raycaster.setFromCamera(this.pointer, this.camera);
       const hits = this.raycaster.intersectObjects(this.interactiveMeshes, false);
       if (hits.length > 0 && this.tooltipEl) {
@@ -702,7 +680,6 @@ class EchoProbeLab3D {
       if (this.isDraggingProbe) {
         this.isDraggingProbe = false;
         this.controls.enabled = true;
-        this.host.classList.remove('probe-dragging');
         if (dom.releasePointerCapture) {
           try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
         }
@@ -712,6 +689,7 @@ class EchoProbeLab3D {
     dom.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+    dom.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
   applyProbeTransform() {
@@ -722,7 +700,6 @@ class EchoProbeLab3D {
     const rz = THREE.MathUtils.degToRad(this.probeState.rotDeg.rz);
     this.probeGroup.rotation.set(rx, ry, rz, 'YXZ');
 
-    // Sync slider UI
     const syncSlider = (id, valId, val) => {
       const el = document.getElementById(id);
       const vEl = document.getElementById(valId);
@@ -741,33 +718,43 @@ class EchoProbeLab3D {
       this.probeState.pos.copy(this.probeState.targetPos);
       this.probeState.rotDeg = { ...this.probeState.targetRot };
       this.applyProbeTransform();
-      this.updateGuidedScore();
+      this.checkPresetProximity();
       return;
     }
     this.probeState.animating = true;
   }
 
-  selectPreset(presetId, { snapProbe = true } = {}) {
+  async selectPreset(presetId, { snapProbe = true } = {}) {
     const preset = ECHO_3D_PRESETS.find((p) => p.id === presetId) || ECHO_3D_PRESETS[0];
     this.activePreset = preset;
     this.guidedStepIndex = 0;
 
-    // Highlight active preset button
+    // On-demand load liver if Subcostal preset selected
+    if (preset.group === 'Subcostal' && !this.loadedModels.has('liver')) {
+      this.setLoadingStatus('Loading liver.glb for Subcostal window...');
+      await this.loadGlbModel('liver');
+      this.setLoadingStatus('');
+      const liverChk = document.querySelector('[data-layer-toggle="liver"]');
+      if (liverChk) {
+        liverChk.checked = true;
+        this.setLayerVisibility('liver', true);
+      }
+    }
+
     document.querySelectorAll('[data-preset-id]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.presetId === preset.id);
     });
 
-    // Update target ring
     if (this.targetRing) {
       this.targetRing.position.set(preset.pos[0], preset.pos[1], preset.pos[2] + 0.02);
       this.targetRing.visible = this.mode === 'guided';
     }
 
     if (snapProbe) {
+      this.isFreeExploration = false;
       this.animateProbeTo(preset.pos, preset.rotDeg);
     }
 
-    // Update UI details
     const setText = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
@@ -776,22 +763,120 @@ class EchoProbeLab3D {
     setText('plMobileViewName', preset.name);
     setText('plWindowBadge', preset.windowLabel);
     setText('plMarkerText', preset.markerText);
-    setText('plUsTitle', preset.name);
-    setText('plUsExplanation', preset.explanation);
-
-    const usImg = document.getElementById('plUsImage');
-    if (usImg) {
-      usImg.src = `/echo-expert-pro/3d-probe/assets/ultrasound/${preset.id}.svg`;
-      usImg.alt = `${preset.name} educational ultrasound schematic`;
-    }
 
     const structBox = document.getElementById('plStructuresList');
     if (structBox) {
       structBox.innerHTML = preset.structures.map((s) => `<span class="pl-chip">${s}</span>`).join('');
     }
 
+    // Update educational schematic drawer (explicitly separated from clinical display)
+    const schemImg = document.getElementById('plSchematicImg');
+    if (schemImg) {
+      schemImg.src = `/echo-expert-pro/3d-probe/assets/ultrasound/${preset.id}.svg`;
+      schemImg.alt = `${preset.name} anatomical schematic illustration`;
+    }
+
     this.renderSteps();
-    this.updateGuidedScore();
+    this.checkPresetProximity();
+    this.renderUltrasoundMonitor();
+  }
+
+  checkPresetProximity() {
+    const targetPos = new THREE.Vector3(...this.activePreset.pos);
+    const dist = this.probeState.pos.distanceTo(targetPos);
+
+    const angDiff = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
+    const errRx = angDiff(this.probeState.rotDeg.rx, this.activePreset.rotDeg.rx);
+    const errRy = angDiff(this.probeState.rotDeg.ry, this.activePreset.rotDeg.ry);
+    const errRz = angDiff(this.probeState.rotDeg.rz, this.activePreset.rotDeg.rz);
+    const meanAngleErr = (errRx + errRy + errRz) / 3;
+
+    const wasFree = this.isFreeExploration;
+    this.isFreeExploration = dist > 0.16 && !this.probeState.animating;
+    if (wasFree !== this.isFreeExploration) {
+      this.renderUltrasoundMonitor();
+    }
+
+    const scoreEl = document.getElementById('plMatchScore');
+    const barEl = document.getElementById('plMatchBar');
+    const statusEl = document.getElementById('plMatchStatus');
+    if (scoreEl && barEl && statusEl) {
+      const posScore = Math.max(0, 1 - dist / 0.7);
+      const angScore = Math.max(0, 1 - meanAngleErr / 75);
+      const pct = Math.round((posScore * 0.65 + angScore * 0.35) * 100);
+      scoreEl.textContent = `${pct}%`;
+      barEl.style.width = `${pct}%`;
+
+      if (dist < 0.14 && meanAngleErr < 25) {
+        statusEl.textContent = 'Window Acquired — Probe aligned within anatomical target zone.';
+        statusEl.style.color = 'var(--pl-success)';
+      } else if (pct >= 65) {
+        statusEl.textContent = 'Close — Fine-tune probe angulation and marker rotation.';
+        statusEl.style.color = 'var(--pl-accent)';
+      } else {
+        statusEl.textContent = 'Move probe toward the green target ring on the thorax.';
+        statusEl.style.color = 'var(--pl-text-muted)';
+      }
+    }
+  }
+
+  renderUltrasoundMonitor() {
+    const titleEl = document.getElementById('plUsMonitorTitle');
+    const stageEl = document.getElementById('plUsStage');
+    const attrEl = document.getElementById('plUsAttribution');
+    const controlsEl = document.getElementById('plUsControls');
+    if (!stageEl || !titleEl) return;
+
+    if (this.isFreeExploration) {
+      titleEl.textContent = 'Free Exploration Mode';
+      stageEl.innerHTML = `<div class="pl-us-empty"><strong>Free exploration – no clinical ultrasound view mapped.</strong><br>Select a standard echocardiographic preset or align the probe to a target window to inspect its curated clinical cine loop.</div>`;
+      if (attrEl) attrEl.textContent = 'Arbitrary probe positions do not synthesize acoustic ultrasound images.';
+      if (controlsEl) controlsEl.style.display = 'none';
+      return;
+    }
+
+    const media = this.clinicalManifest.media?.[this.activePreset.id];
+    titleEl.textContent = this.activePreset.name;
+
+    if (!media) {
+      stageEl.innerHTML = `<div class="pl-us-empty"><strong>Clinical ultrasound cine loop not yet available.</strong><br>No verified permissively licensed clinical scan is stored for ${this.activePreset.name} yet.</div>`;
+      if (attrEl) attrEl.textContent = 'Verified clinical acquisition pending. Educational anatomical schematic available below.';
+      if (controlsEl) controlsEl.style.display = 'none';
+      return;
+    }
+
+    const overlayHtml = `
+      <div class="pl-us-overlay">
+        ${this.activePreset.structures.slice(0, 4).map((s) => `<span class="pl-us-tag">${s}</span>`).join('')}
+      </div>
+    `;
+
+    if (media.mimeType === 'video/webm') {
+      stageEl.innerHTML = `
+        <video id="plUsVideo" src="${media.file}" autoplay loop muted playsinline preload="metadata"></video>
+        ${overlayHtml}
+      `;
+      if (controlsEl) controlsEl.style.display = 'flex';
+      const vid = document.getElementById('plUsVideo');
+      const seek = document.getElementById('plUsSeek');
+      const playBtn = document.getElementById('plUsPlayBtn');
+      if (playBtn) playBtn.textContent = '❚❚ Pause';
+      if (vid && seek) {
+        vid.addEventListener('timeupdate', () => {
+          if (vid.duration) seek.value = String((vid.currentTime / vid.duration) * 100);
+        });
+      }
+    } else {
+      stageEl.innerHTML = `
+        <img src="${media.file}" alt="${media.title}" loading="lazy">
+        ${overlayHtml}
+      `;
+      if (controlsEl) controlsEl.style.display = 'none';
+    }
+
+    if (attrEl) {
+      attrEl.innerHTML = `<span>Source: ${media.source}</span><span>License: ${media.license}</span>`;
+    }
   }
 
   renderSteps() {
@@ -811,87 +896,107 @@ class EchoProbeLab3D {
     const guidedPanel = document.getElementById('plGuidedBox');
     if (guidedPanel) guidedPanel.style.display = this.mode === 'guided' ? 'block' : 'none';
     if (this.targetRing) {
-      this.targetRing.position.set(
-        this.activePreset.pos[0],
-        this.activePreset.pos[1],
-        this.activePreset.pos[2] + 0.02
-      );
+      this.targetRing.position.set(this.activePreset.pos[0], this.activePreset.pos[1], this.activePreset.pos[2] + 0.02);
       this.targetRing.visible = this.mode === 'guided';
     }
     if (this.mode === 'guided') {
       const targetPos = new THREE.Vector3(...this.activePreset.pos);
       if (this.probeState.pos.distanceTo(targetPos) < 0.14) {
-        // Nudge probe to neutral starting spot so Guided Mode requires active acquisition
-        this.probeState.pos.set(0.0, 0.38, 0.48);
+        this.probeState.pos.set(0.0, 0.36, 0.33);
         this.probeState.rotDeg = { rx: 0, ry: 0, rz: 0 };
         this.probeState.animating = false;
         this.applyProbeTransform();
       }
     }
-    this.updateGuidedScore();
+    this.checkPresetProximity();
   }
 
-  setPointerMode(mode) {
-    this.pointerMode = mode === 'probe' ? 'probe' : 'orbit';
-    const btn = document.getElementById('plPointerModeBtn');
-    if (btn) {
-      btn.textContent = this.pointerMode === 'probe' ? 'Mode: Drag Probe' : 'Mode: Rotate Torso';
-      btn.classList.toggle('pl-btn-primary', this.pointerMode === 'probe');
+  async setLayerVisibility(key, visible) {
+    if (visible && MODEL_SPECS[key] && !this.loadedModels.has(key)) {
+      this.setLoadingStatus(`Loading ${key}.glb...`);
+      await this.loadGlbModel(key);
+      this.setLoadingStatus('');
     }
-  }
-
-  updateGuidedScore() {
-    const scoreEl = document.getElementById('plMatchScore');
-    const barEl = document.getElementById('plMatchBar');
-    const statusEl = document.getElementById('plMatchStatus');
-    if (!scoreEl || !barEl || !statusEl) return;
-
-    const targetPos = new THREE.Vector3(...this.activePreset.pos);
-    const dist = this.probeState.pos.distanceTo(targetPos);
-
-    const angDiff = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
-    const errRx = angDiff(this.probeState.rotDeg.rx, this.activePreset.rotDeg.rx);
-    const errRy = angDiff(this.probeState.rotDeg.ry, this.activePreset.rotDeg.ry);
-    const errRz = angDiff(this.probeState.rotDeg.rz, this.activePreset.rotDeg.rz);
-    const meanAngleErr = (errRx + errRy + errRz) / 3;
-
-    const posScore = Math.max(0, 1 - dist / 0.75);
-    const angScore = Math.max(0, 1 - meanAngleErr / 75);
-    const pct = Math.round((posScore * 0.65 + angScore * 0.35) * 100);
-
-    scoreEl.textContent = `${pct}%`;
-    barEl.style.width = `${pct}%`;
-
-    if (dist < 0.14 && meanAngleErr < 25) {
-      statusEl.textContent = 'Window Acquired — Probe aligned within anatomical target zone.';
-      statusEl.style.color = 'var(--pl-success)';
-    } else if (pct >= 65) {
-      statusEl.textContent = 'Close — Fine-tune probe angulation and marker rotation.';
-      statusEl.style.color = 'var(--pl-accent)';
-    } else {
-      statusEl.textContent = 'Move probe toward the green target ring on the thorax.';
-      statusEl.style.color = 'var(--pl-text-muted)';
-    }
-  }
-
-  setLayerVisibility(key, visible) {
     if (this.layerGroups[key]) {
       this.layerGroups[key].visible = visible;
     }
+    const chk = document.querySelector(`[data-layer-toggle="${key}"]`);
+    if (chk) chk.checked = visible;
+  }
+
+  setLayerOpacity(key, opacity) {
+    this.layerOpacities[key] = opacity;
+    const mats = this.layerMaterials[key];
+    if (!mats) return;
+    for (const m of mats) {
+      m.transparent = true;
+      m.opacity = opacity;
+      m.depthWrite = opacity > 0.95 && key !== 'lungs' && key !== 'chest';
+    }
+    if (this.layerGroups[key]) {
+      this.layerGroups[key].visible = opacity > 0.02;
+    }
+  }
+
+  selectLayer(key) {
+    this.selectedLayer = key;
+    document.querySelectorAll('[data-layer-item]').forEach((el) => {
+      el.classList.toggle('is-selected', el.dataset.layerItem === key);
+    });
+    // Subtle emissive highlight on selected layer
+    for (const [k, mats] of Object.entries(this.layerMaterials)) {
+      for (const m of mats) {
+        if (m.emissive) {
+          m.emissive.setHex(k === key ? 0x0e7490 : 0x000000);
+          m.emissiveIntensity = k === key ? 0.32 : 0;
+        }
+      }
+    }
+    const slider = document.getElementById('plLayerOpacitySlider');
+    const valLbl = document.getElementById('plLayerOpacityVal');
+    const op = this.layerOpacities[key] ?? 1.0;
+    if (slider) slider.value = String(op);
+    if (valLbl) valLbl.textContent = `${Math.round(op * 100)}%`;
+  }
+
+  async isolateSelectedLayer() {
+    for (const k of ['chest', 'ribcage', 'heart', 'lungs', 'liver', 'kidney']) {
+      await this.setLayerVisibility(k, k === this.selectedLayer);
+    }
+  }
+
+  async applyVisualMode(presetName) {
+    const configs = {
+      complete: { chest: 0.14, ribcage: 1.0, heart: 1.0, lungs: 0.40, liver: 0, kidney: 0 },
+      skeleton: { chest: 0, ribcage: 1.0, heart: 0, lungs: 0, liver: 0, kidney: 0 },
+      'heart-vessels': { chest: 0, ribcage: 0.18, heart: 1.0, lungs: 0, liver: 0, kidney: 0 },
+      'heart-lungs': { chest: 0, ribcage: 0, heart: 1.0, lungs: 0.45, liver: 0, kidney: 0 },
+      subcostal: { chest: 0.08, ribcage: 0.65, heart: 1.0, lungs: 0, liver: 1.0, kidney: 0 },
+      'transparent-chest': { chest: 0.22, ribcage: 0.50, heart: 1.0, lungs: 0.32, liver: 0, kidney: 0 },
+      abdominal: { chest: 0.08, ribcage: 0.40, heart: 0.35, lungs: 0, liver: 1.0, kidney: 1.0 }
+    };
+    const cfg = configs[presetName] || configs.complete;
+    for (const [k, op] of Object.entries(cfg)) {
+      const vis = op > 0.01;
+      await this.setLayerVisibility(k, vis);
+      if (vis) this.setLayerOpacity(k, op);
+    }
+    const visSel = document.getElementById('plVisualModeSelect');
+    if (visSel) visSel.value = presetName;
   }
 
   setCameraView(view) {
     if (!this.camera || !this.controls) return;
     const views = {
-      anterior: [0.0, 0.2, 3.1],
-      left: [2.7, 0.25, 1.4],
-      right: [-2.7, 0.25, 1.4],
-      superior: [0.0, 2.5, 1.8],
-      reset: [0.35, 0.35, 3.15]
+      anterior: [0.0, 0.16, 2.75],
+      left: [2.5, 0.2, 1.2],
+      right: [-2.5, 0.2, 1.2],
+      superior: [0.0, 2.3, 1.6],
+      reset: [0.25, 0.28, 2.75]
     };
     const pos = views[view] || views.reset;
     this.camera.position.set(...pos);
-    this.controls.target.set(0, 0.08, 0.08);
+    this.controls.target.set(0, 0.05, 0.05);
     this.controls.update();
   }
 
@@ -907,19 +1012,10 @@ class EchoProbeLab3D {
 
   startLoop() {
     const tick = () => {
-      this.rafId = requestAnimationFrame(tick);
+      requestAnimationFrame(tick);
       if (this.isPaused) return;
-
       const dt = Math.min(this.clock.getDelta(), 0.05);
 
-      // Subtle physiological cardiac motion
-      if (this.heartBeatGroup && !this.reducedMotion) {
-        const t = this.clock.elapsedTime * 2.4;
-        const pulse = 1 + Math.sin(t) * 0.022;
-        this.heartBeatGroup.scale.set(pulse, pulse, pulse);
-      }
-
-      // Smooth probe preset interpolation
       if (this.probeState.animating) {
         const alpha = Math.min(1, dt * 8);
         this.probeState.pos.lerp(this.probeState.targetPos, alpha);
@@ -932,7 +1028,7 @@ class EchoProbeLab3D {
           this.probeState.rotDeg = { ...this.probeState.targetRot };
           this.probeState.animating = false;
           this.applyProbeTransform();
-          this.updateGuidedScore();
+          this.checkPresetProximity();
         }
       }
 
@@ -945,9 +1041,12 @@ class EchoProbeLab3D {
   exposeDebugHook() {
     window.__ECHO_3D_LAB__ = {
       presetCount: ECHO_3D_PRESETS.length,
+      getLoadedModels: () => Array.from(this.loadedModels),
       getActivePreset: () => this.activePreset.id,
       selectPreset: (id, snap = true) => this.selectPreset(id, { snapProbe: snap }),
+      applyVisualMode: (m) => this.applyVisualMode(m),
       setMode: (m) => this.setMode(m),
+      setPointerMode: (m) => this.setPointerMode(m),
       getProbePos: () => this.probeState.pos.toArray(),
       hasWebGL: Boolean(this.renderer)
     };

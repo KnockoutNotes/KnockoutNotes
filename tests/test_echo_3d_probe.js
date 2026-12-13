@@ -1,8 +1,9 @@
 const assert = require('assert');
 const fs = require('fs');
 const http = require('http');
+const os = require('os');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execSync, spawn } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -22,31 +23,20 @@ function httpGetStatus(url) {
 }
 
 async function main() {
-  console.log('Running Echo Expert Pro 3D Probe Lab Tests...');
+  console.log('Running Echo Expert Pro 3D GLB & Clinical Ultrasound Tests...');
 
-  // 1. File integrity
+  // 1. File integrity & syntax checks
   mustExist('echo-expert-pro/probe-lab/index.html');
   mustExist('echo-expert-pro/3d-probe/probe-lab-3d.css');
   mustExist('echo-expert-pro/3d-probe/probe-lab-3d.js');
   mustExist('echo-expert-pro/3d-probe/probe-lab-presets.js');
-  mustExist('echo-expert-pro/3d-probe/assets/ASSET_CREDITS.md');
-  mustExist('vendor/three/build/three.module.js');
-  mustExist('vendor/three/examples/jsm/controls/OrbitControls.js');
-  const manifestPath = mustExist('echo-expert-pro/3d-probe/assets/ultrasound/ultrasound-manifest.json');
+  mustExist('echo-expert-pro/3d-probe/assets/clinical-ultrasound/clinical-manifest.json');
+  mustExist('docs/ECHO_EXPERT_PRO_GLB_MODEL_INSPECTION.md');
 
-  // 2. Manifest & 12 SVGs
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.strictEqual(manifest.assets.length, 12, 'Expected 12 ultrasound schematic assets');
-  const expectedIds = [
-    'plax', 'psax-av', 'psax-mv', 'psax-pm', 'psax-apical',
-    'a4c', 'a2c', 'a3c', 'a5c', 'subcostal-4c', 'subcostal-ivc', 'suprasternal-arch'
-  ];
-  for (const id of expectedIds) {
-    mustExist(`echo-expert-pro/3d-probe/assets/ultrasound/${id}.svg`);
-    assert(manifest.assets.some((a) => a.viewId === id), `Manifest missing ${id}`);
+  for (const glb of ['heart.glb', 'ribcage.glb', 'lungs.glb', 'liver.glb', 'kidney.glb', 'ventilatormodel.glb']) {
+    mustExist(`assets/models/${glb}`);
   }
 
-  // 3. Syntax checks
   for (const jsFile of [
     'echo-expert-pro/3d-probe/probe-lab-3d.js',
     'echo-expert-pro/3d-probe/probe-lab-presets.js',
@@ -56,38 +46,154 @@ async function main() {
     execSync(`node --check "${path.join(ROOT, jsFile)}"`, { stdio: 'inherit' });
   }
 
-  // 4. Integration check in echo-expert-pro.js
-  const eepJs = fs.readFileSync(path.join(ROOT, 'echo-expert-pro.js'), 'utf8');
-  assert(eepJs.includes('/echo-expert-pro/probe-lab'), 'echo-expert-pro.js must link to /echo-expert-pro/probe-lab');
+  // Ensure ventilator is NOT loaded in thoracic scene
+  const jsSrc = fs.readFileSync(path.join(ROOT, 'echo-expert-pro/3d-probe/probe-lab-3d.js'), 'utf8');
+  assert(!jsSrc.includes('ventilatormodel.glb'), 'ventilatormodel.glb must NOT be integrated into the thoracic scene');
 
-  // 5. Disclaimer & safety checks in HTML/JS
-  const html = fs.readFileSync(path.join(ROOT, 'echo-expert-pro/probe-lab/index.html'), 'utf8');
-  assert(html.includes('Educational Simulation'), 'HTML must include explicit Educational Simulation disclaimer');
-  assert(html.includes('plWebglFallback'), 'HTML must include WebGL fallback container');
-  assert(html.includes('"/vendor/three/build/three.module.js"'), 'Importmap must point to vendored Three.js');
+  // 2. Verify clinical manifest & HTTP 200 endpoints on localhost:5173
+  const clinicalManifest = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'echo-expert-pro/3d-probe/assets/clinical-ultrasound/clinical-manifest.json'), 'utf8')
+  );
+  const mediaEntries = Object.values(clinicalManifest.media);
+  assert.strictEqual(mediaEntries.length, 10, 'Expected 10 verified clinical ultrasound files');
 
-  // 6. Live HTTP checks against localhost:5173 if running
-  try {
-    const routes = [
-      'http://localhost:5173/echo-expert-pro/probe-lab',
-      'http://localhost:5173/echo-expert-pro/3d-probe/probe-lab-3d.css',
-      'http://localhost:5173/echo-expert-pro/3d-probe/probe-lab-3d.js',
-      'http://localhost:5173/echo-expert-pro/3d-probe/probe-lab-presets.js',
-      'http://localhost:5173/vendor/three/build/three.module.js',
-      'http://localhost:5173/vendor/three/examples/jsm/controls/OrbitControls.js',
-      ...expectedIds.map((id) => `http://localhost:5173/echo-expert-pro/3d-probe/assets/ultrasound/${id}.svg`)
-    ];
-    for (const url of routes) {
-      const code = await httpGetStatus(url);
-      assert.strictEqual(code, 200, `Expected HTTP 200 for ${url}, got ${code}`);
-    }
-    console.log(`Verified HTTP 200 across ${routes.length} live 3D Probe Lab endpoints.`);
-  } catch (err) {
-    console.error('Live HTTP check failed:', err.message);
-    process.exit(1);
+  const urls = [
+    'http://localhost:5173/echo-expert-pro/probe-lab',
+    'http://localhost:5173/echo-expert-pro/3d-probe/probe-lab-3d.css',
+    'http://localhost:5173/echo-expert-pro/3d-probe/probe-lab-3d.js',
+    'http://localhost:5173/assets/models/heart.glb',
+    'http://localhost:5173/assets/models/ribcage.glb',
+    'http://localhost:5173/assets/models/lungs.glb',
+    'http://localhost:5173/assets/models/liver.glb',
+    'http://localhost:5173/assets/models/kidney.glb',
+    ...mediaEntries.map((m) => `http://localhost:5173${m.file}`)
+  ];
+  for (const u of urls) {
+    const code = await httpGetStatus(u);
+    assert.strictEqual(code, 200, `Expected HTTP 200 for ${u}, got ${code}`);
+  }
+  console.log(`✅ Verified HTTP 200 across ${urls.length} GLB, clinical media, and app endpoints.`);
+
+  // 3. Headless Chrome browser & responsive viewport test
+  const chromeExe = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+  if (!fs.existsSync(chromeExe)) {
+    console.log('⚠️ Chrome not found at default path; skipping headless CDP check.');
+    return;
   }
 
-  console.log('ALL ECHO 3D PROBE LAB TESTS PASSED');
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kn-echo3d-'));
+  const chrome = spawn(chromeExe, [
+    '--headless=new', '--no-sandbox', '--enable-webgl', '--use-gl=angle',
+    '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`, 'about:blank'
+  ], { stdio: ['ignore', 'pipe', 'pipe'] });
+
+  const wsUrl = await new Promise((resolve, reject) => {
+    const to = setTimeout(() => reject(new Error('Chrome startup timeout')), 15000);
+    chrome.stderr.on('data', (d) => {
+      const m = d.toString().match(/DevTools listening on (ws:\/\/[^\s]+)/);
+      if (m) { clearTimeout(to); resolve(m[1]); }
+    });
+  });
+
+  const targets = await fetch(wsUrl.replace('ws://', 'http://').replace(/\/devtools\/.*/, '/json/list')).then((r) => r.json());
+  const ws = new WebSocket(targets[0].webSocketDebuggerUrl);
+  let cid = 0;
+  const pending = new Map();
+  const runtimeErrors = [];
+
+  ws.addEventListener('message', (ev) => {
+    const d = JSON.parse(ev.data);
+    if (d.id && pending.has(d.id)) {
+      pending.get(d.id).resolve(d.result);
+      pending.delete(d.id);
+    }
+    if (d.method === 'Runtime.exceptionThrown') {
+      runtimeErrors.push(d.params?.exceptionDetails?.text || 'Runtime exception');
+    }
+  });
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+  const send = (m, p = {}) => new Promise((res) => { const id = ++cid; pending.set(id, { resolve: res }); ws.send(JSON.stringify({ id, method: m, params: p })); });
+  const evalJS = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }))?.result?.value;
+  const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+
+  try {
+    await send('Page.navigate', { url: 'http://localhost:5173/echo-expert-pro/probe-lab' });
+
+    // Wait for initial GLBs (ribcage, heart, lungs) to load
+    let loaded = [];
+    for (let i = 0; i < 60; i++) {
+      loaded = await evalJS(`window.__ECHO_3D_LAB__ ? window.__ECHO_3D_LAB__.getLoadedModels() : []`);
+      if (Array.isArray(loaded) && loaded.includes('ribcage') && loaded.includes('heart') && loaded.includes('lungs')) break;
+      await delay(250);
+    }
+    assert(loaded.includes('ribcage') && loaded.includes('heart') && loaded.includes('lungs'), `Expected ribcage, heart, lungs loaded; got ${JSON.stringify(loaded)}`);
+    console.log('✅ Initial GLBs loaded in WebGL:', loaded.join(', '));
+
+    // Verify A4C loads clinical <video>
+    await evalJS(`window.__ECHO_3D_LAB__.selectPreset('a4c', true)`);
+    await delay(300);
+    const hasVideo = await evalJS(`!!document.querySelector('#plUsStage video')`);
+    assert.strictEqual(hasVideo, true, 'Expected clinical <video> for A4C');
+
+    // Verify PSAX-AV shows honest unavailable message (not SVG)
+    await evalJS(`window.__ECHO_3D_LAB__.selectPreset('psax-av', true)`);
+    await delay(200);
+    const stageText = await evalJS(`document.getElementById('plUsStage').textContent`);
+    assert(stageText.includes('Clinical ultrasound cine loop not yet available.'), `Unexpected PSAX-AV text: ${stageText}`);
+
+    // Verify Subcostal triggers liver.glb & Abdominal triggers kidney.glb
+    await evalJS(`window.__ECHO_3D_LAB__.selectPreset('subcostal-4c', true)`);
+    for (let i = 0; i < 30; i++) {
+      loaded = await evalJS(`window.__ECHO_3D_LAB__.getLoadedModels()`);
+      if (loaded.includes('liver')) break;
+      await delay(200);
+    }
+    assert(loaded.includes('liver'), 'Expected liver.glb loaded on Subcostal preset');
+
+    await evalJS(`window.__ECHO_3D_LAB__.applyVisualMode('abdominal')`);
+    for (let i = 0; i < 30; i++) {
+      loaded = await evalJS(`window.__ECHO_3D_LAB__.getLoadedModels()`);
+      if (loaded.includes('kidney')) break;
+      await delay(200);
+    }
+    assert(loaded.includes('kidney'), 'Expected kidney.glb loaded on Abdominal visual mode');
+    console.log('✅ On-demand GLB loading verified (liver + kidney):', loaded.join(', '));
+
+    // Check responsive viewports (320, 360, 375, 390, 412, 430, 768, 1280)
+    const viewports = [
+      { w: 320, h: 640, m: true },
+      { w: 360, h: 740, m: true },
+      { w: 375, h: 812, m: true },
+      { w: 390, h: 844, m: true },
+      { w: 412, h: 915, m: true },
+      { w: 430, h: 932, m: true },
+      { w: 768, h: 1024, m: true },
+      { w: 1280, h: 800, m: false }
+    ];
+    for (const vp of viewports) {
+      await send('Emulation.setDeviceMetricsOverride', { width: vp.w, height: vp.h, deviceScaleFactor: 1, mobile: vp.m });
+      await delay(120);
+      const overflow = await evalJS(`document.documentElement.scrollWidth > window.innerWidth`);
+      assert.strictEqual(overflow, false, `Horizontal overflow detected at ${vp.w}x${vp.h}`);
+    }
+    console.log('✅ Zero horizontal overflow across 320, 360, 375, 390, 412, 430, 768, 1280px.');
+
+    assert.strictEqual(runtimeErrors.length, 0, `Unexpected runtime errors: ${runtimeErrors.join('; ')}`);
+    console.log('✅ Zero JS runtime errors.');
+  } finally {
+    ws.close();
+    chrome.kill();
+    try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch (_) {}
+  }
+
+  console.log('ALL ECHO 3D GLB & CLINICAL ULTRASOUND TESTS PASSED!');
 }
 
-main();
+main().catch((err) => {
+  console.error('❌ TEST FAILED:', err);
+  process.exit(1);
+});

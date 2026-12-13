@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>3D Ultrasound Probe Simulator — Echo Expert Pro | KnockoutNotes</title>
-  <meta name="description" content="Interactive 3D thoracic anatomy and phased-array cardiac ultrasound probe simulator for Echo Expert Pro.">
+  <meta name="description" content="Interactive 3D GLB thoracic anatomy and phased-array cardiac ultrasound probe simulator with clinical cine loops for Echo Expert Pro.">
   <link rel="stylesheet" href="/echo-expert-pro/3d-probe/probe-lab-3d.css">
   <script type="importmap">
   {
@@ -22,14 +22,14 @@
       </a>
       <div class="pl-brand">
         <div class="pl-brand-title">
-          <span>3D ULTRASOUND PROBE LAB</span>
-          <span class="pl-badge">3D SIM</span>
+          <span>3D PROBE LAB</span>
+          <span class="pl-badge">GLB ANATOMY</span>
         </div>
-        <div class="pl-brand-sub">Interactive Thoracic Anatomy · Phased-Array Probe · 12 Echo Windows</div>
+        <div class="pl-brand-sub">3D Thoracic GLB Models · Handheld Probe · Clinical Echo Cine Loops</div>
       </div>
     </div>
     <div class="pl-header-actions">
-      <label class="pl-btn pl-btn-sm" style="gap:6px;">
+      <label class="pl-btn pl-btn-sm" style="gap:5px;">
         <span>Quality</span>
         <select id="plQualitySelect" aria-label="3D rendering quality" style="background:transparent;color:inherit;border:none;font:inherit;outline:none;">
           <option value="auto">Auto</option>
@@ -43,50 +43,75 @@
   </header>
 
   <div class="pl-mobile-view-bar">
-    <span id="plMobileViewName">PLAX — Parasternal Long Axis</span>
+    <span id="plMobileViewName">Parasternal Long Axis (PLAX)</span>
     <span class="pl-badge">12 Views</span>
   </div>
 
   <main id="plWorkspace" class="pl-workspace">
-    <!-- Left Panel: Layers, Camera & Probe Controls -->
+    <!-- Left Panel: Visual Modes, GLB Layers & Probe Controls -->
     <aside id="plLeftPanel" class="pl-panel pl-left" aria-label="Anatomy and Probe Controls">
       <div class="pl-panel-header">
         <span class="pl-panel-title-text">Anatomy &amp; Probe</span>
         <button type="button" id="plToggleLeft" class="pl-icon-btn pl-btn-sm pl-collapse-toggle" aria-label="Collapse left panel">⇄</button>
       </div>
       <div class="pl-panel-body">
+        <div class="pl-section-label">Preset Visual Modes</div>
+        <select id="plVisualModeSelect" class="pl-select" aria-label="Preset visual modes">
+          <option value="complete">A. Complete Thorax</option>
+          <option value="skeleton">B. Skeleton Only</option>
+          <option value="heart-vessels">C. Heart Focus</option>
+          <option value="heart-lungs">D. Heart with Lungs</option>
+          <option value="subcostal">E. Subcostal Anatomical View</option>
+          <option value="transparent-chest">F. Transparent Chest Wall</option>
+          <option value="abdominal">G. Abdominal Acoustic Window</option>
+        </select>
+
         <div class="pl-section-label">Anatomical Layers</div>
         <div class="pl-toggle-list">
-          <label class="pl-toggle-row">
-            <span>Chest Wall Shell</span>
-            <input type="checkbox" data-layer-toggle="chest" checked>
-          </label>
-          <label class="pl-toggle-row">
-            <span>Rib Cage, Sternum &amp; Spine</span>
-            <input type="checkbox" data-layer-toggle="ribs" checked>
-          </label>
-          <label class="pl-toggle-row">
-            <span>Lungs (Translucent)</span>
-            <input type="checkbox" data-layer-toggle="lungs" checked>
-          </label>
-          <label class="pl-toggle-row">
-            <span>Heart &amp; Great Vessels</span>
-            <input type="checkbox" data-layer-toggle="heart" checked>
-          </label>
-          <label class="pl-toggle-row">
-            <span>Diaphragm &amp; Liver</span>
-            <input type="checkbox" data-layer-toggle="abdomen" checked>
-          </label>
+          <div class="pl-layer-item" data-layer-item="chest">
+            <span class="pl-layer-name" data-layer-select="chest">Chest Wall Envelope</span>
+            <input type="checkbox" data-layer-toggle="chest" checked aria-label="Toggle Chest Wall">
+          </div>
+          <div class="pl-layer-item" data-layer-item="ribcage">
+            <span class="pl-layer-name" data-layer-select="ribcage">Rib Cage <span id="plStatus-ribcage" class="pl-layer-status">Pending</span></span>
+            <input type="checkbox" data-layer-toggle="ribcage" checked aria-label="Toggle Rib Cage">
+          </div>
+          <div class="pl-layer-item is-selected" data-layer-item="heart">
+            <span class="pl-layer-name" data-layer-select="heart">Heart <span id="plStatus-heart" class="pl-layer-status">Pending</span></span>
+            <input type="checkbox" data-layer-toggle="heart" checked aria-label="Toggle Heart">
+          </div>
+          <div class="pl-layer-item" data-layer-item="lungs">
+            <span class="pl-layer-name" data-layer-select="lungs">Lungs <span id="plStatus-lungs" class="pl-layer-status">Deferred</span></span>
+            <input type="checkbox" data-layer-toggle="lungs" checked aria-label="Toggle Lungs">
+          </div>
+          <div class="pl-layer-item" data-layer-item="liver">
+            <span class="pl-layer-name" data-layer-select="liver">Liver <span id="plStatus-liver" class="pl-layer-status">On-Demand</span></span>
+            <input type="checkbox" data-layer-toggle="liver" aria-label="Toggle Liver">
+          </div>
+          <div class="pl-layer-item" data-layer-item="kidney">
+            <span class="pl-layer-name" data-layer-select="kidney">Right Kidney <span id="plStatus-kidney" class="pl-layer-status">On-Demand</span></span>
+            <input type="checkbox" data-layer-toggle="kidney" aria-label="Toggle Right Kidney">
+          </div>
+          <div class="pl-layer-item" data-layer-item="probe">
+            <span class="pl-layer-name" data-layer-select="probe">Ultrasound Probe</span>
+            <input type="checkbox" data-layer-toggle="probe" checked aria-label="Toggle Ultrasound Probe">
+          </div>
         </div>
 
         <div class="pl-slider-group">
           <label class="pl-slider-row">
             <span class="pl-slider-head">
-              <span>Chest Wall Opacity</span>
-              <span id="plChestOpacityVal">20%</span>
+              <span>Selected Layer Opacity</span>
+              <span id="plLayerOpacityVal">100%</span>
             </span>
-            <input id="plChestOpacity" type="range" min="0" max="0.65" step="0.05" value="0.2">
+            <input id="plLayerOpacitySlider" type="range" min="0.05" max="1" step="0.05" value="1">
           </label>
+        </div>
+
+        <div class="pl-btn-grid" style="margin-top:8px;">
+          <button type="button" id="plIsolateBtn" class="pl-btn pl-btn-sm">Isolate Selected</button>
+          <button type="button" id="plRestoreLayersBtn" class="pl-btn pl-btn-sm">Restore All</button>
+          <button type="button" id="plResetLayersBtn" class="pl-btn pl-btn-sm" style="grid-column:span 2;">↺ Reset Anatomical Layers</button>
         </div>
 
         <div class="pl-section-label">Camera Views</div>
@@ -95,10 +120,10 @@
           <button type="button" class="pl-btn pl-btn-sm" data-cam-view="left">Left Lateral</button>
           <button type="button" class="pl-btn pl-btn-sm" data-cam-view="right">Right Lateral</button>
           <button type="button" class="pl-btn pl-btn-sm" data-cam-view="superior">Superior</button>
-          <button type="button" class="pl-btn pl-btn-sm" data-cam-view="reset" style="grid-column:span 2;">Reset Camera</button>
+          <button type="button" class="pl-btn pl-btn-sm" data-cam-view="reset" style="grid-column:span 2;">↺ Reset Camera</button>
         </div>
 
-        <div class="pl-section-label">Probe Orientation</div>
+        <div class="pl-section-label">Probe Rotation &amp; Tilt</div>
         <div class="pl-slider-group">
           <label class="pl-slider-row">
             <span class="pl-slider-head">
@@ -110,20 +135,20 @@
           <label class="pl-slider-row">
             <span class="pl-slider-head">
               <span>Tilt Cephalad/Caudad (X)</span>
-              <span id="plProbeTiltXVal">-8°</span>
+              <span id="plProbeTiltXVal">-6°</span>
             </span>
-            <input id="plProbeTiltX" type="range" min="-70" max="70" step="1" value="-8">
+            <input id="plProbeTiltX" type="range" min="-70" max="70" step="1" value="-6">
           </label>
           <label class="pl-slider-row">
             <span class="pl-slider-head">
               <span>Tilt Medial/Lateral (Y)</span>
-              <span id="plProbeTiltYVal">10°</span>
+              <span id="plProbeTiltYVal">8°</span>
             </span>
-            <input id="plProbeTiltY" type="range" min="-70" max="70" step="1" value="10">
+            <input id="plProbeTiltY" type="range" min="-70" max="70" step="1" value="8">
           </label>
         </div>
 
-        <div style="margin-top:12px;">
+        <div style="margin-top:10px;">
           <button type="button" id="plResetProbeBtn" class="pl-btn pl-btn-primary" style="width:100%;">↺ Reset Probe to Preset</button>
         </div>
       </div>
@@ -137,17 +162,23 @@
 
         <div class="pl-hud-top">
           <div class="pl-hud-pill">
-            <span id="plSelectedViewName">PLAX — Parasternal Long Axis</span>
+            <span id="plSelectedViewName">Parasternal Long Axis (PLAX)</span>
           </div>
-          <div class="pl-hud-pill">
-            <span id="plWindowBadge">Left 3rd–4th ICS</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <div id="plLoadingPill" class="pl-hud-pill pl-loading-pill" style="display:none;">Loading 3D...</div>
+            <div class="pl-hud-pill">
+              <span id="plWindowBadge">Left 3rd–4th ICS</span>
+            </div>
           </div>
         </div>
 
         <div class="pl-hud-bottom">
-          <button type="button" id="plPointerModeBtn" class="pl-btn pl-btn-sm">Mode: Rotate Torso</button>
-          <div class="pl-hud-pill" style="font-size:11px;color:var(--pl-text-muted);">
-            Tip: Click &amp; drag probe directly (or Shift+Drag) to slide across chest
+          <div class="pl-mode-switch" role="group" aria-label="Touch and mouse interaction mode">
+            <button type="button" class="active" data-pointer-mode="probe">PROBE</button>
+            <button type="button" data-pointer-mode="orbit">CAMERA</button>
+          </div>
+          <div class="pl-hud-pill pl-hud-tip" style="font-size:11px;color:var(--pl-text-muted);">
+            PROBE: Left-drag / 1-finger moves probe · Right-drag / 2-finger orbits · Wheel zooms
           </div>
           <button type="button" id="plFullscreenBtn" class="pl-btn pl-btn-sm">Fullscreen 3D</button>
         </div>
@@ -155,7 +186,7 @@
         <div id="plWebglFallback" class="pl-webgl-fallback">
           <h3>WebGL Unavailable on This Device</h3>
           <p style="max-width:420px;color:var(--pl-text-muted);font-size:13px;">
-            Interactive 3D rendering requires WebGL support. All 12 cardiac ultrasound presets, acquisition steps, and educational schematics remain available below.
+            Interactive 3D GLB rendering requires WebGL support. All 12 cardiac ultrasound presets, clinical cine loops, and acquisition steps remain available below.
           </p>
         </div>
       </div>
@@ -205,16 +236,16 @@
         <div id="plStructuresList" class="pl-chip-row"></div>
 
         <div class="pl-disclaimer">
-          <strong>Educational Simulation — Not Diagnostic Imaging:</strong> Procedural 3D thoracic anatomy and curated vector schematics illustrate spatial probe orientation. Arbitrary probe angles do not generate acoustic physics-based ultrasound slices.
+          <strong>Medical Education Notice:</strong> GLB organ models (`heart.glb`, `lungs.glb`, `ribcage.glb`, `liver.glb`, `kidney.glb`) are educational meshes with single-mesh exterior surfaces; internal chambers are not separately segmented. Clinical cine loops are curated real acquisitions mapped to standard presets, not physics-based acoustic synthesis.
         </div>
       </div>
     </aside>
 
-    <!-- Bottom Strip: 12 Presets + Ultrasound Schematic -->
-    <section class="pl-bottom" aria-label="View Presets and Ultrasound Schematic">
+    <!-- Bottom Strip: 12 Presets + Realistic Clinical Ultrasound Monitor -->
+    <section class="pl-bottom" aria-label="View Presets and Clinical Ultrasound Monitor">
       <div class="pl-panel">
         <div class="pl-panel-header">
-          <span class="pl-panel-title-text">Cardiac Echo Presets (12 Views)</span>
+          <span class="pl-panel-title-text">Echocardiography Presets (12 Views)</span>
         </div>
         <div class="pl-panel-body">
           <div id="plPresetGroups" class="pl-preset-groups"></div>
@@ -223,19 +254,31 @@
 
       <div class="pl-panel">
         <div class="pl-panel-header">
-          <span class="pl-panel-title-text">Corresponding Ultrasound View</span>
+          <span class="pl-panel-title-text">Clinical Ultrasound Monitor</span>
         </div>
         <div class="pl-panel-body">
-          <div class="pl-us-viewer">
-            <div class="pl-us-frame">
-              <img id="plUsImage" src="/echo-expert-pro/3d-probe/assets/ultrasound/plax.svg" alt="PLAX educational ultrasound schematic" width="440" height="280">
+          <div id="plUsMonitor" class="pl-us-monitor">
+            <div class="pl-us-topbar">
+              <strong id="plUsMonitorTitle">Parasternal Long Axis (PLAX)</strong>
+              <button type="button" id="plUsFsBtn" class="pl-btn pl-btn-sm">⛶ Fullscreen</button>
             </div>
-            <div class="pl-us-meta">
-              <h3 id="plUsTitle">PLAX — Parasternal Long Axis</h3>
-              <p id="plUsExplanation">Displays RVOT, interventricular septum, LV cavity, mitral valve, aortic root, and left atrium.</p>
-              <span class="pl-badge">Curated Educational Schematic</span>
+            <div id="plUsStage" class="pl-us-stage">
+              <div class="pl-us-empty">Loading clinical ultrasound acquisition...</div>
             </div>
+            <div id="plUsControls" class="pl-us-controls" style="display:none;">
+              <button type="button" id="plUsPlayBtn" class="pl-btn pl-btn-sm">❚❚ Pause</button>
+              <input id="plUsSeek" type="range" min="0" max="100" step="0.5" value="0" aria-label="Cine loop playback position">
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;">
+                <input id="plUsLoopChk" type="checkbox" checked> Loop
+              </label>
+            </div>
+            <div id="plUsAttribution" class="pl-us-attribution"></div>
           </div>
+
+          <details class="pl-schematic-drawer">
+            <summary>Anatomical illustration – not a clinical ultrasound image</summary>
+            <img id="plSchematicImg" src="/echo-expert-pro/3d-probe/assets/ultrasound/plax.svg" alt="Anatomical illustration – not a clinical ultrasound image" width="440" height="280" loading="lazy">
+          </details>
         </div>
       </div>
     </section>
