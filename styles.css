@@ -656,10 +656,10 @@ body:not([data-content-page="home"]) .menu-btn {
 }
 
 .hero-actions {
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 540px;
 }
 
 .btn-cinematic {
@@ -667,16 +667,55 @@ body:not([data-content-page="home"]) .menu-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 14px 28px;
-  border-radius: var(--radius-full);
-  font-weight: 750;
-  font-size: 14.5px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
-  letter-spacing: -0.2px;
-  transition: all var(--transition-smooth);
+  letter-spacing: -0.15px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   border: 1px solid transparent;
   text-decoration: none;
+}
+
+.kn-action-btn-code {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #ffffff;
+  border-color: rgba(239, 68, 68, 0.5);
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25);
+}
+.kn-action-btn-code:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.36);
+  color: #ffffff;
+}
+
+.kn-action-btn-crisis {
+  background: linear-gradient(135deg, #b91c1c, #991b1b);
+  color: #ffffff;
+  border-color: rgba(239, 68, 68, 0.55);
+  box-shadow: 0 4px 14px rgba(185, 28, 28, 0.25);
+}
+.kn-action-btn-crisis:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(185, 28, 28, 0.38);
+  color: #ffffff;
+}
+
+.kn-action-btn-android {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.14));
+  color: var(--text-main);
+  border-color: rgba(16, 185, 129, 0.38);
+  box-shadow: var(--shadow-sm);
+}
+.kn-action-btn-android:hover {
+  transform: translateY(-1px);
+  border-color: rgba(16, 185, 129, 0.7);
 }
 
 .btn-cinematic.primary {

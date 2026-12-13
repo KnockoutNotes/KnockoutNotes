@@ -1525,7 +1525,7 @@
 
     // Bootstrap Dr. Knocky AI Companion across all public KnockoutNotes pages
     if (!document.getElementById("dkWorkspaceApp") && !document.querySelector('link[href*="dr-knocky.css"]')) {
-      const ver = "20261213c";
+      const ver = "20261213d";
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = "/dr-knocky.css?v=" + ver;

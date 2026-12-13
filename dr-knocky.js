@@ -103,6 +103,8 @@
   const ANON_SAVED_KEY = "kn_dk_saved_anon_v1";
   const MASCOT_DISMISS_KEY = "kn_dk_mascot_dismissed_v1";
   const MASCOT_GREETING_KEY = "kn_dk_last_greeting_v1";
+  const MASCOT_ENTRANCE_SESSION_KEY = "kn_dk_entrance_done_v1";
+  const MASCOT_ANIM_DISABLED_KEY = "kn_dk_disable_anim_v1";
 
   const state = {
     isOpen: false,
@@ -719,9 +721,85 @@
     if (speech && dismissed) speech.classList.remove("visible");
   }
 
+  function anchorMascotToRecentUpdates() {
+    const wrap = document.getElementById("dkMascotWrap");
+    const reopen = document.getElementById("dkReopenTab");
+    const updatesPill = document.querySelector(".kn-updates-pill");
+    if (!wrap) return;
+
+    if (updatesPill) {
+      const rect = updatesPill.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const bottomPx = Math.max(14, Math.round(window.innerHeight - rect.top - 4));
+        const rightPx = Math.max(12, Math.round(window.innerWidth - rect.right + 4));
+        wrap.style.bottom = bottomPx + "px";
+        wrap.style.right = rightPx + "px";
+        if (reopen) {
+          reopen.style.bottom = (bottomPx + 4) + "px";
+          reopen.style.right = rightPx + "px";
+        }
+        return;
+      }
+    }
+    wrap.style.bottom = "";
+    wrap.style.right = "";
+    if (reopen) {
+      reopen.style.bottom = "";
+      reopen.style.right = "";
+    }
+  }
+
+  function runHomepageEntrance() {
+    if (isMascotDismissed() || state.isOpen) return;
+    const wrap = document.getElementById("dkMascotWrap");
+    const speech = document.getElementById("dkMascotSpeech");
+    const updatesPill = document.querySelector(".kn-updates-pill");
+    if (!wrap || !speech) return;
+
+    const prefersReduced = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    let animDisabled = false;
+    let alreadyRan = false;
+    try {
+      animDisabled = localStorage.getItem(MASCOT_ANIM_DISABLED_KEY) === "1";
+      alreadyRan = sessionStorage.getItem(MASCOT_ENTRANCE_SESSION_KEY) === "1";
+    } catch (_) {}
+
+    if (!updatesPill || alreadyRan || animDisabled) {
+      maybeShowGreetingBubble();
+      return;
+    }
+
+    try { sessionStorage.setItem(MASCOT_ENTRANCE_SESSION_KEY, "1"); } catch (_) {}
+
+    if (prefersReduced) {
+      speech.classList.add("visible");
+      setTimeout(() => speech.classList.remove("visible"), 9000);
+      return;
+    }
+
+    // 1-4: Climb smoothly onto Recent Updates bar
+    wrap.classList.add("dk-climbing");
+    setTimeout(() => {
+      wrap.classList.remove("dk-climbing");
+      // 5-6: Wave hand toward user
+      wrap.classList.add("dk-waving");
+      // 7: Show greeting bubble
+      if (!isMascotDismissed() && !state.isOpen) {
+        speech.classList.add("visible");
+      }
+      setTimeout(() => {
+        wrap.classList.remove("dk-waving");
+      }, 2200);
+      setTimeout(() => {
+        speech.classList.remove("visible");
+      }, 9500);
+    }, 1150);
+  }
+
   function maybeShowGreetingBubble() {
     if (isMascotDismissed() || state.isOpen) return;
     try {
+      if (localStorage.getItem(MASCOT_ANIM_DISABLED_KEY) === "1") return;
       const last = parseInt(localStorage.getItem(MASCOT_GREETING_KEY) || "0", 10);
       const twelveHours = 12 * 60 * 60 * 1000;
       if (Date.now() - last < twelveHours) return;
@@ -744,7 +822,11 @@
     mascotWrap.className = "dk-mascot-wrap";
     mascotWrap.innerHTML = `
       <div id="dkMascotSpeech" class="dk-mascot-speech" role="status" aria-live="polite">
-        Hey doctor! Need a quick drug, ABG, or night-duty consult?
+        <div>Hi, doctor! 👋 I'm Dr. Knocky. Need a hand?</div>
+        <div class="dk-speech-actions">
+          <button type="button" id="dkGreetingAskBtn" class="dk-ask-me-btn">Ask me</button>
+          <button type="button" id="dkDisableAnimBtn" class="dk-mini-btn" style="font-size:10px;padding:2px 6px;" title="Disable greeting animations">Mute</button>
+        </div>
       </div>
       <div class="dk-mascot-stage">
         <button type="button" id="dkMascotClose" class="dk-mascot-close" aria-label="Hide Dr. Knocky" title="Hide Dr. Knocky">✕</button>
@@ -767,10 +849,17 @@
     reopenTab.innerHTML = `<span>🩺</span><span>Dr. Knocky</span>`;
     document.body.appendChild(reopenTab);
 
+    anchorMascotToRecentUpdates();
+    window.addEventListener("resize", anchorMascotToRecentUpdates, { passive: true });
+    const updatesPillEl = document.querySelector(".kn-updates-pill");
+    if (updatesPillEl && typeof ResizeObserver === "function") {
+      new ResizeObserver(anchorMascotToRecentUpdates).observe(updatesPillEl);
+    }
+
     if (isMascotDismissed()) {
       setMascotDismissed(true);
     } else {
-      maybeShowGreetingBubble();
+      runHomepageEntrance();
     }
 
     const pill = document.createElement("button");
@@ -836,6 +925,22 @@
 
     const fab = document.getElementById("dkFab");
     fab.addEventListener("click", () => toggleDrawer());
+    const askMeBtn = document.getElementById("dkGreetingAskBtn");
+    if (askMeBtn) {
+      askMeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleDrawer(true);
+      });
+    }
+    const disableAnimBtn = document.getElementById("dkDisableAnimBtn");
+    if (disableAnimBtn) {
+      disableAnimBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        try { localStorage.setItem(MASCOT_ANIM_DISABLED_KEY, "1"); } catch (_) {}
+        const sp = document.getElementById("dkMascotSpeech");
+        if (sp) sp.classList.remove("visible");
+      });
+    }
     document.getElementById("dkMascotClose").addEventListener("click", (e) => {
       e.stopPropagation();
       setMascotDismissed(true);

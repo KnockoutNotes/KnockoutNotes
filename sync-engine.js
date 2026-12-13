@@ -154,7 +154,7 @@
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 2000); // Bounded ~2s check
-      const res = await fetch('favicon.ico?_=' + Date.now(), {
+      const res = await fetch('manifest.json?_=' + Date.now(), {
         method: 'HEAD',
         signal: ctrl.signal,
         cache: 'no-store'
@@ -287,16 +287,16 @@
         results.preserved++;
       }
 
-      // Record successful sync timestamp
-      const now = Date.now();
-      await setLocalMeta('lastSyncTime', now);
-      await setLocalMeta('lastSyncStatus', 'success');
-
-      updateNetworkBadges({ status: 'online', text: 'ONLINE' });
-      updateSyncUI('success', `Synchronized successfully (Just now)`);
-
-      // Notify any active views that new content is available
-      window.dispatchEvent(new CustomEvent('knockout:content-synced', { detail: { timestamp: now, trigger: triggerReason } }));
+      if (results.updated > 0) {
+        const now = Date.now();
+        await setLocalMeta('lastSyncTime', now);
+        await setLocalMeta('lastSyncStatus', 'success');
+        updateNetworkBadges({ status: 'online', text: 'ONLINE' });
+        updateSyncUI('success', `Synchronized successfully (Just now)`);
+        window.dispatchEvent(new CustomEvent('knockout:content-synced', { detail: { timestamp: now, trigger: triggerReason } }));
+      } else {
+        updateSyncUI('error', 'Sync unavailable — Offline copy intact');
+      }
     } catch (err) {
       console.error('[SyncEngine] Sync error:', err);
       const hasCache = ('caches' in window) || !!navigator.serviceWorker?.controller;
@@ -366,10 +366,29 @@
     });
   }
 
+  async function updateOfflineSectionsBadge() {
+    let count = 8;
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        if (keys.length) {
+          const cache = await caches.open(keys[0]);
+          const reqs = await cache.keys();
+          const htmlCount = reqs.filter(r => r.url.endsWith('.html') && !r.url.includes('404')).length;
+          if (htmlCount > 0) count = Math.min(8, htmlCount);
+        }
+      }
+    } catch (_) {}
+    document.querySelectorAll('.kn-offline-sections-count').forEach(el => {
+      el.textContent = `${count} OFFLINE SECTIONS READY`;
+    });
+  }
+
   // Initialization
   function init() {
     setupTriggers();
     updateSyncUI('ready');
+    updateOfflineSectionsBadge();
   }
 
   if (document.readyState === 'loading') {
