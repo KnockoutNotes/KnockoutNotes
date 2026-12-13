@@ -18,12 +18,12 @@ const delay = ms => new Promise(r => setTimeout(r, ms));
 const ROUTES = [
   '/',
   '/study',
+  '/study?view=pyq',
+  '/study?item=ards-berlin-lung-protective',
   '/calculators',
-  '/critical-care',
+  '/recent-updates',
   '/echo-expert-pro',
-  '/notes',
-  '/crisis',
-  '/resuscitation-chamber'
+  '/critical-care'
 ];
 
 async function run() {
@@ -64,16 +64,16 @@ async function run() {
     await send('Page.enable');
     await send('Runtime.enable');
 
-    // 1. Verify all 8 routes on Desktop (1280x800) & Mobile (390x844)
-    for (const [vpW, vpH, label] of [[1280, 800, 'desktop'], [390, 844, 'mobile']]) {
+    // 1. Verify all routes on Desktop (1280x800), Mobile 390x844, and Mobile 412x915
+    for (const [vpW, vpH, label] of [[1280, 800, 'desktop'], [390, 844, 'mobile390'], [412, 915, 'mobile412']]) {
       await send('Emulation.setDeviceMetricsOverride', { width: vpW, height: vpH, deviceScaleFactor: vpW < 768 ? 2 : 1, mobile: vpW < 768 });
       for (const route of ROUTES) {
+        const expectedPath = route.split('?')[0];
         await send('Page.navigate', { url: BASE_URL + route });
-        await delay(400);
         let state = null;
-        for (let i = 0; i < 40; i++) {
+        for (let i = 0; i < 60; i++) {
           state = await evalJS(`(() => {
-            if (document.readyState !== 'complete') return null;
+            if (location.pathname !== ${JSON.stringify(expectedPath)} || document.readyState !== 'complete') return null;
             const w = document.getElementById('dkMascotWrap');
             const f = document.getElementById('dkFab');
             if (!w || !f) return null;
@@ -115,10 +115,10 @@ async function run() {
         const fabAfterClose = await evalJS(`document.getElementById('dkFab').getBoundingClientRect().width > 0 && !document.getElementById('dkMascotWrap').classList.contains('hidden')`);
         assert.equal(fabAfterClose, true, `[${label}] ${route}: closing chat must leave mascot visible`);
 
-        if (SCREENSHOT_DIR && (route === '/' || route === '/study.html' || route === '/calculators.html' || route === '/echo-expert-pro.html')) {
-          const slug = route === '/' ? 'home' : route.replace('/', '').replace('.html', '');
+        if (SCREENSHOT_DIR && (route === '/' || route === '/study' || route === '/calculators' || route === '/echo-expert-pro')) {
+          const slug = route === '/' ? 'home' : route.replace('/', '').replace(/[^a-z0-9]/gi, '_');
           const shot = await send('Page.captureScreenshot', { format: 'png' });
-          fs.writeFileSync(`${SCREENSHOT_DIR}/mascot_${slug}_${label}.png`, Buffer.from(shot.data, 'base64'));
+          fs.writeFileSync(`${SCREENSHOT_DIR}/v2_${slug}_${label}.png`, Buffer.from(shot.data, 'base64'));
         }
         console.log(`✅ PASS [${label}] ${route}: visible, fixed on scroll, chat open/close OK`);
       }

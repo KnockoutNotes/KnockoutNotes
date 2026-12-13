@@ -838,18 +838,18 @@ html.dark body {
 /* Mobile Responsive (320px - 768px + Android WebView safe areas) */
 @media (max-width: 768px) {
   .dk-mascot-wrap {
-    right: max(14px, env(safe-area-inset-right, 14px));
-    bottom: max(14px, env(safe-area-inset-bottom, 14px));
+    right: 14px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   }
   .dk-fab {
-    width: 64px;
+    width: 68px;
     height: 68px;
-    min-width: 44px;
-    min-height: 44px;
+    min-width: 58px;
+    min-height: 58px;
   }
   .dk-mascot-svg {
-    width: 60px;
-    height: 64px;
+    width: 64px;
+    height: 66px;
   }
   .dk-mascot-speech {
     max-width: 190px;

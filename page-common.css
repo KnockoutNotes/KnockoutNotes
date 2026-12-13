@@ -1040,16 +1040,15 @@ div[data-bondin-overlay] iframe {
    ========================================================================== */
 .kn-corner-support {
   position: fixed;
-  bottom: 18px;
-  right: 18px;
+  bottom: 64px;
+  left: 16px;
   z-index: 900;
   pointer-events: auto;
 }
 
 @media (max-width: 767px) {
   .kn-corner-support {
-    bottom: 14px;
-    right: 12px;
+    display: none;
   }
 }
 
