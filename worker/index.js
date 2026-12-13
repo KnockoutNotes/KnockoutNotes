@@ -113,7 +113,8 @@ import {
   handleDrKnockyFeedback,
   handleAdminDrKnockyOverview,
   handleAdminDrKnockySettings,
-  handleAdminDrKnockyFeedbackAction
+  handleAdminDrKnockyFeedbackAction,
+  handleAdminDrKnockyTest
 } from './dr-knocky.js';
 
 
@@ -2017,6 +2018,11 @@ export default {
       if (pathname.startsWith('/api/admin/dr-knocky/feedback/') && request.method === 'POST') {
         const fbId = parseInt(pathname.replace('/api/admin/dr-knocky/feedback/', ''), 10);
         const out = await handleAdminDrKnockyFeedbackAction(request, env, fbId);
+        return jsonResponse(out.body, out.status, out.headers || {}, request, env);
+      }
+
+      if (pathname === '/api/admin/dr-knocky/test' && request.method === 'POST') {
+        const out = await handleAdminDrKnockyTest(request, env);
         return jsonResponse(out.body, out.status, out.headers || {}, request, env);
       }
 

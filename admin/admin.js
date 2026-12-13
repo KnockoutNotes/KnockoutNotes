@@ -2775,6 +2775,25 @@ async function loadDrKnockyAdmin() {
     refreshBtn.addEventListener('click', loadDrKnockyAdmin);
   }
 
+  const testBtn = document.getElementById('dkAdmTestBtn');
+  if (testBtn && !testBtn.dataset.bound) {
+    testBtn.dataset.bound = '1';
+    testBtn.addEventListener('click', async () => {
+      const msg = document.getElementById('dkAdmSaveMsg');
+      if (msg) { msg.textContent = 'Testing provider connection...'; msg.style.color = '#38bdf8'; msg.style.display = 'block'; }
+      try {
+        const r = await fetch('/api/admin/dr-knocky/test', { method: 'POST', credentials: 'include' });
+        const d = await r.json();
+        if (msg) {
+          msg.textContent = d.message || (d.ok ? 'Connected' : 'Provider unavailable');
+          msg.style.color = d.ok ? '#10b981' : '#f59e0b';
+        }
+      } catch (_) {
+        if (msg) { msg.textContent = 'Connection test request failed.'; msg.style.color = '#ef4444'; }
+      }
+    });
+  }
+
   const fbBody = document.getElementById('dkAdmFeedbackBody');
   if (fbBody && !fbBody.dataset.bound) {
     fbBody.dataset.bound = '1';

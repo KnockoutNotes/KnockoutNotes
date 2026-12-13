@@ -335,12 +335,20 @@
     renderAll();
 
     const knowledge = getKnowledge();
+    if (knowledge && typeof knowledge.ensureKnowledgeLoaded === "function") {
+      try { await knowledge.ensureKnowledgeLoaded(); } catch (_) {}
+    }
+    const resolved = (knowledge && typeof knowledge.resolveFollowUpQuery === "function")
+      ? knowledge.resolveFollowUpQuery(text, conv.messages.filter(m => m.id !== userMsg.id && !m.id.startsWith("msg_welcome_")))
+      : { effectiveQuery: text, inheritedTopic: "" };
+    const effectiveQuery = resolved.effectiveQuery || text;
+
     const retrieval = knowledge
-      ? knowledge.retrieveKnowledge(text, { mode: state.currentMode, categoryFilter: state.categoryFilter, limit: 7 })
+      ? knowledge.retrieveKnowledge(effectiveQuery, { mode: state.currentMode, categoryFilter: state.categoryFilter, limit: 7 })
       : { results: [], totalIndexed: 0 };
 
     const extRefs = knowledge && typeof knowledge.extractExternalReferences === "function"
-      ? knowledge.extractExternalReferences(text, retrieval.results || [])
+      ? knowledge.extractExternalReferences(effectiveQuery, retrieval.results || [])
       : [];
     const intRes = knowledge && typeof knowledge.validateInternalResources === "function"
       ? knowledge.validateInternalResources(retrieval.results || [])
@@ -415,13 +423,29 @@
       } else {
         const data = await res.json();
         if (!res.ok) {
-          assistantMsg.content = `**Notice (${esc(data.code || res.status)}):** ${esc(data.error || "Unable to complete request.")}\n\nYour chat history is preserved. You can retry or switch to Local Knowledge Mode.`;
+          if (knowledge) {
+            const fallbackSynth = knowledge.synthesizeLocalResponse({
+              query: effectiveQuery,
+              mode: state.currentMode,
+              level: state.level,
+              detail: state.detail,
+              retrieval,
+              pageContext: state.pageContext
+            });
+            assistantMsg.isMock = true;
+            assistantMsg.content = `> *Provider unavailable (${esc(data.code || res.status)}) — falling back to Local Knowledge Mode.*\n\n` + fallbackSynth.content;
+            assistantMsg.internalResources = fallbackSynth.internalResources || [];
+            assistantMsg.externalReferences = fallbackSynth.externalReferences || [];
+            assistantMsg.sourceDetails = fallbackSynth.sourceDetails || [];
+          } else {
+            assistantMsg.content = `**Notice (${esc(data.code || res.status)}):** ${esc(data.error || "Unable to complete request.")}`;
+          }
         } else if (data.isMock) {
           assistantMsg.isMock = true;
           assistantMsg.requestId = data.requestId;
           if (knowledge) {
             const synth = knowledge.synthesizeLocalResponse({
-              query: text,
+              query: effectiveQuery,
               mode: state.currentMode,
               level: state.level,
               detail: state.detail,
@@ -448,7 +472,7 @@
       } else if (knowledge) {
         // Offline / network fallback to local knowledge engine
         const synth = knowledge.synthesizeLocalResponse({
-          query: text,
+          query: effectiveQuery,
           mode: state.currentMode,
           level: state.level,
           detail: state.detail,

@@ -651,6 +651,42 @@ export async function handleAdminDrKnockyFeedbackAction(request, env, feedbackId
   return { status: 200, headers: { 'Cache-Control': 'no-store' }, body: { ok: true } };
 }
 
+export async function handleAdminDrKnockyTest(request, env) {
+  const dbSettings = await getDbSettings(env.DB);
+  const config = resolveProviderConfig(env, dbSettings);
+  if (config.isMock || !config.available) {
+    return {
+      status: 200,
+      headers: { 'Cache-Control': 'no-store' },
+      body: {
+        ok: false,
+        providerName: config.providerName,
+        modelId: config.modelId,
+        message: 'No live LLM provider is configured (Local Knowledge Mode active). Configure DR_KNOCKY_API_KEY + DR_KNOCKY_ENDPOINT or DR_KNOCKY_OLLAMA_ENDPOINT.'
+      }
+    };
+  }
+  const start = Date.now();
+  const res = await invokeProviderChat({
+    config,
+    env,
+    messages: [{ role: 'user', content: 'Reply with OK only.' }],
+    stream: false
+  });
+  return {
+    status: 200,
+    headers: { 'Cache-Control': 'no-store' },
+    body: {
+      ok: Boolean(res.ok),
+      providerName: config.providerName,
+      modelId: config.modelId,
+      latencyMs: Date.now() - start,
+      code: res.code || null,
+      message: res.ok ? `Connected (${config.modelId})` : (res.message || 'Connection test failed.')
+    }
+  };
+}
+
 function safeJson(str, fallback) {
   try { return str ? JSON.parse(str) : fallback; } catch (_) { return fallback; }
 }
