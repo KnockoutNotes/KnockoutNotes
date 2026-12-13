@@ -431,6 +431,7 @@
             assistantMsg.content = synth.content;
             assistantMsg.internalResources = synth.internalResources || [];
             assistantMsg.externalReferences = synth.externalReferences || [];
+            assistantMsg.sourceDetails = synth.sourceDetails || [];
             assistantMsg.citations = synth.internalResources || [];
           } else {
             assistantMsg.content = data.notice || "Local Knowledge Mode active.";
@@ -583,10 +584,19 @@
         : (state.status.mode === "offline" ? "Offline (Local Index)" : "Local Knowledge Mode");
     }
     if (noticeEl) {
-      const syncText = isLoggedIn() ? "Cloud-synced" : "Local session only";
-      noticeEl.innerHTML = isLive
-        ? `<span>🟢 <strong>Live AI</strong> · ${esc(state.status.modelId)} · ${syncText}</span>`
-        : `<span>🟡 <strong>Local Knowledge Mode</strong> (No LLM key configured) · ${syncText}</span>`;
+      if (state.noticeDismissed) {
+        noticeEl.style.display = "none";
+      } else {
+        noticeEl.style.display = "flex";
+        const syncText = isLoggedIn() ? "Cloud-synced" : "Local session";
+        noticeEl.innerHTML = isLive
+          ? `<span>🟢 <strong>AI connected</strong> · ${esc(state.status.modelId)} · ${syncText}</span><button type="button" class="dk-mini-btn" id="dkNoticeDismissBtn" aria-label="Dismiss status">✕</button>`
+          : (state.status.mode === "offline"
+            ? `<span>🔴 <strong>Offline</strong> · Local index active</span><button type="button" class="dk-mini-btn" id="dkNoticeDismissBtn" aria-label="Dismiss status">✕</button>`
+            : `<span>🟡 <strong>Local knowledge only</strong> · ${syncText}</span><button type="button" class="dk-mini-btn" id="dkNoticeDismissBtn" aria-label="Dismiss status">✕</button>`);
+        const dBtn = noticeEl.querySelector("#dkNoticeDismissBtn");
+        if (dBtn) dBtn.addEventListener("click", () => { state.noticeDismissed = true; noticeEl.style.display = "none"; });
+      }
     }
   }
 
@@ -646,16 +656,22 @@
           </div>`
         : "";
 
+      const srcDetails = (!isUser && Array.isArray(m.sourceDetails)) ? m.sourceDetails : [];
+      const showSrc = Boolean(m._showSourceDetails);
+      const srcHtml = (showSrc && srcDetails.length)
+        ? `<div class="dk-ext-refs" style="margin-top:4px;"><div class="dk-ext-refs-title">SOURCE DETAILS</div><ul class="dk-ext-ref-list">${srcDetails.map(s => `<li>${esc(s.title)} · <em>${esc(s.category)}</em> (${esc(s.evidenceStatus)}, score ${s.score})</li>`).join("")}</ul></div>`
+        : "";
+
       const hasRefs = allExt.length > 0;
       const actionsHtml = !isUser && idx > 0
         ? `<div class="dk-msg-actions">
             <button type="button" class="dk-mini-btn" data-dk-copy="${esc(m.id)}">Copy</button>
             ${hasRefs ? `<button type="button" class="dk-mini-btn" data-dk-copy-refs="${esc(m.id)}">Copy Refs</button>` : ""}
-            <button type="button" class="dk-mini-btn" data-dk-expand-detail="${esc(m.id)}">View detailed explanation</button>
+            <button type="button" class="dk-mini-btn" data-dk-expand-detail="${esc(m.id)}">Detailed</button>
+            ${srcDetails.length ? `<button type="button" class="dk-mini-btn" data-dk-toggle-sources="${esc(m.id)}">${showSrc ? "Hide sources" : "View source details"}</button>` : ""}
             <button type="button" class="dk-mini-btn" data-dk-save="${esc(m.id)}">Save</button>
-            <button type="button" class="dk-mini-btn" data-dk-regen>Regenerate</button>
             <button type="button" class="dk-mini-btn" data-dk-fb="helpful" data-req="${esc(m.requestId || "")}">👍</button>
-            <button type="button" class="dk-mini-btn" data-dk-fb="incorrect_medical" data-req="${esc(m.requestId || "")}" title="Report medical issue">⚠️ Flag</button>
+            <button type="button" class="dk-mini-btn" data-dk-fb="incorrect_medical" data-req="${esc(m.requestId || "")}" title="Report medical issue">⚠️</button>
           </div>`
         : "";
 
@@ -663,6 +679,7 @@
         <div class="dk-bubble">${isUser ? esc(m.content) : renderMarkdown(m.content || (state.isGenerating ? "Thinking…" : ""))}</div>
         ${pillsHtml}
         ${extRefsHtml}
+        ${srcHtml}
         ${actionsHtml}
       </div>`;
     }).join("");
@@ -848,12 +865,15 @@
             <div class="dk-brand-sub" id="dkStatusLabel">Initializing…</div>
           </div>
         </div>
-        <div class="dk-header-actions">
-          <button type="button" class="dk-icon-btn" id="dkNewChatBtn" title="New conversation">＋</button>
-          <button type="button" class="dk-icon-btn" id="dkExportBtn" title="Export Markdown">⤓</button>
-          <button type="button" class="dk-icon-btn" id="dkClearBtn" title="Clear conversation">🗑</button>
-          <button type="button" class="dk-icon-btn" id="dkExpandBtn" title="Resize chat panel" aria-label="Resize chat panel">⇔</button>
-          <a class="dk-icon-btn" href="/dr-knocky" title="Open full-screen workspace">⤢</a>
+        <div class="dk-header-actions" style="position:relative;">
+          <button type="button" class="dk-icon-btn" id="dkNewChatBtn" title="New conversation" aria-label="New conversation">＋</button>
+          <button type="button" class="dk-icon-btn" id="dkOverflowBtn" title="More options" aria-label="More options" aria-expanded="false">⋯</button>
+          <div id="dkOverflowMenu" class="dk-overflow-menu" hidden>
+            <button type="button" class="dk-overflow-item" id="dkExportBtn">⤓ Export Markdown</button>
+            <button type="button" class="dk-overflow-item" id="dkClearBtn">🗑 Clear conversation</button>
+            <button type="button" class="dk-overflow-item" id="dkExpandBtn">⇔ Resize panel</button>
+            <a class="dk-overflow-item" href="/dr-knocky">⤢ Full workspace</a>
+          </div>
           <button type="button" class="dk-icon-btn" id="dkCloseBtn" aria-label="Close Dr. Knocky">✕</button>
         </div>
       </div>
@@ -862,19 +882,11 @@
           ${MODES.map(m => `<option value="${m.id}">${m.label}</option>`).join("")}
         </select>
         <select id="dkDetailSelect" class="dk-select" aria-label="Response Length">
-          <option value="quick" selected>⚡ Quick Answer</option>
+          <option value="quick" selected>⚡ Quick</option>
           <option value="detailed">📖 Detailed</option>
-          <option value="exam">🎯 Exam Mode</option>
+          <option value="exam">🎯 Exam</option>
         </select>
-        <select id="dkLevelSelect" class="dk-select" aria-label="Training Level">
-          <option value="beginner">Beginner</option>
-          <option value="undergraduate">UG</option>
-          <option value="postgraduate" selected>PG / MD / DNB</option>
-          <option value="fellowship">Fellowship</option>
-        </select>
-        <button type="button" class="dk-chip-btn" id="dkExplainPageBtn">Explain this page</button>
-        <button type="button" class="dk-chip-btn" data-dk-prompt="Generate 3 high-yield MCQs on this topic">MCQs</button>
-        <button type="button" class="dk-chip-btn" data-dk-prompt="Create revision flashcards on this topic">Flashcards</button>
+        <button type="button" class="dk-chip-btn" id="dkExplainPageBtn">Explain page</button>
       </div>
       <div id="dkNotice" class="dk-notice"></div>
       <div id="dkMessages" class="dk-messages"></div>
@@ -913,6 +925,23 @@
     reopenTab.addEventListener("click", () => {
       setMascotDismissed(false);
     });
+    const overflowBtn = document.getElementById("dkOverflowBtn");
+    const overflowMenu = document.getElementById("dkOverflowMenu");
+    if (overflowBtn && overflowMenu) {
+      overflowBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isHidden = overflowMenu.hasAttribute("hidden");
+        if (isHidden) overflowMenu.removeAttribute("hidden");
+        else overflowMenu.setAttribute("hidden", "");
+        overflowBtn.setAttribute("aria-expanded", String(isHidden));
+      });
+      document.addEventListener("click", () => {
+        if (!overflowMenu.hasAttribute("hidden")) {
+          overflowMenu.setAttribute("hidden", "");
+          overflowBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
     document.getElementById("dkExpandBtn").addEventListener("click", () => {
       drawer.classList.toggle("expanded");
     });
@@ -1054,6 +1083,16 @@
         const conv = getActiveConversation();
         const msg = conv.messages.find(m => m.id === saveBtn.dataset.dkSave);
         if (msg) saveAnswer(msg);
+        return;
+      }
+      const toggleSrcBtn = e.target.closest("[data-dk-toggle-sources]");
+      if (toggleSrcBtn) {
+        const conv = getActiveConversation();
+        const msg = conv.messages.find(m => m.id === toggleSrcBtn.dataset.dkToggleSources);
+        if (msg) {
+          msg._showSourceDetails = !msg._showSourceDetails;
+          renderMessages();
+        }
         return;
       }
       const toggleRefsBtn = e.target.closest("[data-dk-toggle-refs]");

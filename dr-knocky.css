@@ -416,6 +416,44 @@ html.dark body {
   color: var(--dk-text);
 }
 
+.dk-overflow-menu {
+  position: absolute;
+  top: 42px;
+  right: 0;
+  min-width: 175px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--dk-border);
+  background: var(--dk-bg);
+  box-shadow: var(--dk-shadow);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dk-overflow-menu[hidden] {
+  display: none;
+}
+.dk-overflow-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dk-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.dk-overflow-item:hover {
+  background: var(--dk-surface-2);
+}
+
 /* Mode & Context Bar */
 .dk-toolbar {
   display: flex;

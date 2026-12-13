@@ -162,7 +162,7 @@ await test('Knowledge engine indexes KN_STUDY, Echo, Guidelines, Calculators & v
   const emptyRes = eng.retrieveKnowledge('zzzzqqqqnonexistent999');
   assert.equal(emptyRes.results.length, 0);
   const synth = eng.synthesizeLocalResponse({ query: 'zzzzqqqqnonexistent999', retrieval: emptyRes });
-  assert.ok(synth.content.includes('I could not locate a matching KnockoutNotes entry'));
+  assert.ok(synth.content.includes('No matching verified entry was found'));
   assert.equal(synth.internalResources.length, 0);
   assert.equal(synth.externalReferences.length, 0);
 
@@ -178,8 +178,9 @@ await test('Knowledge engine indexes KN_STUDY, Echo, Guidelines, Calculators & v
   const detailedSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power ARDS', detail: 'detailed', retrieval: mechRes });
   assert.ok(detailedSynth.content.length > 0);
 
-  const examSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power ARDS', detail: 'exam', retrieval: mechRes });
-  assert.ok(examSynth.content.includes('High-yield exam points'));
+  const examRes = eng.retrieveKnowledge('Mechanical Power ARDS', { mode: 'exam_attack' });
+  const examSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power ARDS', mode: 'exam_attack', detail: 'exam', retrieval: examRes });
+  assert.ok(examSynth.content.includes('High-Yield Exam Summary'));
 
   // Citation validator blocks unretrieved/fabricated citations
   const validated = eng.validateCitations(
