@@ -22,19 +22,87 @@
     { id: "study_planner", label: "📅 Study Planner", desc: "Revision queue & weak-topic coaching" }
   ];
 
-  const DR_KNOCKY_SVG = `<svg viewBox="0 0 36 36" width="24" height="24" fill="none" aria-hidden="true">
-    <circle cx="18" cy="18" r="16" fill="url(#dkGrad)" opacity="0.22"/>
-    <path d="M11 14v5a7 7 0 0 0 14 0v-5" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="11" cy="12" r="2" fill="#2dd4bf"/>
-    <circle cx="25" cy="12" r="2" fill="#2dd4bf"/>
-    <path d="M18 26v3a3 3 0 0 0 6 0v-1" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="24" cy="27" r="2.2" fill="#38bdf8"/>
-    <path d="M14.5 16.5h7M18 13v7" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>
-    <defs><linearGradient id="dkGrad" x1="0" y1="0" x2="36" y2="36"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs>
+  const DR_KNOCKY_SVG = `<svg class="dk-mascot-svg" viewBox="0 0 90 96" fill="none" aria-hidden="true">
+    <defs>
+      <radialGradient id="dkSkin" cx="42%" cy="35%" r="60%">
+        <stop offset="0%" stop-color="#fde2c8"/>
+        <stop offset="70%" stop-color="#f4c49c"/>
+        <stop offset="100%" stop-color="#dea378"/>
+      </radialGradient>
+      <linearGradient id="dkCoat" x1="20" y1="48" x2="70" y2="90" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="65%" stop-color="#e2e8f0"/>
+        <stop offset="100%" stop-color="#cbd5e1"/>
+      </linearGradient>
+      <linearGradient id="dkScrubs" x1="35" y1="52" x2="55" y2="82" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#0d9488"/>
+      </linearGradient>
+      <linearGradient id="dkHair" x1="25" y1="10" x2="65" y2="34" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#334155"/>
+        <stop offset="100%" stop-color="#0f172a"/>
+      </linearGradient>
+    </defs>
+    <!-- Soft ground shadow -->
+    <ellipse cx="45" cy="91" rx="24" ry="4" fill="#0284c7" opacity="0.22"/>
+    <!-- Body & White Coat -->
+    <g class="dk-mascot-body">
+      <path d="M22 64c0-9 10-14 23-14s23 5 23 14v19c0 4-3 6-7 6H29c-4 0-7-2-7-6V64z" fill="url(#dkCoat)" stroke="#94a3b8" stroke-width="1.2"/>
+      <!-- Cyan/Teal Scrubs V-neck -->
+      <path d="M36 50l9 18 9-18H36z" fill="url(#dkScrubs)"/>
+      <!-- Coat lapels -->
+      <path d="M35 50l10 20-7 2-6-16 3-6z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+      <path d="M55 50L45 70l7 2 6-16-3-6z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+      <!-- Coat pocket & cyan badge -->
+      <rect x="52" y="69" width="9" height="8" rx="1.5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+      <rect x="53.5" y="67.5" width="6" height="3" rx="1" fill="#0d9488"/>
+      <!-- Stethoscope -->
+      <path d="M33 50c-3 8-2 17 4 21 5 3 11 3 16 0 6-4 7-13 4-21" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M33 50c-3 8-2 17 4 21 5 3 11 3 16 0 6-4 7-13 4-21" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+      <circle cx="45" cy="74" r="4.2" fill="#2dd4bf" stroke="#0f172a" stroke-width="1.4"/>
+      <circle cx="45" cy="74" r="1.8" fill="#f8fafc"/>
+      <!-- Waving Hand -->
+      <g class="dk-mascot-hand">
+        <path d="M67 60c5-4 10-7 12-4 2 2-1 8-6 11" fill="url(#dkCoat)" stroke="#94a3b8" stroke-width="1"/>
+        <circle cx="78" cy="56" r="4.5" fill="url(#dkSkin)" stroke="#d99b6c" stroke-width="0.8"/>
+      </g>
+    </g>
+    <!-- Head -->
+    <ellipse cx="25" cy="34" rx="3.2" ry="4.5" fill="#eab38c"/>
+    <ellipse cx="65" cy="34" rx="3.2" ry="4.5" fill="#eab38c"/>
+    <rect x="26" y="14" width="38" height="36" rx="18" fill="url(#dkSkin)" stroke="#d99b6c" stroke-width="0.9"/>
+    <!-- Hair -->
+    <path d="M25 28c0-11 9-17 20-17s20 6 20 17c-4-5-10-7-20-7s-16 2-20 7z" fill="url(#dkHair)"/>
+    <!-- Head mirror / Cyan accent headband -->
+    <circle cx="45" cy="17" r="4.8" fill="#38bdf8" stroke="#0f172a" stroke-width="1.2"/>
+    <circle cx="45" cy="17" r="2" fill="#e0f2fe"/>
+    <!-- Expressive Eyes -->
+    <g class="dk-mascot-eye">
+      <ellipse cx="37" cy="33" rx="3.1" ry="3.8" fill="#0f172a"/>
+      <circle cx="38" cy="31.8" r="1.2" fill="#ffffff"/>
+      <ellipse cx="53" cy="33" rx="3.1" ry="3.8" fill="#0f172a"/>
+      <circle cx="54" cy="31.8" r="1.2" fill="#ffffff"/>
+    </g>
+    <!-- Eyebrows & Friendly Smile -->
+    <path d="M33 27.5c2.2-1.5 5.2-1.5 7.2 0" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M49.8 27.5c2-1.5 5-1.5 7.2 0" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="32" cy="38.5" r="2.6" fill="#fb7185" opacity="0.32"/>
+    <circle cx="58" cy="38.5" r="2.6" fill="#fb7185" opacity="0.32"/>
+    <path d="M39.5 40.5c3 3.2 8 3.2 11 0" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`;
+
+  const DR_KNOCKY_HEADER_ICON = `<svg viewBox="0 0 36 36" width="24" height="24" fill="none" aria-hidden="true">
+    <circle cx="18" cy="18" r="16" fill="#38bdf8" opacity="0.18"/>
+    <circle cx="18" cy="14" r="6" fill="#f4c49c"/>
+    <path d="M12 13c0-4 3-6 6-6s6 2 6 6c-2-2-4-2.5-6-2.5S14 11 12 13z" fill="#0f172a"/>
+    <path d="M9 30c0-5 4-8 9-8s9 3 9 8" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.6"/>
+    <path d="M15 22l3 6 3-6" fill="#0d9488"/>
   </svg>`;
 
   const ANON_CONV_KEY = "kn_dk_conversations_anon_v1";
   const ANON_SAVED_KEY = "kn_dk_saved_anon_v1";
+  const MASCOT_DISMISS_KEY = "kn_dk_mascot_dismissed_v1";
+  const MASCOT_GREETING_KEY = "kn_dk_last_greeting_v1";
 
   const state = {
     isOpen: false,
@@ -538,9 +606,11 @@
           }).join("")}</div>`
         : "";
 
+      const hasRefs = !isUser && Array.isArray(m.citations) && m.citations.length > 0;
       const actionsHtml = !isUser && idx > 0
         ? `<div class="dk-msg-actions">
             <button type="button" class="dk-mini-btn" data-dk-copy="${esc(m.id)}">Copy</button>
+            ${hasRefs ? `<button type="button" class="dk-mini-btn" data-dk-copy-refs="${esc(m.id)}">Copy Refs</button>` : ""}
             <button type="button" class="dk-mini-btn" data-dk-save="${esc(m.id)}">Save</button>
             <button type="button" class="dk-mini-btn" data-dk-regen>Regenerate</button>
             <button type="button" class="dk-mini-btn" data-dk-fb="helpful" data-req="${esc(m.requestId || "")}">👍</button>
@@ -592,20 +662,76 @@
     renderConversationList();
   }
 
+  function isMascotDismissed() {
+    try { return localStorage.getItem(MASCOT_DISMISS_KEY) === "1"; } catch (_) { return false; }
+  }
+
+  function setMascotDismissed(dismissed) {
+    try {
+      if (dismissed) localStorage.setItem(MASCOT_DISMISS_KEY, "1");
+      else localStorage.removeItem(MASCOT_DISMISS_KEY);
+    } catch (_) {}
+    const wrap = document.getElementById("dkMascotWrap");
+    const reopen = document.getElementById("dkReopenTab");
+    const speech = document.getElementById("dkMascotSpeech");
+    if (wrap) wrap.classList.toggle("hidden", dismissed);
+    if (reopen) reopen.classList.toggle("visible", dismissed);
+    if (speech && dismissed) speech.classList.remove("visible");
+  }
+
+  function maybeShowGreetingBubble() {
+    if (isMascotDismissed() || state.isOpen) return;
+    try {
+      const last = parseInt(localStorage.getItem(MASCOT_GREETING_KEY) || "0", 10);
+      const twelveHours = 12 * 60 * 60 * 1000;
+      if (Date.now() - last < twelveHours) return;
+      localStorage.setItem(MASCOT_GREETING_KEY, String(Date.now()));
+    } catch (_) {}
+    const speech = document.getElementById("dkMascotSpeech");
+    if (!speech) return;
+    setTimeout(() => {
+      if (isMascotDismissed() || state.isOpen) return;
+      speech.classList.add("visible");
+      setTimeout(() => speech.classList.remove("visible"), 7000);
+    }, 1800);
+  }
+
   function buildFloatingUI() {
     if (document.getElementById("dkFab")) return;
 
-    const fab = document.createElement("button");
-    fab.id = "dkFab";
-    fab.className = "dk-fab";
-    fab.type = "button";
-    fab.setAttribute("aria-label", "Open Dr. Knocky AI Medical Companion");
-    fab.innerHTML = `
-      <span class="dk-fab-avatar">${DR_KNOCKY_SVG}</span>
-      <span>Dr. Knocky</span>
-      <span id="dkFabDot" class="dk-status-dot" title="Assistant status"></span>
+    const mascotWrap = document.createElement("div");
+    mascotWrap.id = "dkMascotWrap";
+    mascotWrap.className = "dk-mascot-wrap";
+    mascotWrap.innerHTML = `
+      <div id="dkMascotSpeech" class="dk-mascot-speech" role="status" aria-live="polite">
+        Hey doctor! Need a quick drug, ABG, or night-duty consult?
+      </div>
+      <div class="dk-mascot-stage">
+        <button type="button" id="dkMascotClose" class="dk-mascot-close" aria-label="Hide Dr. Knocky" title="Hide Dr. Knocky">✕</button>
+        <button type="button" id="dkFab" class="dk-fab" aria-label="Open Dr. Knocky AI Medical Companion" title="Ask Dr. Knocky">
+          ${DR_KNOCKY_SVG}
+          <span class="dk-mascot-status-badge">
+            <span id="dkFabDot" class="dk-status-dot"></span>
+            <span>Knocky</span>
+          </span>
+        </button>
+      </div>
     `;
-    document.body.appendChild(fab);
+    document.body.appendChild(mascotWrap);
+
+    const reopenTab = document.createElement("button");
+    reopenTab.id = "dkReopenTab";
+    reopenTab.className = "dk-reopen-tab";
+    reopenTab.type = "button";
+    reopenTab.setAttribute("aria-label", "Restore Dr. Knocky");
+    reopenTab.innerHTML = `<span>🩺</span><span>Dr. Knocky</span>`;
+    document.body.appendChild(reopenTab);
+
+    if (isMascotDismissed()) {
+      setMascotDismissed(true);
+    } else {
+      maybeShowGreetingBubble();
+    }
 
     const pill = document.createElement("button");
     pill.id = "dkSelectionPill";
@@ -622,7 +748,7 @@
     drawer.innerHTML = `
       <div class="dk-header">
         <div class="dk-brand">
-          <span class="dk-fab-avatar">${DR_KNOCKY_SVG}</span>
+          <span class="dk-fab-avatar">${DR_KNOCKY_HEADER_ICON}</span>
           <div style="min-width:0;">
             <div class="dk-brand-title">Dr. Knocky</div>
             <div class="dk-brand-sub" id="dkStatusLabel">Initializing…</div>
@@ -632,6 +758,7 @@
           <button type="button" class="dk-icon-btn" id="dkNewChatBtn" title="New conversation">＋</button>
           <button type="button" class="dk-icon-btn" id="dkExportBtn" title="Export Markdown">⤓</button>
           <button type="button" class="dk-icon-btn" id="dkClearBtn" title="Clear conversation">🗑</button>
+          <button type="button" class="dk-icon-btn" id="dkExpandBtn" title="Resize chat panel" aria-label="Resize chat panel">⇔</button>
           <a class="dk-icon-btn" href="/dr-knocky" title="Open full-screen workspace">⤢</a>
           <button type="button" class="dk-icon-btn" id="dkCloseBtn" aria-label="Close Dr. Knocky">✕</button>
         </div>
@@ -662,8 +789,32 @@
     `;
     document.body.appendChild(drawer);
 
+    const fab = document.getElementById("dkFab");
     fab.addEventListener("click", () => toggleDrawer());
+    document.getElementById("dkMascotClose").addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMascotDismissed(true);
+    });
+    reopenTab.addEventListener("click", () => {
+      setMascotDismissed(false);
+    });
+    document.getElementById("dkExpandBtn").addEventListener("click", () => {
+      drawer.classList.toggle("expanded");
+    });
     document.getElementById("dkCloseBtn").addEventListener("click", () => toggleDrawer(false));
+
+    // Mobile virtual keyboard handling via visualViewport
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", () => {
+        if (window.innerWidth <= 768 && state.isOpen) {
+          drawer.style.height = window.visualViewport.height + "px";
+          const msgs = document.getElementById("dkMessages");
+          if (msgs) msgs.scrollTop = msgs.scrollHeight;
+        } else {
+          drawer.style.height = "";
+        }
+      });
+    }
     document.getElementById("dkNewChatBtn").addEventListener("click", startNewConversation);
     document.getElementById("dkExportBtn").addEventListener("click", exportActiveConversation);
     document.getElementById("dkClearBtn").addEventListener("click", clearActiveConversation);
@@ -754,6 +905,20 @@
         }
         return;
       }
+      const copyRefsBtn = e.target.closest("[data-dk-copy-refs]");
+      if (copyRefsBtn) {
+        const conv = getActiveConversation();
+        const msg = conv.messages.find(m => m.id === copyRefsBtn.dataset.dkCopyRefs);
+        if (msg && Array.isArray(msg.citations) && navigator.clipboard) {
+          const refText = msg.citations.map((c, idx) =>
+            `${idx + 1}. ${c.title} (${c.category}, ${c.evidenceStatus})${c.reference ? " - " + c.reference : ""}${c.route ? " -> " + c.route : ""}`
+          ).join("\n");
+          navigator.clipboard.writeText(refText || "No verified reference was retrieved for this statement.");
+          copyRefsBtn.textContent = "Refs Copied!";
+          setTimeout(() => { copyRefsBtn.textContent = "Copy Refs"; }, 1200);
+        }
+        return;
+      }
       const saveBtn = e.target.closest("[data-dk-save]");
       if (saveBtn) {
         const conv = getActiveConversation();
@@ -802,6 +967,13 @@
     if (!drawer) return;
     state.isOpen = typeof force === "boolean" ? force : !state.isOpen;
     drawer.classList.toggle("open", state.isOpen);
+    const fab = document.getElementById("dkFab");
+    const speech = document.getElementById("dkMascotSpeech");
+    if (speech && state.isOpen) speech.classList.remove("visible");
+    if (fab && state.isOpen) {
+      fab.classList.add("dk-react");
+      setTimeout(() => fab.classList.remove("dk-react"), 320);
+    }
     if (state.isOpen) {
       const inp = document.getElementById("dkInput");
       if (inp) setTimeout(() => inp.focus(), 60);
@@ -825,7 +997,7 @@
           <div class="dk-header">
             <div class="dk-brand">
               <button type="button" class="dk-icon-btn" id="dkWsMenuBtn" aria-label="Toggle history">☰</button>
-              <span class="dk-fab-avatar">${DR_KNOCKY_SVG}</span>
+              <span class="dk-fab-avatar">${DR_KNOCKY_HEADER_ICON}</span>
               <div>
                 <div class="dk-brand-title">Dr. Knocky — AI Medical Workspace</div>
                 <div class="dk-brand-sub" id="dkStatusLabel">Initializing…</div>
