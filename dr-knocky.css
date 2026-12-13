@@ -522,27 +522,96 @@ html.dark body {
   text-decoration: underline;
 }
 
-/* Citations & Related Cards */
-.dk-citations {
+/* Animated Resource Pills (Internal KnockoutNotes Resources) */
+.dk-resource-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 4px;
+  margin-top: 6px;
 }
-.dk-citation-chip {
+.dk-resource-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 9px;
-  border-radius: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  background: var(--dk-accent-soft);
+  color: var(--dk-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  opacity: 0;
+  transform: translateY(5px);
+  animation: dkPillIn 0.24s ease forwards;
+  animation-delay: calc(var(--i, 0) * 55ms);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.dk-resource-pill:hover {
+  border-color: var(--dk-accent);
+  transform: translateY(-1px);
+}
+.dk-resource-pill-more {
+  cursor: pointer;
+  background: var(--dk-surface-2);
+  border-color: var(--dk-border);
+  color: var(--dk-accent);
+}
+@keyframes dkPillIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-resource-pill {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+@media (max-width: 768px) {
+  .dk-resource-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .dk-resource-pills::-webkit-scrollbar { display: none; }
+}
+
+/* Compact External References Section */
+.dk-ext-refs {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 10px;
   border: 1px solid var(--dk-border);
   background: var(--dk-surface);
-  color: var(--dk-text);
-  font-size: 11px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--dk-text-muted);
+}
+.dk-ext-refs-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dk-text-muted);
+  margin-bottom: 4px;
+}
+.dk-ext-ref-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dk-ext-ref-link {
+  color: var(--dk-accent);
   text-decoration: none;
 }
-.dk-citation-chip:hover {
-  border-color: var(--dk-accent);
+.dk-ext-ref-link:hover {
+  text-decoration: underline;
 }
 .dk-badge {
   padding: 1px 5px;

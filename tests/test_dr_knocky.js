@@ -158,32 +158,28 @@ await test('Knowledge engine indexes KN_STUDY, Echo, Guidelines, Calculators & v
   const oldRes = eng.retrieveKnowledge('Old Sepsis 2012');
   assert.equal(oldRes.hasOutdated, true);
 
-  // Empty retrieval handling & mandatory compact References
+  // Empty retrieval handling & strict separation of internal vs external references
   const emptyRes = eng.retrieveKnowledge('zzzzqqqqnonexistent999');
   assert.equal(emptyRes.results.length, 0);
   const synth = eng.synthesizeLocalResponse({ query: 'zzzzqqqqnonexistent999', retrieval: emptyRes });
-  assert.ok(synth.content.includes('No verified KnockoutNotes source matched'));
-  assert.ok(synth.content.includes('### References'));
-  assert.ok(synth.content.includes('No verified reference was retrieved for this statement.'));
+  assert.ok(synth.content.includes('I could not locate a matching KnockoutNotes entry'));
+  assert.equal(synth.internalResources.length, 0);
+  assert.equal(synth.externalReferences.length, 0);
 
-  // Non-empty retrieval: Quick Answer, Detailed Explanation, Exam Mode, and Deduplication
-  const mechRes = eng.retrieveKnowledge('Mechanical Power');
-  const quickSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power', detail: 'quick', retrieval: mechRes });
-  assert.ok(quickSynth.content.includes('### References'));
-  assert.ok(quickSynth.shownReferencesCount <= 3);
+  // Non-empty retrieval: clean chat answer, separated internalResources & externalReferences
+  const mechRes = eng.retrieveKnowledge('Mechanical Power ARDS');
+  const quickSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power ARDS', detail: 'quick', retrieval: mechRes });
+  assert.equal(quickSynth.content.includes('Local Knowledge Mode'), false, 'Should not dump status metadata inside answer');
+  assert.equal(quickSynth.content.includes('ards-ventilation'), false, 'Should not expose internal IDs inside answer');
+  assert.ok(quickSynth.internalResources.length >= 1);
+  assert.ok(quickSynth.externalReferences.length >= 1);
+  assert.ok(quickSynth.externalReferences.every(r => /^https?:\/\//i.test(r.url)), 'External references must use real external URLs');
 
-  const detailedSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power', detail: 'detailed', retrieval: mechRes });
-  assert.ok(detailedSynth.content.includes('### References'));
+  const detailedSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power ARDS', detail: 'detailed', retrieval: mechRes });
+  assert.ok(detailedSynth.content.length > 0);
 
-  const examSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power', detail: 'exam', retrieval: mechRes });
-  assert.ok(examSynth.content.includes('Exam High-Yield'));
-
-  const deduped = eng.deduplicateReferences([
-    { title: 'Norepinephrine', reference: 'SSC 2021' },
-    { title: 'Norepinephrine', reference: 'SSC 2021' },
-    { title: 'Vasopressin', reference: 'VASST' }
-  ]);
-  assert.equal(deduped.length, 2);
+  const examSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power ARDS', detail: 'exam', retrieval: mechRes });
+  assert.ok(examSynth.content.includes('High-yield exam points'));
 
   // Citation validator blocks unretrieved/fabricated citations
   const validated = eng.validateCitations(

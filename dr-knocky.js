@@ -337,18 +337,21 @@
       ? knowledge.retrieveKnowledge(text, { mode: state.currentMode, categoryFilter: state.categoryFilter, limit: 7 })
       : { results: [], totalIndexed: 0 };
 
+    const extRefs = knowledge && typeof knowledge.extractExternalReferences === "function"
+      ? knowledge.extractExternalReferences(text, retrieval.results || [])
+      : [];
+    const intRes = knowledge && typeof knowledge.validateInternalResources === "function"
+      ? knowledge.validateInternalResources(retrieval.results || [])
+      : [];
+
     const assistantMsg = {
       id: "msg_a_" + Date.now(),
       role: "assistant",
       mode: state.currentMode,
       content: "",
-      citations: (retrieval.results || []).map(r => ({
-        title: r.title,
-        category: r.category,
-        evidenceStatus: r.evidenceStatus,
-        reference: r.reference,
-        route: r.validRoute ? r.route : null
-      })),
+      internalResources: intRes,
+      externalReferences: extRefs,
+      citations: intRes,
       isMock: Boolean(state.status.isMock),
       requestId: null,
       createdAt: new Date().toISOString()
@@ -424,7 +427,9 @@
               pageContext: state.pageContext
             });
             assistantMsg.content = synth.content;
-            assistantMsg.citations = synth.citations;
+            assistantMsg.internalResources = synth.internalResources || [];
+            assistantMsg.externalReferences = synth.externalReferences || [];
+            assistantMsg.citations = synth.internalResources || [];
           } else {
             assistantMsg.content = data.notice || "Local Knowledge Mode active.";
           }
@@ -449,7 +454,9 @@
         });
         assistantMsg.isMock = true;
         assistantMsg.content = synth.content;
-        assistantMsg.citations = synth.citations;
+        assistantMsg.internalResources = synth.internalResources || [];
+        assistantMsg.externalReferences = synth.externalReferences || [];
+        assistantMsg.citations = synth.internalResources || [];
       } else {
         assistantMsg.content = "Network error while contacting Dr. Knocky. Your conversation is preserved.";
       }
@@ -592,6 +599,14 @@
     }
   }
 
+  function pillIconForType(type) {
+    if (type === "drug") return "💊";
+    if (type === "calculator") return "🧮";
+    if (type === "echo" || type === "echo_case") return "🫀";
+    if (type === "guideline" || type === "protocol") return "📋";
+    return "📘";
+  }
+
   function renderMessages() {
     const { messagesEl, sendBtn, followupsEl } = getContainers();
     if (!messagesEl) return;
@@ -599,21 +614,37 @@
 
     messagesEl.innerHTML = conv.messages.map((m, idx) => {
       const isUser = m.role === "user";
-      const allCits = (!isUser && Array.isArray(m.citations)) ? m.citations : [];
-      const showAllRefs = Boolean(m._showAllRefs);
-      const visibleCits = showAllRefs ? allCits : allCits.slice(0, 3);
-      const citationsHtml = visibleCits.length
-        ? `<div class="dk-citations">${visibleCits.map(c => {
-            const badgeCls = c.evidenceStatus === "Outdated" ? "outdated" : (c.evidenceStatus === "Verified" ? "" : "unreviewed");
-            const href = c.route || "#";
-            return `<a class="dk-citation-chip" href="${esc(href)}" title="${esc(c.reference || "")}">
-              <span>📄 ${esc(c.title)}</span>
-              <span class="dk-badge ${badgeCls}">${esc(c.evidenceStatus)}</span>
-            </a>`;
-          }).join("")}${allCits.length > 3 ? `<button type="button" class="dk-mini-btn" data-dk-toggle-refs="${esc(m.id)}">${showAllRefs ? "Hide extra refs" : `View all references (${allCits.length})`}</button>` : ""}</div>`
+
+      // 1. Animated Internal KnockoutNotes Resource Pills (only if relevant resources exist)
+      const allPills = (!isUser && Array.isArray(m.internalResources))
+        ? m.internalResources
+        : ((!isUser && Array.isArray(m.citations)) ? m.citations : []);
+      const showAllPills = Boolean(m._showAllPills);
+      const visiblePills = showAllPills ? allPills : allPills.slice(0, 4);
+      const pillsHtml = visiblePills.length
+        ? `<div class="dk-resource-pills" aria-label="Related KnockoutNotes resources">${visiblePills.map((p, pIdx) => `
+            <a class="dk-resource-pill" style="--i:${pIdx}" href="${esc(p.route || "#")}">
+              <span>${pillIconForType(p.type)}</span>
+              <span>${esc(p.title)}</span>
+            </a>`).join("")}${allPills.length > 4 ? `<button type="button" class="dk-resource-pill dk-resource-pill-more" style="--i:${visiblePills.length}" data-dk-toggle-pills="${esc(m.id)}">${showAllPills ? "Less" : `+ More (${allPills.length - 4})`}</button>` : ""}</div>`
         : "";
 
-      const hasRefs = allCits.length > 0;
+      // 2. Compact External References Section (max 3 by default, real external publications only)
+      const allExt = (!isUser && Array.isArray(m.externalReferences)) ? m.externalReferences : [];
+      const showAllRefs = Boolean(m._showAllRefs);
+      const visibleExt = showAllRefs ? allExt : allExt.slice(0, 3);
+      const extRefsHtml = (!isUser && idx > 0 && !state.isGenerating)
+        ? `<div class="dk-ext-refs">
+            <div class="dk-ext-refs-title">REFERENCES</div>
+            ${visibleExt.length
+              ? `<ul class="dk-ext-ref-list">${visibleExt.map(r => `
+                  <li><a class="dk-ext-ref-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.citation)} ↗</a></li>`).join("")}</ul>
+                 ${allExt.length > 3 ? `<button type="button" class="dk-mini-btn" style="margin-top:5px;" data-dk-toggle-refs="${esc(m.id)}">${showAllRefs ? "Hide extra references" : `View all references (${allExt.length})`}</button>` : ""}`
+              : `<div>No verified external reference available for this answer.</div>`}
+          </div>`
+        : "";
+
+      const hasRefs = allExt.length > 0;
       const actionsHtml = !isUser && idx > 0
         ? `<div class="dk-msg-actions">
             <button type="button" class="dk-mini-btn" data-dk-copy="${esc(m.id)}">Copy</button>
@@ -628,7 +659,8 @@
 
       return `<div class="dk-msg ${isUser ? "user" : "assistant"}" data-msg-id="${esc(m.id)}">
         <div class="dk-bubble">${isUser ? esc(m.content) : renderMarkdown(m.content || (state.isGenerating ? "Thinking…" : ""))}</div>
-        ${citationsHtml}
+        ${pillsHtml}
+        ${extRefsHtml}
         ${actionsHtml}
       </div>`;
     }).join("");
@@ -926,13 +958,24 @@
       if (copyRefsBtn) {
         const conv = getActiveConversation();
         const msg = conv.messages.find(m => m.id === copyRefsBtn.dataset.dkCopyRefs);
-        if (msg && Array.isArray(msg.citations) && navigator.clipboard) {
-          const refText = msg.citations.map((c, idx) =>
-            `${idx + 1}. ${c.title} (${c.category}, ${c.evidenceStatus})${c.reference ? " - " + c.reference : ""}${c.route ? " -> " + c.route : ""}`
-          ).join("\n");
-          navigator.clipboard.writeText(refText || "No verified reference was retrieved for this statement.");
+        const ext = msg && Array.isArray(msg.externalReferences) ? msg.externalReferences : [];
+        if (msg && navigator.clipboard) {
+          const refText = ext.length
+            ? ext.map((r, idx) => `${idx + 1}. ${r.citation} ${r.url}`).join("\n")
+            : "No verified external reference available for this answer.";
+          navigator.clipboard.writeText(refText);
           copyRefsBtn.textContent = "Refs Copied!";
           setTimeout(() => { copyRefsBtn.textContent = "Copy Refs"; }, 1200);
+        }
+        return;
+      }
+      const togglePillsBtn = e.target.closest("[data-dk-toggle-pills]");
+      if (togglePillsBtn) {
+        const conv = getActiveConversation();
+        const msg = conv.messages.find(m => m.id === togglePillsBtn.dataset.dkTogglePills);
+        if (msg) {
+          msg._showAllPills = !msg._showAllPills;
+          renderMessages();
         }
         return;
       }

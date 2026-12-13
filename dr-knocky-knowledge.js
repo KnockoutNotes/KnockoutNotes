@@ -195,7 +195,8 @@
           type: "guideline",
           route: `critical-care.html#${encodeURIComponent(g.id)}`,
           evidenceStatus: normalizeEvidenceStatus(g.status || "Verified"),
-          reference: `${g.society || ""} ${g.year || ""}`.trim(),
+          reference: `${g.organization || g.society || ""} ${g.year || ""}`.trim(),
+          externalUrl: g.url || "",
           lastReviewed: g.year ? String(g.year) : "",
           snippet: stripHtml(`${g.summary || ""} ${(g.keyPoints || []).join("; ")}`).slice(0, 800),
           searchBlob: norm(`${g.title} ${g.society || ""} ${g.specialty || ""} ${g.summary || ""} ${(g.keyPoints || []).join(" ")}`)
@@ -321,7 +322,10 @@
     }
 
     scored.sort((a, b) => b.score - a.score);
-    const top = scored.slice(0, options.limit || 7);
+    const maxScore = scored.length ? scored[0].score : 0;
+    const minThreshold = Math.max(16, Math.round(maxScore * 0.45));
+    const filtered = scored.filter(item => item.score >= minThreshold);
+    const top = filtered.slice(0, options.limit || 7);
 
     // Cross-module links via KN_CONTENT_REGISTRY
     let crosslinks = null;
@@ -465,32 +469,12 @@
     }));
   }
 
-  /**
-   * Deduplicate references across retrieved documents by normalized title & reference key.
-   */
-  function deduplicateReferences(results) {
-    const seen = new Set();
-    const deduped = [];
-    for (const r of (results || [])) {
-      if (!r || !r.title) continue;
-      const key = norm(r.title) + "|" + norm(r.reference || "");
-      if (seen.has(key)) continue;
-      seen.add(key);
-      deduped.push(r);
-    }
-    return deduped;
-  }
-
-  /**
-   * Extract 1-3 crisp sentences from snippet for Quick Answer mode, preserving safety sentences.
-   */
   function extractConciseSummary(snippet, maxSentences = 2) {
     const clean = String(snippet || "").replace(/\s+/g, " ").trim();
     if (!clean) return "";
     const sentences = clean.split(/(?<=[.!?])\s+/).filter(Boolean);
     if (sentences.length <= maxSentences) return clean;
     const primary = sentences.slice(0, maxSentences);
-    // Retain any safety/contraindication/dose sentence if omitted
     const safetySentence = sentences.slice(maxSentences).find(s =>
       /\b(contraindicat|warning|avoid|never|monitor|toxic|dose|mcg|mg|units|ml\/kg)\b/i.test(s)
     );
@@ -499,127 +483,156 @@
   }
 
   /**
-   * Format compact References section (max 2-4 by default, deduplicated).
+   * Verified External Authoritative References (Landmark Trials & Official Guidelines)
+   * Strictly external peer-reviewed publications and society URLs — never internal KnockoutNotes records.
    */
-  function formatReferencesSection(results, opts = {}) {
-    const maxRefs = opts.maxRefs || 3;
-    const deduped = deduplicateReferences(results);
-    const shown = deduped.slice(0, maxRefs);
-    const out = ["", "### References"];
-    if (!shown.length) {
-      out.push("- No verified reference was retrieved for this statement.");
-      return out.join("\n");
-    }
+  const VERIFIED_EXTERNAL_REFERENCES = [
+    { match: /prone|proseva|ards/i, citation: "Guérin C et al. Prone Positioning in Severe ARDS (PROSEVA). NEJM, 2013.", url: "https://doi.org/10.1056/NEJMoa1214103", year: 2013 },
+    { match: /ards|berlin|global definition|matthay/i, citation: "Matthay MA et al. A New Global Definition of ARDS. AJRCCM, 2024.", url: "https://doi.org/10.1164/rccm.202303-0558WS", year: 2024 },
+    { match: /ards|esicm|ventilation|peep/i, citation: "Grasselli G et al. ESICM Guidelines on ARDS. Intensive Care Med, 2023.", url: "https://doi.org/10.1007/s00134-023-07050-7", year: 2023 },
+    { match: /mechanical power|gattinoni|driving pressure/i, citation: "Gattinoni L et al. Ventilator-related causes of lung injury: the mechanical power. Intensive Care Med, 2016.", url: "https://doi.org/10.1007/s00134-016-4505-2", year: 2016 },
+    { match: /ardsnet|tidal volume|pbw|low tidal/i, citation: "ARDS Network. Ventilation with Lower Tidal Volumes as Compared with Traditional Tidal Volumes. NEJM, 2000.", url: "https://doi.org/10.1056/NEJM200005043421801", year: 2000 },
+    { match: /sepsis|septic shock|norepinephrine|ssc/i, citation: "Evans L et al. Surviving Sepsis Campaign Guidelines 2021. Intensive Care Med, 2021.", url: "https://doi.org/10.1007/s00134-021-06506-y", year: 2021 },
+    { match: /vasopressin|vasst|septic shock/i, citation: "Russell JA et al. Vasopressin versus Norepinephrine Infusion in Patients with Septic Shock (VASST). NEJM, 2008.", url: "https://doi.org/10.1056/NEJMoa067373", year: 2008 },
+    { match: /difficult airway|das|intubation|fona|cico/i, citation: "Frerk C et al. Difficult Airway Society 2015 guidelines for management of unanticipated difficult intubation. BJA, 2015.", url: "https://doi.org/10.1093/bja/aev371", year: 2015 },
+    { match: /asa.*airway|difficult airway/i, citation: "Apfelbaum JL et al. 2022 ASA Practice Guidelines for Management of the Difficult Airway. Anesthesiology, 2022.", url: "https://doi.org/10.1097/ALN.0000000000004002", year: 2022 },
+    { match: /aki|kidney|kdigo|crrt|cockcroft/i, citation: "KDIGO AKI Work Group. KDIGO Clinical Practice Guideline for Acute Kidney Injury. Kidney Int Suppl, 2012.", url: "https://kdigo.org/guidelines/acute-kidney-injury/", year: 2012 },
+    { match: /abg|anion gap|winters|acid|dka/i, citation: "Kraut JA, Madias NE. Serum Anion Gap: Its Uses and Limitations in Clinical Medicine. CJASN, 2007.", url: "https://doi.org/10.2215/CJN.03020906", year: 2007 },
+    { match: /echo|plax|psax|a4c|lvef|tapse|lvot|vti|e\/e/i, citation: "Lang RM et al. Recommendations for Cardiac Chamber Quantification by Echocardiography in Adults. JASE, 2015.", url: "https://doi.org/10.1016/j.echo.2014.10.003", year: 2015 },
+    { match: /vexus|venous excess/i, citation: "Beaubien-Souligny W et al. Quantifying systemic congestion with Point-Of-Care ultrasound (VExUS). Ultrasound J, 2020.", url: "https://doi.org/10.1186/s13089-020-00163-w", year: 2020 },
+    { match: /tci|propofol|schnider|marsh/i, citation: "Schnider TW et al. The influence of method of administration and covariates on the pharmacokinetics of propofol. Anesthesiology, 1998.", url: "https://doi.org/10.1097/00000542-199805000-00006", year: 1998 }
+  ];
 
-    shown.forEach((r) => {
-      const linkPart = r.validRoute ? `[${r.title}](${r.route})` : r.title;
-      const refSrc = r.reference && r.reference !== "KnockoutNotes Knowledge Base" ? r.reference : r.category;
-      const yr = r.lastReviewed ? `, ${r.lastReviewed}` : "";
-      out.push(`- ${refSrc}${yr} — **${linkPart}** (\`${r.evidenceStatus}\`)`);
+  /**
+   * Extract verified, deduplicated EXTERNAL references only (never internal KnockoutNotes records).
+   */
+  function extractExternalReferences(query, internalResults) {
+    const seen = new Set();
+    const ext = [];
+    const combinedText = `${query || ""} ${(internalResults || []).slice(0, 3).map(r => r.title).join(" ")}`;
+
+    // 1. Any retrieved guideline with an official externalUrl
+    (internalResults || []).forEach(r => {
+      if (r.type === "guideline" && r.externalUrl && /^https?:\/\//i.test(r.externalUrl)) {
+        const key = norm(r.externalUrl);
+        if (!seen.has(key)) {
+          seen.add(key);
+          ext.push({
+            citation: `${r.reference || "Guideline"} — ${r.title}.`,
+            url: r.externalUrl,
+            year: r.lastReviewed || ""
+          });
+        }
+      }
     });
-    if (deduped.some(r => r.evidenceStatus === "Outdated")) {
-      out.push("- ⚠️ *Outdated source flagged — verify against current guidelines.*");
-    }
-    return out.join("\n");
+
+    // 2. Match curated verified peer-reviewed / society references against query & top retrieved titles
+    VERIFIED_EXTERNAL_REFERENCES.forEach(ref => {
+      if (ref.match.test(combinedText)) {
+        const key = norm(ref.url);
+        if (!seen.has(key)) {
+          seen.add(key);
+          ext.push({
+            citation: ref.citation,
+            url: ref.url,
+            year: ref.year || ""
+          });
+        }
+      }
+    });
+
+    return ext;
   }
 
   /**
-   * Group related KnockoutNotes links cleanly by type without repeating page content.
+   * Validate internal resource pills: ensures valid KnockoutNotes route & non-empty title.
    */
-  function formatRelatedLinks(results) {
-    if (!results || !results.length) return [];
-    const valid = results.filter(r => r.validRoute);
-    if (!valid.length) return [];
-    const lines = ["", "**Related KnockoutNotes resources**"];
-    valid.slice(0, 5).forEach(r => {
-      lines.push(`- [${r.title}](${r.route}) *(${r.category})*`);
-    });
-    return lines;
+  function validateInternalResources(results) {
+    const seen = new Set();
+    return (results || []).filter(r => {
+      if (!r || !r.title || !r.validRoute) return false;
+      const key = norm(r.route) + "|" + norm(r.title);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).map(r => ({
+      title: r.title,
+      category: r.category,
+      type: r.type,
+      route: r.route,
+      evidenceStatus: normalizeEvidenceStatus(r.evidenceStatus)
+    }));
   }
 
   /**
    * Local Knowledge Synthesis (Mock / Offline Mode)
-   * Supports 'quick' (default concise), 'detailed', and 'exam' response lengths.
+   * Clean, conversational clinical answer first; resource pills second; compact external references last.
    */
   function synthesizeLocalResponse({ query, mode = "tutor", level = "postgraduate", detail = "quick", retrieval, pageContext }) {
     const results = (retrieval && retrieval.results) || [];
-    const deduped = deduplicateReferences(results);
     const lines = [];
 
-    lines.push(`> **Local Knowledge Mode** (${retrieval?.totalIndexed || 0} indexed sources · no live LLM key).`);
-    lines.push("");
-
     if (mode === "night_duty") {
-      lines.push("### Night Duty Simulator *(Simulated Educational Case)*");
-      lines.push("**Scenario:** 58M (70 kg), ICU Day 2 post-laparotomy: SpO₂ 84% (FiO₂ 0.60), RR 30/min, BP 88/52 mmHg, HR 118 bpm, Temp 38.6°C.");
+      lines.push("**Simulated Night Duty Case:** 58M (70 kg), ICU Day 2 post-laparotomy develops SpO₂ 84% (FiO₂ 0.60), RR 30/min, BP 88/52 mmHg, HR 118 bpm, Temp 38.6°C.");
       lines.push("");
       lines.push("**Your next step:**");
-      lines.push("- Immediate ABCDE assessment & bedside investigations (ABG, POCUS/Echo, CXR, lactate)?");
-      lines.push("- Top differential (ARDS vs septic shock vs PE vs pneumothorax)?");
+      lines.push("- What immediate ABCDE checks and bedside tests (ABG, POCUS/Echo, CXR, lactate) will you order?");
+      lines.push("- What is your leading differential diagnosis?");
     } else if (mode === "knowledge_navigator") {
-      lines.push(`### KnockoutNotes Resources for "${query}"`);
-      if (results.length) {
-        results.slice(0, 6).forEach((r, i) => {
-          lines.push(`${i + 1}. **[${r.title}](${r.route})** — *${r.category}* (\`${r.evidenceStatus}\`)`);
-        });
-      } else {
-        lines.push("No matching KnockoutNotes resource found. Try `ARDS`, `norepinephrine`, `PLAX`, or `anion gap`.");
-      }
+      lines.push(`Here are the most relevant KnockoutNotes resources for **${query}**:`);
     } else if (results.length) {
       const primary = results[0];
-      lines.push(`### ${primary.title}`);
-
       if (detail === "detailed") {
-        lines.push(`*${primary.category} · ${primary.evidenceStatus} · Level: ${level}*`);
-        lines.push("");
         lines.push(primary.snippet);
+        if (results.length > 1) {
+          lines.push("");
+          lines.push("**Additional clinical context**");
+          results.slice(1, 3).forEach(r => {
+            const pt = extractConciseSummary(r.snippet, 2);
+            if (pt) lines.push(`- **${r.title}:** ${pt}`);
+          });
+        }
       } else if (detail === "exam") {
-        lines.push(`**Exam High-Yield (${level})**`);
+        lines.push(extractConciseSummary(primary.snippet, 2));
         lines.push("");
-        lines.push(extractConciseSummary(primary.snippet, 3));
-        lines.push("");
-        lines.push("**Exam Pitfalls & Thresholds**");
-        lines.push("- Verify exact units (mcg/kg/min vs units/min, mL/kg PBW) and contraindications before selecting options.");
-        if (primary.reference) lines.push(`- Core source: *${primary.reference}*`);
+        lines.push("**High-yield exam points**");
+        lines.push("- Verify exact units (mcg/kg/min vs units/min, mL/kg PBW) and contraindications before picking options.");
+        if (results[1]) {
+          const pt = extractConciseSummary(results[1].snippet, 1);
+          if (pt) lines.push(`- ${pt}`);
+        }
       } else {
-        // Quick Answer (Default): 80-180 words, direct answer + key points
+        // Quick Answer (Default): 80-150 words, clean conversational answer, zero metadata clutter
         lines.push(extractConciseSummary(primary.snippet, 2));
         if (results.length > 1) {
           lines.push("");
           lines.push("**Key points**");
-          results.slice(0, 3).forEach(r => {
+          results.slice(1, 4).forEach(r => {
             const pt = extractConciseSummary(r.snippet, 1);
-            if (pt) lines.push(`- **${r.title}:** ${pt.slice(0, 160)}${pt.length > 160 ? "…" : ""}`);
+            if (pt) lines.push(`- ${pt.slice(0, 150)}${pt.length > 150 ? "…" : ""}`);
           });
         }
       }
 
-      const relLinks = formatRelatedLinks(results.slice(0, 5));
-      if (relLinks.length) lines.push(...relLinks);
+      if (retrieval.hasOutdated) {
+        lines.push("");
+        lines.push("⚠️ *Note: One retrieved source is marked outdated; verify against current guidelines.*");
+      }
     } else {
-      lines.push(`No verified KnockoutNotes source matched **"${query}"**.`);
+      lines.push(`I could not locate a matching KnockoutNotes entry for **"${query}"**.`);
       if (pageContext && pageContext.title) {
-        lines.push(`- Current context: [${pageContext.title}](${pageContext.route})`);
+        lines.push(`You are currently viewing **${pageContext.title}** — try asking a more specific clinical term.`);
       }
     }
 
-    const maxRefs = detail === "detailed" ? 6 : 3;
-    lines.push(formatReferencesSection(deduped, { maxRefs }));
-
-    const rawCitations = deduped.map(r => ({
-      title: r.title,
-      category: r.category,
-      evidenceStatus: r.evidenceStatus,
-      reference: r.reference || "KnockoutNotes Knowledge Base",
-      lastReviewed: r.lastReviewed || "",
-      route: r.validRoute ? r.route : null
-    }));
+    const internalResources = validateInternalResources(results);
+    const externalReferences = extractExternalReferences(query, results);
 
     return {
       content: lines.join("\n"),
-      citations: validateCitations(rawCitations, deduped),
-      allReferencesCount: deduped.length,
-      shownReferencesCount: Math.min(deduped.length, maxRefs)
+      internalResources,
+      externalReferences,
+      citations: internalResources
     };
   }
 
@@ -628,8 +641,8 @@
     extractPageContext,
     synthesizeLocalResponse,
     validateCitations,
-    deduplicateReferences,
-    formatReferencesSection,
+    validateInternalResources,
+    extractExternalReferences,
     runDeterministicCalculation,
     validateRoute,
     normalizeEvidenceStatus,
