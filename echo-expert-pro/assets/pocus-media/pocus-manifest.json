@@ -1,0 +1,126 @@
+{
+  "updatedAt": "2026-12-13",
+  "items": {
+    "lung-pneumothorax-1": {
+      "id": "lung-pneumothorax-1",
+      "module": "lung",
+      "file": "echo-expert-pro/assets/pocus-media/lung-pneumothorax-volpicelli-s1.webm",
+      "title": "Pneumothorax — Absent Lung Sliding & Lung Point Cine",
+      "source": "Volpicelli G et al., Critical Ultrasound Journal (Wikimedia Commons)",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/6/63/Unusual-new-signs-of-pneumothorax-at-lung-ultrasound-2036-7902-5-10-S1.ogv",
+      "license": "CC BY 2.0",
+      "mimeType": "video/webm",
+      "bytes": 312178
+    },
+    "lung-pneumothorax-2": {
+      "id": "lung-pneumothorax-2",
+      "module": "lung",
+      "file": "echo-expert-pro/assets/pocus-media/lung-pneumothorax-volpicelli-s2.webm",
+      "title": "Lung Ultrasound — Pleural Interface & Pneumothorax Sign",
+      "source": "Volpicelli G et al., Critical Ultrasound Journal (Wikimedia Commons)",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/7/75/Unusual-new-signs-of-pneumothorax-at-lung-ultrasound-2036-7902-5-10-S2.ogv",
+      "license": "CC BY 2.0",
+      "mimeType": "video/webm",
+      "bytes": 273527
+    },
+    "lung-effusion-still": {
+      "id": "lung-effusion-still",
+      "module": "lung",
+      "file": "echo-expert-pro/assets/pocus-media/lung-pleural-effusion.jpg",
+      "title": "Pleural Effusion — Anechoic Supradiaphragmatic Collection",
+      "source": "Harstonraven (Wikimedia Commons)",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Pleural_effusion_editted.jpg",
+      "license": "CC BY-SA 4.0",
+      "mimeType": "image/jpeg",
+      "bytes": 109680
+    },
+    "efast-pericardial-effusion": {
+      "id": "efast-pericardial-effusion",
+      "module": "efast",
+      "file": "echo-expert-pro/assets/pocus-media/efast-pericardial-tamponade.webm",
+      "title": "Pericardial Effusion & Tamponade Physiology Cine",
+      "source": "Pizzuti A et al., Cases Journal (Wikimedia Commons)",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/4/41/Cardiac-tamponade-and-successful-pericardiocentesis-in-an-extremely-low-birth-weight-neonate-with-1757-1626-3-15-S1.ogv",
+      "license": "CC BY 2.0",
+      "mimeType": "video/webm",
+      "bytes": 71384
+    },
+    "efast-bedside-pocus": {
+      "id": "efast-bedside-pocus",
+      "module": "efast",
+      "file": "echo-expert-pro/assets/pocus-media/efast-bedside-pocus-gillman.webm",
+      "title": "Bedside Resuscitation / Trauma POCUS Cine",
+      "source": "Gillman L, Kirkpatrick A (Wikimedia Commons)",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Portable-bedside-ultrasound-the-visual-stethoscope-of-the-21st-century-1757-7241-20-18-S7.ogv",
+      "license": "CC BY 2.0",
+      "mimeType": "video/webm",
+      "bytes": 230093
+    },
+    "liver-free-fluid": {
+      "id": "liver-free-fluid",
+      "module": "liver",
+      "file": "echo-expert-pro/assets/pocus-media/abdominal-free-fluid.jpg",
+      "title": "Intraperitoneal Free Fluid / Ascites Ultrasound",
+      "source": "Nevit Dilmen (Wikimedia Commons)",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/6/61/Abdominal_fluid_Ultrasound_110331143034_1433020.jpg",
+      "license": "CC BY-SA 3.0",
+      "mimeType": "image/jpeg",
+      "bytes": 55293
+    },
+    "liver-ruq-exam": {
+      "id": "liver-ruq-exam",
+      "module": "liver",
+      "file": "echo-expert-pro/assets/pocus-media/liver-ruq-ultrasound.jpg",
+      "title": "RUQ Liver & Hepatic Parenchyma Ultrasound",
+      "source": "Ptrump16 (Wikimedia Commons)",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Abdominal_Ultrasound_Full_Exam_10.jpg",
+      "license": "CC BY-SA 4.0",
+      "mimeType": "image/jpeg",
+      "bytes": 149254
+    },
+    "renal-hydronephrosis-upj": {
+      "id": "renal-hydronephrosis-upj",
+      "module": "renal",
+      "file": "echo-expert-pro/assets/pocus-media/renal-hydronephrosis-upj.jpg",
+      "title": "Hydronephrosis — Pelvicalyceal Dilatation",
+      "source": "Hansen KL, Nielsen MB (Wikimedia Commons)",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Ultrasonography_of_hydronephrosis_due_to_ureteropelvic_junction_obstruction.jpg",
+      "license": "CC BY 4.0",
+      "mimeType": "image/jpeg",
+      "bytes": 91029
+    },
+    "renal-hydronephrosis-thinning": {
+      "id": "renal-hydronephrosis-thinning",
+      "module": "renal",
+      "file": "echo-expert-pro/assets/pocus-media/renal-hydronephrosis-cortical-thinning.jpg",
+      "title": "Severe Hydronephrosis with Cortical Thinning",
+      "source": "Hansen KL, Nielsen MB (Wikimedia Commons)",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/Ultrasonography_of_end-stage_hydronephrosis_with_cortical_thinning.jpg",
+      "license": "CC BY 4.0",
+      "mimeType": "image/jpeg",
+      "bytes": 85527
+    },
+    "renal-normal-scan": {
+      "id": "renal-normal-scan",
+      "module": "renal",
+      "file": "echo-expert-pro/assets/pocus-media/renal-ultrasound-nd.jpg",
+      "title": "Renal Ultrasound — Cortex & Sinus Reference",
+      "source": "Nevit Dilmen (Wikimedia Commons)",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Ultrasound_Scan_ND_110202104232_1045430.jpg",
+      "license": "CC BY-SA 3.0",
+      "mimeType": "image/jpeg",
+      "bytes": 52793
+    },
+    "diaphragm-respiratory-cine": {
+      "id": "diaphragm-respiratory-cine",
+      "module": "diaphragm",
+      "file": "echo-expert-pro/assets/pocus-media/diaphragm-respiratory-echo.webm",
+      "title": "Respiratory Variation & Diaphragmatic Excursion Context Cine",
+      "source": "Ginghina C et al., Cardiovascular Ultrasound (Wikimedia Commons)",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Respiratory-maneuvers-in-echocardiography-a-review-of-clinical-applications-1476-7120-7-42-S5.ogv",
+      "license": "CC BY 2.0",
+      "mimeType": "video/webm",
+      "bytes": 274970
+    }
+  }
+}

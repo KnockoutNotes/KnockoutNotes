@@ -23,16 +23,17 @@
   <div class="eep-shell">
     <header class="eep-topbar">
       <div class="eep-topbar-left">
-        <a href="index.html" class="eep-home-link" aria-label="Back to KnockoutNotes Home">← KnockoutNotes</a>
+        <a href="index.html" class="eep-home-link" aria-label="Back to KnockoutNotes Home">← <span class="eep-hide-xs">KnockoutNotes</span></a>
         <div class="eep-brand">
           <span class="eep-brand-icon" aria-hidden="true">🫀</span>
-          <div>
+          <div style="min-width:0;">
             <div class="eep-brand-title">ECHO EXPERT PRO <span class="eep-beta-pill">BETA</span></div>
             <div class="eep-brand-sub">See beyond the monitor. Learn. Acquire. Interpret. Integrate.</div>
           </div>
         </div>
       </div>
       <div class="eep-topbar-actions">
+        <button type="button" class="eep-btn-ghost eep-nav-drawer-btn" id="eepMobileNavToggle" aria-expanded="false" aria-controls="eepModuleNav">☰ <span id="eepActiveModuleLabel">Menu</span></button>
         <button type="button" class="eep-btn-ghost" data-open-search aria-label="Global Search">🔍 <span class="eep-hide-xs">Search</span></button>
         <button type="button" class="eep-btn-ghost" id="eepFeedbackOpenBtn" aria-label="Submit Beta Feedback">💬 <span class="eep-hide-xs">Feedback</span></button>
         <button type="button" class="eep-btn-ghost" id="eepThemeToggleBtn" aria-label="Toggle Light/Dark Theme">☾</button>
@@ -41,13 +42,17 @@
 
     <nav class="eep-module-nav" id="eepModuleNav" aria-label="Echo Expert Pro Modules">
       <button type="button" class="eep-nav-tab is-active" data-eep-tab="dashboard">🏠 Dashboard</button>
-      <button type="button" class="eep-nav-tab" data-eep-tab="cardiac">🫀 Cardiac Echo Lab</button>
-      <button type="button" class="eep-nav-tab" data-eep-tab="measurements">🧮 Measurements</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="cardiac">🫀 Cardiac Echo</button>
       <button type="button" class="eep-nav-tab" data-eep-tab="lung">🫁 Lung POCUS</button>
-      <button type="button" class="eep-nav-tab" data-eep-tab="haemodynamics">🌊 Venous &amp; VExUS</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="abdominal">🩺 Abdominal POCUS</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="renal">🫘 Renal POCUS</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="efast">🚨 eFAST Examination</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="haemodynamics">🌊 VExUS &amp; Doppler</button>
       <button type="button" class="eep-nav-tab" data-eep-tab="diaphragm">🌬️ Diaphragm</button>
-      <button type="button" class="eep-nav-tab" data-eep-tab="cases">🩺 Case Library</button>
-      <button type="button" class="eep-nav-tab" data-eep-tab="learning">🎓 Learning &amp; Probe Lab</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="measurements">🧮 Measurements</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="cases">📋 Clinical Cases</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="probelab">🧭 Probe Lab</button>
+      <button type="button" class="eep-nav-tab" data-eep-tab="learning">🎓 Learning &amp; Quizzes</button>
     </nav>
 
     <main id="eepMainStage" class="eep-main-stage" aria-live="polite"></main>
@@ -129,6 +134,8 @@
   <script src="bubble-menu.js" defer></script>
   <script src="echo-calc-engine.js?v=20261213_v1" defer></script>
   <script src="echo-expert-pro-data.js?v=20261213_v1" defer></script>
-  <script src="echo-expert-pro.js?v=20261213_v1" defer></script>
+  <script src="echo-expert-pro/pocus-player.js?v=20261213_v2" defer></script>
+  <script src="echo-expert-pro/pocus-multiorgan-data.js?v=20261213_v2" defer></script>
+  <script src="echo-expert-pro.js?v=20261213_v2" defer></script>
 </body>
 </html>

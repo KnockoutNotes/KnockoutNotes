@@ -31,7 +31,18 @@
     quizAnswers: {},
     activeProbeId: "plax",
     probeMarker: "Right Shoulder (10–11 o'clock)",
-    probeTilt: "Neutral / Perpendicular"
+    probeTilt: "Neutral / Perpendicular",
+    lungSubtab: "views",
+    activeLungViewId: "lung-sliding-normal",
+    abdSubtab: "views",
+    activeAbdViewId: "liver-ruq-morison",
+    renalSubtab: "views",
+    activeRenalViewId: "renal-longitudinal-normal",
+    efastSubtab: "map",
+    activeEfastId: "efast-pericardial",
+    efastChecklist: {},
+    efastSimStep: 1,
+    pocusQuizAnswers: {}
   };
 
   function esc(s) {
@@ -296,6 +307,33 @@
           </article>
         `).join("")}
       </div>
+      <h2 style="margin:18px 0 8px; font-size:16px; color:var(--kn-text-primary);">🌐 Multiorgan POCUS &amp; eFAST Modules</h2>
+      <div class="eep-multiorgan-grid">
+        <article class="eep-card">
+          <div class="eep-card-meta"><span>🩺 3 Views + Videos</span><span>Hepatorenal &amp; Doppler</span></div>
+          <h3>ABDOMINAL &amp; LIVER POCUS</h3>
+          <p>Liver parenchyma, Morison's pouch, free intraperitoneal fluid/ascites, and hepatic/portal venous Doppler.</p>
+          <button type="button" class="eep-btn-primary" data-eep-tab="abdominal" style="margin-top:auto;">Open Abdominal POCUS →</button>
+        </article>
+        <article class="eep-card">
+          <div class="eep-card-meta"><span>🫘 3 Views + Videos</span><span>Single Kidney Model</span></div>
+          <h3>RENAL &amp; BLADDER POCUS</h3>
+          <p>Renal cortex, sinus, pelvicalyceal hydronephrosis grading, cortical thinning, and suprapubic bladder retention.</p>
+          <button type="button" class="eep-btn-primary" data-eep-tab="renal" style="margin-top:auto;">Open Renal POCUS →</button>
+        </article>
+        <article class="eep-card">
+          <div class="eep-card-meta"><span>🚨 5 Trauma Windows</span><span>Checklist + Sim</span></div>
+          <h3>eFAST EXAMINATION</h3>
+          <p>Dedicated 5-window trauma sequence (Pericardial, RUQ, LUQ, Pelvic, Thoracic) with interactive map &amp; checklist.</p>
+          <button type="button" class="eep-btn-primary" data-eep-tab="efast" style="margin-top:auto;">Open eFAST Module →</button>
+        </article>
+        <article class="eep-card">
+          <div class="eep-card-meta"><span>🧭 3D GLB + Live Slice</span><span>12 Echo Presets</span></div>
+          <h3>3D ULTRASOUND PROBE LAB</h3>
+          <p>Interactive 3D GLB thorax, surface-constrained transducer, real-time cross-section &amp; clinical cine library.</p>
+          <a href="/echo-expert-pro/probe-lab" class="eep-btn-primary" style="text-decoration:none;text-align:center;margin-top:auto;">Launch 3D Probe Lab →</a>
+        </article>
+      </div>
     `;
   }
 
@@ -430,19 +468,98 @@
     `;
   }
 
+  function renderPocusQuizCard(qObj, qKey) {
+    const picked = state.pocusQuizAnswers[qKey];
+    return `
+      <article class="eep-card" style="margin-top:12px;">
+        <div class="eep-card-meta"><span>📝 Quick Knowledge Check</span></div>
+        <h3 style="margin:0;">${esc(qObj.q)}</h3>
+        <div style="display:grid; gap:6px;">
+          ${qObj.opts.map((opt, idx) => {
+            let st = "";
+            if (picked !== undefined) {
+              if (idx === qObj.ans) st = "border-color:#059669; background:rgba(5,150,105,0.14);";
+              else if (picked === idx) st = "border-color:#dc2626; background:rgba(220,38,38,0.14);";
+            }
+            return `<button type="button" class="eep-btn-ghost" style="text-align:left;${st}" data-pocus-quiz="${esc(qKey)}" data-pocus-qopt="${idx}">${String.fromCharCode(65 + idx)}. ${esc(opt)}</button>`;
+          }).join("")}
+        </div>
+        ${picked !== undefined ? `<div class="eep-calc-result is-${picked === qObj.ans ? "good" : "alert"}">${esc(qObj.exp)}</div>` : ""}
+      </article>
+    `;
+  }
+
+  function renderStructuredPocusModule(opts) {
+    const { icon, title, subtitle, modKey, views, subtab, activeViewId } = opts;
+    const activeView = views.find(v => v.id === activeViewId) || views[0];
+    const P = window.KNPocusPlayer;
+
+    return `
+      <section class="eep-hero-banner">
+        <h1>${icon} ${esc(title)}</h1>
+        <p>${esc(subtitle)}</p>
+        <div class="eep-subtab-bar" style="margin-top:10px;">
+          <button type="button" class="eep-nav-tab ${subtab === 'views' ? 'is-active' : ''}" data-pocus-subtab="${modKey}" data-val="views">📖 Views &amp; Technique</button>
+          <button type="button" class="eep-nav-tab ${subtab === 'videos' ? 'is-active' : ''}" data-pocus-subtab="${modKey}" data-val="videos">🎬 Video Library (${views.length})</button>
+          <button type="button" class="eep-nav-tab ${subtab === 'quizzes' ? 'is-active' : ''}" data-pocus-subtab="${modKey}" data-val="quizzes">📝 Quizzes</button>
+        </div>
+      </section>
+      ${subtab === "videos" ? `
+        <div class="eep-dash-grid">
+          ${views.map(v => `
+            <article class="eep-card">
+              ${P ? P.renderPlayerHTML({ id: `vid-${modKey}-${v.id}`, title: v.title, media: v.media, animKind: v.animKind, labels: v.labels }) : ""}
+              <p><strong>Normal:</strong> ${esc(v.normal)}</p>
+              <p><strong>Abnormal:</strong> ${esc(v.abnormal)}</p>
+            </article>
+          `).join("")}
+        </div>
+      ` : subtab === "quizzes" ? `
+        <div class="eep-dash-grid">
+          ${views.filter(v => v.quiz).map(v => renderPocusQuizCard(v.quiz, `${modKey}:${v.id}`)).join("")}
+        </div>
+      ` : `
+        <div class="eep-subtab-bar">
+          ${views.map(v => `<button type="button" class="eep-nav-tab ${v.id === activeView.id ? 'is-active' : ''}" data-pocus-view="${modKey}" data-val="${esc(v.id)}">${esc(v.title)}</button>`).join("")}
+        </div>
+        <article class="eep-card" style="margin-bottom:14px;">
+          ${P ? P.renderPlayerHTML({ id: `main-${modKey}-${activeView.id}`, title: activeView.title, media: activeView.media, animKind: activeView.animKind, labels: activeView.labels }) : ""}
+        </article>
+        <div class="eep-structure-grid">
+          <article class="eep-card"><h3>1. Anatomy</h3><p>${esc(activeView.anatomy)}</p></article>
+          <article class="eep-card"><h3>2. Probe Position &amp; Orientation</h3><p><strong>Position:</strong> ${esc(activeView.probePos)}</p><p><strong>Orientation:</strong> ${esc(activeView.probeOrient)}</p></article>
+          <article class="eep-card"><h3>3. Acquisition Technique</h3><p>${esc(activeView.technique)}</p></article>
+          <article class="eep-card"><h3>4. Normal vs Abnormal</h3><p><strong>Normal:</strong> ${esc(activeView.normal)}</p><p><strong>Abnormal:</strong> ${esc(activeView.abnormal)}</p></article>
+          <article class="eep-card"><h3>5. Clinical Significance</h3><p>${esc(activeView.clinicalSig)}</p></article>
+          <article class="eep-card"><h3>6. Common Errors</h3><p>${esc(activeView.errors)}</p>${activeView.caseLink ? `<button type="button" class="eep-btn-ghost" data-eep-tab="${esc(activeView.caseLink.tab)}">${esc(activeView.caseLink.label)}</button>` : ""}</article>
+        </div>
+        ${activeView.quiz ? renderPocusQuizCard(activeView.quiz, `${modKey}:${activeView.id}`) : ""}
+      `}
+    `;
+  }
+
   function renderLungPocus() {
     const L = window.KN_ECHO_DATA.LUNG_DATA;
+    const M = window.KN_POCUS_MULTIORGAN;
     const zones = ["Anterior Upper", "Anterior Lower", "Lateral", "Posterior / PLAPS"];
     const q = state.search.trim().toLowerCase();
     const abnormals = L.abnormalFindings.filter(a => !q || (a.name + " " + a.definition).toLowerCase().includes(q));
     return `
-      <section class="eep-hero-banner">
-        <h1>🫁 Lung POCUS — Interactive Zone &amp; Comparison Explorer</h1>
-        <p>Select a scanning zone or toggle Normal vs. Abnormal appearances. All illustrations are educational schematics.</p>
-        <div class="eep-chip-row" style="margin-top:10px;">
+      ${M ? renderStructuredPocusModule({
+        icon: "🫁",
+        title: "Lung POCUS — Imaging, Video Library & Protocols",
+        subtitle: "Pleural sliding, A-lines, B-lines, consolidation, pleural effusion, pneumothorax, BLUE & FALLS protocols.",
+        modKey: "lung",
+        views: M.LUNG_VIEWS,
+        subtab: state.lungSubtab,
+        activeViewId: state.activeLungViewId
+      }) : ""}
+      <section class="eep-hero-banner" style="margin-top:14px;">
+        <h2 style="margin:0 0 6px; font-size:16px;">Interactive Zone &amp; Normal vs Abnormal Explorer</h2>
+        <div class="eep-chip-row">
           ${zones.map(z => `<button type="button" class="eep-nav-tab ${state.activeLungZone === z ? 'is-active' : ''}" data-eep-lzone="${esc(z)}">${esc(z)}</button>`).join("")}
         </div>
-        <div style="margin-top:10px; display:flex; gap:8px;">
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="eep-btn-${state.lungCompareMode === 'normal' ? 'primary' : 'ghost'}" data-eep-lcomp="normal">Normal A-Profile / Sliding</button>
           <button type="button" class="eep-btn-${state.lungCompareMode === 'abnormal' ? 'primary' : 'ghost'}" data-eep-lcomp="abnormal">Abnormal B-Lines / PTX / Consolidation</button>
         </div>
@@ -466,6 +583,149 @@
         `).join("")}
         ${L.protocols.map(p => `<article class="eep-card"><div class="eep-card-meta"><span>Educational Protocol</span></div><h3>${esc(p.name)}</h3><p>${esc(p.context)}</p></article>`).join("")}
       </div>
+    `;
+  }
+
+  function renderAbdominalPocus() {
+    const M = window.KN_POCUS_MULTIORGAN;
+    if (!M) return `<div class="eep-card"><p>Abdominal POCUS data unavailable.</p></div>`;
+    return `
+      ${renderStructuredPocusModule({
+        icon: "🩺",
+        title: "Liver & Abdominal POCUS Lab",
+        subtitle: "Hepatic parenchyma, Morison's pouch, intraperitoneal free fluid/ascites, and hepatic/portal venous Doppler. Uses liver.glb in 3D Probe Lab.",
+        modKey: "abd",
+        views: M.ABDOMINAL_VIEWS,
+        subtab: state.abdSubtab,
+        activeViewId: state.activeAbdViewId
+      })}
+      <div class="eep-card" style="margin-top:12px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <span>Explore <strong>liver.glb</strong> in the interactive 3D abdominal/subcostal acoustic window:</span>
+          <a href="/echo-expert-pro/probe-lab" class="eep-btn-primary" style="text-decoration:none;">Open liver.glb in 3D Probe Lab →</a>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRenalPocus() {
+    const M = window.KN_POCUS_MULTIORGAN;
+    if (!M) return `<div class="eep-card"><p>Renal POCUS data unavailable.</p></div>`;
+    return `
+      ${renderStructuredPocusModule({
+        icon: "🫘",
+        title: "Renal & Bladder POCUS Lab",
+        subtitle: "Longitudinal/transverse renal views, hydronephrosis grading, cortical thinning & bladder retention. Uses single unilateral kidney.glb model.",
+        modKey: "renal",
+        views: M.RENAL_VIEWS,
+        subtab: state.renalSubtab,
+        activeViewId: state.activeRenalViewId
+      })}
+      <div class="eep-card" style="margin-top:12px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <span>Note: <strong>kidney.glb</strong> is a single unilateral kidney model (never inferred as bilateral anatomy).</span>
+          <a href="/echo-expert-pro/probe-lab" class="eep-btn-primary" style="text-decoration:none;">Inspect kidney.glb in 3D Probe Lab →</a>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderEfast() {
+    const M = window.KN_POCUS_MULTIORGAN;
+    if (!M) return `<div class="eep-card"><p>eFAST module data unavailable.</p></div>`;
+    const windows = M.EFAST_WINDOWS;
+    const activeW = windows.find(w => w.id === state.activeEfastId) || windows[0];
+    const P = window.KNPocusPlayer;
+    const sim = M.EFAST_SIM_SCENARIO;
+    const statusLabel = (st) => st || "Not performed";
+    const statusClass = (st) => st === "Positive finding" ? "is-pos" : st === "Negative finding" ? "is-neg" : st === "Completed" ? "is-done" : "";
+
+    return `
+      <section class="eep-hero-banner">
+        <h1>🚨 eFAST Examination — Extended Focused Assessment with Sonography in Trauma</h1>
+        <p>Interactive 5-window trauma sequence, clinical cine library, educational checklist (simulation only — not patient documentation), and progressive trauma scenario.</p>
+        <div class="eep-subtab-bar" style="margin-top:10px;">
+          <button type="button" class="eep-nav-tab ${state.efastSubtab === 'map' ? 'is-active' : ''}" data-efast-subtab="map">🗺️ Interactive 5-Window Map</button>
+          <button type="button" class="eep-nav-tab ${state.efastSubtab === 'videos' ? 'is-active' : ''}" data-efast-subtab="videos">🎬 eFAST Video Library</button>
+          <button type="button" class="eep-nav-tab ${state.efastSubtab === 'sim' ? 'is-active' : ''}" data-efast-subtab="sim">🚑 Trauma Simulation</button>
+        </div>
+      </section>
+
+      ${state.efastSubtab === "videos" ? `
+        <div class="eep-dash-grid">
+          ${windows.map(w => `
+            <article class="eep-card">
+              ${P ? P.renderPlayerHTML({ id: `efast-vid-${w.id}`, title: w.name, media: w.media, animKind: w.animKind, labels: w.labels }) : ""}
+              <p><strong>Normal:</strong> ${esc(w.normal)}</p>
+              <p><strong>Abnormal:</strong> ${esc(w.abnormal)}</p>
+            </article>
+          `).join("")}
+        </div>
+      ` : state.efastSubtab === "sim" ? `
+        <article class="eep-card">
+          <div class="eep-card-meta"><span>Progressive Trauma Simulation</span><span>Step ${state.efastSimStep} of ${windows.length}</span></div>
+          <h3>${esc(sim.title)}</h3>
+          <div style="display:grid;gap:8px;margin:8px 0;">
+            ${windows.slice(0, state.efastSimStep).map(w => `
+              <div class="eep-stepper-box" style="margin:0;">
+                <strong>${esc(w.name)}:</strong> ${esc(sim.findings[w.id])}
+              </div>
+            `).join("")}
+          </div>
+          ${state.efastSimStep >= windows.length ? `<div class="eep-calc-result is-alert"><strong>Trauma Summary:</strong> ${esc(sim.summary)}</div>` : ""}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" class="eep-btn-ghost" data-efast-sim="-1" ${state.efastSimStep <= 1 ? 'disabled' : ''}>← Previous Window</button>
+            <button type="button" class="eep-btn-primary" data-efast-sim="1" ${state.efastSimStep >= windows.length ? 'disabled' : ''}>Advance to Next Window →</button>
+          </div>
+        </article>
+      ` : `
+        <div class="eep-efast-grid">
+          ${windows.map(w => {
+            const st = state.efastChecklist[w.id] || "Not performed";
+            return `
+              <button type="button" class="eep-efast-window-btn ${w.id === activeW.id ? 'is-active' : ''}" data-efast-win="${esc(w.id)}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;">
+                  <strong>${esc(w.name)}</strong>
+                  <span class="eep-status-pill ${statusClass(st)}">${esc(statusLabel(st))}</span>
+                </div>
+                <span style="font-size:11.5px;color:var(--kn-text-secondary);">${esc(w.probePos)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        <article class="eep-card" style="margin-bottom:14px;">
+          <div class="eep-card-meta">
+            <span>Window ${activeW.stepNum} of 5 · Educational Checklist (Not Patient Documentation)</span>
+            <select id="eepEfastStatusSel" data-efast-status-for="${esc(activeW.id)}" aria-label="Educational window checklist status" style="padding:5px 8px;border-radius:8px;border:1px solid var(--kn-border);background:var(--kn-surface);color:var(--kn-text-primary);font-weight:700;">
+              ${["Not performed", "Completed", "Inadequate view", "Positive finding", "Negative finding"].map(opt => `
+                <option value="${opt}" ${(state.efastChecklist[activeW.id] || "Not performed") === opt ? 'selected' : ''}>${opt}</option>
+              `).join("")}
+            </select>
+          </div>
+          ${P ? P.renderPlayerHTML({ id: `efast-main-${activeW.id}`, title: activeW.name, media: activeW.media, animKind: activeW.animKind, labels: activeW.labels }) : ""}
+        </article>
+
+        <div class="eep-structure-grid">
+          <article class="eep-card"><h3>Probe Position &amp; Orientation</h3><p><strong>Position:</strong> ${esc(activeW.probePos)}</p><p><strong>Orientation:</strong> ${esc(activeW.probeOrient)}</p></article>
+          <article class="eep-card"><h3>Acquisition Technique</h3><p>${esc(activeW.technique)}</p></article>
+          <article class="eep-card"><h3>Normal vs Abnormal</h3><p><strong>Normal:</strong> ${esc(activeW.normal)}</p><p><strong>Abnormal:</strong> ${esc(activeW.abnormal)}</p></article>
+          <article class="eep-card"><h3>Common Errors &amp; Interpretation</h3><p><strong>Errors:</strong> ${esc(activeW.errors)}</p><p><strong>Interpretation:</strong> ${esc(activeW.interpretation)}</p></article>
+        </div>
+      `}
+    `;
+  }
+
+  function renderProbeLabHub() {
+    return `
+      <section class="eep-hero-banner">
+        <h1>🧭 3D Ultrasound Probe Lab &amp; Live Anatomical Cross-Section</h1>
+        <p>Launch the full-screen interactive 3D GLB thorax simulator (heart.glb, ribcage.glb, lungs.glb, liver.glb, kidney.glb) with handheld probe surface constraint, real-time cross-sectional imaging, and clinical cine library.</p>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="/echo-expert-pro/probe-lab" class="eep-btn-primary" style="text-decoration:none;">Launch Full 3D Probe Lab →</a>
+          <button type="button" class="eep-btn-ghost" data-eep-tab="learning">Open 2D Probe Simulator &amp; Quizzes</button>
+        </div>
+      </section>
     `;
   }
 
@@ -505,6 +765,11 @@
           <h3>Interactive Waveform: ${esc(state.vexusVessel.toUpperCase())}</h3>
           ${renderVexusWaveformSVG(state.vexusVessel)}
           <p>${state.vexusVessel === 'ivc' ? esc(H.ivc.thresholds + " " + H.ivc.pitfalls) : esc((H.venousDoppler.find(x => x.id === state.vexusVessel) || {}).abnormal || "")}</p>
+          ${window.KNPocusPlayer && window.KN_POCUS_MULTIORGAN ? window.KNPocusPlayer.renderPlayerHTML({ id: "vexus-ivc-player", title: "Subcostal IVC Longitudinal Cine", media: window.KN_POCUS_MULTIORGAN.MEDIA.subcostal_ivc, labels: ["Liver", "IVC", "Hepatic Vein", "RA"] }) : ""}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" class="eep-btn-ghost" data-eep-tab="abdominal">Open Liver &amp; Portal Doppler →</button>
+            <button type="button" class="eep-btn-ghost" data-eep-tab="renal">Open Renal POCUS →</button>
+          </div>
         </article>
         <article class="eep-card">
           <h3>Step-by-Step VExUS Interpretation (Step ${state.vexusStep} of 2)</h3>
@@ -548,6 +813,7 @@
           <h3>${state.diaphMode === 'mmode' ? "M-Mode Subcostal Excursion" : "B-Mode Zone of Apposition"}</h3>
           <p>${state.diaphMode === 'mmode' ? esc(D.excursion.probe + " " + D.excursion.confounder) : esc(D.thickeningFraction.probe + " " + D.thickeningFraction.normal)}</p>
           <p><strong>Weaning Limitations:</strong> ${esc(D.weaningLimitations)}</p>
+          ${window.KNPocusPlayer && window.KN_POCUS_MULTIORGAN ? window.KNPocusPlayer.renderPlayerHTML({ id: "diaph-player", title: "Diaphragm Respiratory Context & M-Mode Excursion", media: state.diaphMode === "mmode" ? null : window.KN_POCUS_MULTIORGAN.MEDIA.diaphragm_resp, animKind: "diaphragm", labels: ["Diaphragm Dome", "Excursion"] }) : ""}
         </article>
         <article class="eep-card">
           <h3>🧮 Interactive Diaphragm Marker Simulator</h3>
@@ -742,21 +1008,33 @@
     const stage = document.getElementById("eepMainStage");
     if (!stage) return;
 
+    if (window.KNPocusPlayer) window.KNPocusPlayer.stopAllAnimations(stage);
+
+    let activeText = "Menu";
     document.querySelectorAll("#eepModuleNav [data-eep-tab]").forEach(btn => {
-      btn.classList.toggle("is-active", btn.getAttribute("data-eep-tab") === state.tab);
+      const active = btn.getAttribute("data-eep-tab") === state.tab;
+      btn.classList.toggle("is-active", active);
+      if (active) activeText = btn.textContent.trim().split(/\s+/).slice(1).join(" ") || btn.textContent.trim();
     });
+    const modLbl = document.getElementById("eepActiveModuleLabel");
+    if (modLbl) modLbl.textContent = activeText;
 
     let bodyHTML = "";
     if (state.tab === "dashboard") bodyHTML = renderDashboard();
     else if (state.tab === "cardiac") bodyHTML = renderCardiacEchoLab();
     else if (state.tab === "measurements") bodyHTML = renderMeasurements();
     else if (state.tab === "lung") bodyHTML = renderLungPocus();
+    else if (state.tab === "abdominal") bodyHTML = renderAbdominalPocus();
+    else if (state.tab === "renal") bodyHTML = renderRenalPocus();
+    else if (state.tab === "efast") bodyHTML = renderEfast();
     else if (state.tab === "haemodynamics") bodyHTML = renderHaemodynamics();
     else if (state.tab === "diaphragm") bodyHTML = renderDiaphragm();
     else if (state.tab === "cases") bodyHTML = renderCases();
+    else if (state.tab === "probelab") bodyHTML = renderProbeLabHub();
     else if (state.tab === "learning") bodyHTML = renderLearningAndProbeLab();
 
     stage.innerHTML = renderBreadcrumbBar() + bodyHTML;
+    if (window.KNPocusPlayer) window.KNPocusPlayer.hydratePlayers(stage);
   }
 
   function bindEvents() {
@@ -785,10 +1063,25 @@
       } else if (e.target && e.target.id === "eepProbeTiltSel") {
         state.probeTilt = e.target.value;
         render();
+      } else if (e.target && e.target.id === "eepEfastStatusSel") {
+        const wid = e.target.getAttribute("data-efast-status-for");
+        if (wid) {
+          state.efastChecklist[wid] = e.target.value;
+          render();
+        }
       }
     });
 
     document.addEventListener("click", (e) => {
+      const drawerToggle = e.target.closest("#eepMobileNavToggle");
+      if (drawerToggle) {
+        const nav = document.getElementById("eepModuleNav");
+        if (nav) {
+          const open = nav.classList.toggle("is-open");
+          drawerToggle.setAttribute("aria-expanded", String(open));
+        }
+        return;
+      }
       const anat = e.target.closest("[data-anat-label]");
       if (anat) {
         state.anatNote = `${anat.getAttribute("data-anat-label")}: ${anat.getAttribute("data-anat-desc")}`;
@@ -799,9 +1092,50 @@
       const tabBtn = e.target.closest("[data-eep-tab]");
       if (tabBtn) {
         state.tab = tabBtn.getAttribute("data-eep-tab") || "dashboard";
+        const nav = document.getElementById("eepModuleNav");
+        const toggle = document.getElementById("eepMobileNavToggle");
+        if (nav) nav.classList.remove("is-open");
+        if (toggle) toggle.setAttribute("aria-expanded", "false");
         recordActivity("module", state.tab, state.tab.toUpperCase());
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      const pSub = e.target.closest("[data-pocus-subtab]");
+      if (pSub) {
+        const mod = pSub.getAttribute("data-pocus-subtab");
+        const val = pSub.getAttribute("data-val");
+        if (mod === "lung") state.lungSubtab = val;
+        else if (mod === "abd") state.abdSubtab = val;
+        else if (mod === "renal") state.renalSubtab = val;
+        render();
+        return;
+      }
+      const pView = e.target.closest("[data-pocus-view]");
+      if (pView) {
+        const mod = pView.getAttribute("data-pocus-view");
+        const val = pView.getAttribute("data-val");
+        if (mod === "lung") state.activeLungViewId = val;
+        else if (mod === "abd") state.activeAbdViewId = val;
+        else if (mod === "renal") state.activeRenalViewId = val;
+        render();
+        return;
+      }
+      const pQuiz = e.target.closest("[data-pocus-quiz]");
+      if (pQuiz) {
+        state.pocusQuizAnswers[pQuiz.getAttribute("data-pocus-quiz")] = Number(pQuiz.getAttribute("data-pocus-qopt"));
+        render();
+        return;
+      }
+      const eSub = e.target.closest("[data-efast-subtab]");
+      if (eSub) { state.efastSubtab = eSub.getAttribute("data-efast-subtab"); render(); return; }
+      const eWin = e.target.closest("[data-efast-win]");
+      if (eWin) { state.activeEfastId = eWin.getAttribute("data-efast-win"); render(); return; }
+      const eSim = e.target.closest("[data-efast-sim]");
+      if (eSim) {
+        const max = (window.KN_POCUS_MULTIORGAN?.EFAST_WINDOWS?.length || 5);
+        state.efastSimStep = Math.max(1, Math.min(max, state.efastSimStep + Number(eSim.getAttribute("data-efast-sim"))));
+        render();
         return;
       }
       const viewBtn = e.target.closest("[data-eep-view]");

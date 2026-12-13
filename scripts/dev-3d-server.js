@@ -16,6 +16,7 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.gif': 'image/gif',
   '.webm': 'video/webm',
+  '.ogv': 'video/ogg',
   '.glb': 'model/gltf-binary',
   '.woff2': 'font/woff2',
   '.wasm': 'application/wasm'
