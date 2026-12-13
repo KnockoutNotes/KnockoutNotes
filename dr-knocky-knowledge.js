@@ -448,6 +448,52 @@
   }
 
   /**
+   * Validate citations before display: ensures every citation corresponds to a
+   * retrieved source, verifies title & route, and never upgrades unreviewed status.
+   */
+  function validateCitations(citations, retrievedResults) {
+    const retrievedById = new Map((retrievedResults || []).map(r => [r.title, r]));
+    return (citations || []).filter(c => {
+      if (!c || !c.title) return false;
+      const match = retrievedById.get(c.title);
+      if (!match) return false;
+      return true;
+    }).map(c => ({
+      ...c,
+      evidenceStatus: normalizeEvidenceStatus(c.evidenceStatus),
+      route: c.route && validateRoute(c.route) ? c.route : null
+    }));
+  }
+
+  /**
+   * Format mandatory References & Further Reading Markdown block.
+   */
+  function formatReferencesSection(results) {
+    const out = ["", "### References & Further Reading"];
+    if (!results || !results.length) {
+      out.push("- No verified reference was retrieved for this statement.");
+      out.push("- *Source distinction:* No KnockoutNotes or external source matched this query.");
+      return out.join("\n");
+    }
+
+    out.push("**KnockoutNotes Retrieved Sources:**");
+    results.forEach((r, idx) => {
+      const linkPart = r.validRoute ? `[${r.title}](${r.route})` : r.title;
+      const meta = [
+        r.category,
+        `Status: \`${r.evidenceStatus}\``,
+        r.lastReviewed ? `Reviewed/Year: ${r.lastReviewed}` : ""
+      ].filter(Boolean).join(" · ");
+      const refDetail = r.reference ? ` — *Source:* ${r.reference}` : "";
+      out.push(`${idx + 1}. **${linkPart}** (${meta})${refDetail}`);
+    });
+    if (results.some(r => r.evidenceStatus === "Outdated")) {
+      out.push("- ⚠️ *Outdated/Superseded Notice:* One or more retrieved sources are marked `Outdated`. Verify against current guidelines.");
+    }
+    return out.join("\n");
+  }
+
+  /**
    * Local Knowledge Synthesis (Mock / Offline Mode)
    * Clearly labelled as local knowledge synthesis — never disguised as a live LLM.
    */
@@ -502,20 +548,23 @@
       lines.push("To enable full LLM reasoning and custom clinical Q&A, configure a free-tier or local Ollama provider in Worker secrets (see `docs/DR_KNOCKY_PROVIDER_SETUP.md`).");
     }
 
+    lines.push(formatReferencesSection(results));
     lines.push("");
     lines.push("---");
     lines.push("*Educational reference only. Dr. Knocky is not a licensed clinician and does not replace clinical judgement or institutional protocols.*");
 
+    const rawCitations = results.map(r => ({
+      title: r.title,
+      category: r.category,
+      evidenceStatus: r.evidenceStatus,
+      reference: r.reference || "KnockoutNotes Knowledge Base",
+      lastReviewed: r.lastReviewed || "",
+      route: r.validRoute ? r.route : null
+    }));
+
     return {
       content: lines.join("\n"),
-      citations: results.map(r => ({
-        title: r.title,
-        category: r.category,
-        evidenceStatus: r.evidenceStatus,
-        reference: r.reference || "KnockoutNotes Knowledge Base",
-        lastReviewed: r.lastReviewed || "",
-        route: r.validRoute ? r.route : null
-      }))
+      citations: validateCitations(rawCitations, results)
     };
   }
 
@@ -523,6 +572,8 @@
     retrieveKnowledge,
     extractPageContext,
     synthesizeLocalResponse,
+    validateCitations,
+    formatReferencesSection,
     runDeterministicCalculation,
     validateRoute,
     normalizeEvidenceStatus,
