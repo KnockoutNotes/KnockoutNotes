@@ -84,8 +84,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadCategories()
   ]);
 
-  // Handle Hash Routing
-  const initialHash = window.location.hash.replace('#', '') || 'dashboard';
+  // Handle Hash or Path Routing (/admin/dr-knocky -> dr-knocky)
+  const pathView = window.location.pathname === '/admin/dr-knocky' ? 'dr-knocky' : '';
+  const initialHash = window.location.hash.replace('#', '') || pathView || 'dashboard';
   switchView(initialHash);
 });
 
@@ -164,6 +165,7 @@ function switchView(viewName) {
     subscribers: 'Subscribers Directory',
     email: 'Email Broadcasts & Delivery',
     pricing: 'Chapter Pricing & Commerce',
+    'dr-knocky': 'Dr. Knocky AI Control Panel',
     settings: 'System Status & Audit Logs'
   };
   const pageTitle = document.getElementById('pageTitle');
@@ -181,6 +183,7 @@ function switchView(viewName) {
   if (viewName === 'subscribers') loadSubscribers();
   if (viewName === 'email') loadLogs();
   if (viewName === 'pricing') loadPricingData();
+  if (viewName === 'dr-knocky') loadDrKnockyAdmin();
   if (viewName === 'settings') loadSettingsAndAudit();
 }
 
@@ -2680,5 +2683,113 @@ function renderPyqAuditLogs() {
       <td>${escapeHtml(l.review_notes || '—')}</td>
     </tr>
   `).join('');
+}
+
+// ==========================================
+// DR. KNOCKY AI ADMIN CONTROL PANEL
+// ==========================================
+async function loadDrKnockyAdmin() {
+  try {
+    const res = await fetch('/api/admin/dr-knocky/overview', { credentials: 'include' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const p = data.provider || {};
+    const s = data.stats || {};
+
+    const statusEl = document.getElementById('dkAdmStatus');
+    if (statusEl) {
+      statusEl.textContent = p.available ? `LIVE (${p.providerName})` : 'MOCK / LOCAL';
+      statusEl.style.color = p.available ? '#10b981' : '#f59e0b';
+    }
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('dkAdmTotalReq', String(s.totalRequests || 0));
+    setTxt('dkAdmLatency', `${s.avgLatencyMs || 0} ms`);
+    setTxt('dkAdmRetrieval', String(s.retrievalHits || 0));
+    setTxt('dkAdmErrors', String(s.errorRequests || 0));
+
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+    setVal('dkAdmProviderType', p.requestedType || 'auto');
+    setVal('dkAdmModelId', p.modelId || '');
+    setVal('dkAdmEndpoint', p.endpoint && !p.endpoint.startsWith('internal://') ? p.endpoint : '');
+    setVal('dkAdmPubLimit', p.publicLimitPerMin || 6);
+    setVal('dkAdmUserLimit', p.userLimitPerMin || 20);
+    setVal('dkAdmMaxTokens', p.maxResponseTokens || 1500);
+
+    const fbBody = document.getElementById('dkAdmFeedbackBody');
+    if (fbBody) {
+      const rows = data.recentFeedback || [];
+      fbBody.innerHTML = rows.length
+        ? rows.map(r => `
+            <tr>
+              <td>${escapeHtml(formatDate(r.created_at))}</td>
+              <td><code>${escapeHtml(r.mode || 'tutor')}</code></td>
+              <td>${escapeHtml(r.rating)}</td>
+              <td>${escapeHtml(r.comment || '—')}</td>
+              <td><strong>${escapeHtml(r.status)}</strong></td>
+              <td>
+                ${r.status === 'open'
+                  ? `<button class="btn-secondary" data-dk-fb-resolve="${r.id}">Mark Reviewed</button>`
+                  : '✓'}
+              </td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="6" class="adm-empty-state">No feedback submitted yet.</td></tr>';
+    }
+  } catch (err) {
+    console.warn('Failed to load Dr. Knocky admin overview:', err);
+  }
+
+  const saveBtn = document.getElementById('dkAdmSaveBtn');
+  if (saveBtn && !saveBtn.dataset.bound) {
+    saveBtn.dataset.bound = '1';
+    saveBtn.addEventListener('click', async () => {
+      const payload = {
+        providerType: document.getElementById('dkAdmProviderType')?.value || 'auto',
+        modelId: document.getElementById('dkAdmModelId')?.value || '',
+        endpoint: document.getElementById('dkAdmEndpoint')?.value || '',
+        publicLimitPerMin: parseInt(document.getElementById('dkAdmPubLimit')?.value, 10) || 6,
+        userLimitPerMin: parseInt(document.getElementById('dkAdmUserLimit')?.value, 10) || 20,
+        maxResponseTokens: parseInt(document.getElementById('dkAdmMaxTokens')?.value, 10) || 1500,
+        streamingEnabled: true
+      };
+      const r = await fetch('/api/admin/dr-knocky/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+      });
+      const msg = document.getElementById('dkAdmSaveMsg');
+      if (msg) {
+        msg.textContent = r.ok ? 'Settings saved.' : 'Failed to save settings.';
+        msg.style.color = r.ok ? '#10b981' : '#ef4444';
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; }, 2500);
+      }
+      loadDrKnockyAdmin();
+    });
+  }
+
+  const refreshBtn = document.getElementById('dkAdmRefreshBtn');
+  if (refreshBtn && !refreshBtn.dataset.bound) {
+    refreshBtn.dataset.bound = '1';
+    refreshBtn.addEventListener('click', loadDrKnockyAdmin);
+  }
+
+  const fbBody = document.getElementById('dkAdmFeedbackBody');
+  if (fbBody && !fbBody.dataset.bound) {
+    fbBody.dataset.bound = '1';
+    fbBody.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-dk-fb-resolve]');
+      if (!btn) return;
+      const id = btn.dataset.dkFbResolve;
+      await fetch(`/api/admin/dr-knocky/feedback/${encodeURIComponent(id)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ status: 'reviewed' })
+      });
+      loadDrKnockyAdmin();
+    });
+  }
 }
 

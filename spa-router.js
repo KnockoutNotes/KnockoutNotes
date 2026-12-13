@@ -513,6 +513,7 @@
 
   // Prefetch on hover / touchstart for 0ms perception
   document.addEventListener("pointerenter", function (e) {
+    if (!e.target || typeof e.target.closest !== "function") return;
     var anchor = e.target.closest("a");
     if (!anchor) return;
     var href = anchor.getAttribute("href");

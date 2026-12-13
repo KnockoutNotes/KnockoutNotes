@@ -82,6 +82,10 @@
         </button>
 
         <div class="adm-nav-group-title">System</div>
+        <button class="adm-nav-item" data-view="dr-knocky">
+          <svg class="adm-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+          Dr. Knocky AI
+        </button>
         <button class="adm-nav-item" data-view="settings">
           <svg class="adm-nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
           Settings &amp; Audit
@@ -1079,6 +1083,84 @@
                 </thead>
                 <tbody id="auditTableBody">
                   <tr><td colspan="6" class="adm-empty-state">Loading audit logs...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW: DR. KNOCKY AI CONTROL PANEL
+             ========================================== -->
+        <section id="view-dr-knocky" class="adm-view">
+          <div class="adm-stats-grid" id="dkAdminStatsGrid">
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">Provider Status</span></div><div class="adm-stat-value" id="dkAdmStatus">—</div></div>
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">Total Requests</span></div><div class="adm-stat-value" id="dkAdmTotalReq">0</div></div>
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">Avg Latency</span></div><div class="adm-stat-value" id="dkAdmLatency">0 ms</div></div>
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">Retrieval Hits</span></div><div class="adm-stat-value" id="dkAdmRetrieval">0</div></div>
+            <div class="adm-stat-card"><div class="adm-stat-header"><span class="adm-stat-title">Errors</span></div><div class="adm-stat-value" id="dkAdmErrors" style="color:#ef4444;">0</div></div>
+          </div>
+
+          <div class="adm-card" style="margin-bottom:18px;">
+            <div class="adm-card-header">
+              <span class="adm-card-title">Provider &amp; Rate-Limit Configuration (Secrets stored in Worker env only)</span>
+            </div>
+            <form id="dkAdminSettingsForm" onsubmit="event.preventDefault();" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:12px 0;">
+              <div class="form-group">
+                <label class="form-label" for="dkAdmProviderType">Provider Mode</label>
+                <select id="dkAdmProviderType" class="form-input">
+                  <option value="auto">Auto (Env Secret -> Ollama -> Mock)</option>
+                  <option value="mock">Mock / Local Knowledge Only</option>
+                  <option value="ollama">Local Ollama</option>
+                  <option value="openai-compatible">OpenAI-Compatible Hosted API</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dkAdmModelId">Model Identifier</label>
+                <input type="text" id="dkAdmModelId" class="form-input" placeholder="e.g. llama-3.3-70b-versatile / gpt-4o-mini">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dkAdmEndpoint">Endpoint URL (non-secret)</label>
+                <input type="text" id="dkAdmEndpoint" class="form-input" placeholder="https://api.groq.com/openai/v1/chat/completions">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dkAdmPubLimit">Public Limit (req/min)</label>
+                <input type="number" id="dkAdmPubLimit" class="form-input" min="1" max="60" value="6">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dkAdmUserLimit">Registered User Limit (req/min)</label>
+                <input type="number" id="dkAdmUserLimit" class="form-input" min="1" max="120" value="20">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dkAdmMaxTokens">Max Response Tokens</label>
+                <input type="number" id="dkAdmMaxTokens" class="form-input" min="256" max="4096" value="1500">
+              </div>
+              <div class="form-group" style="display:flex;align-items:flex-end;">
+                <button type="button" id="dkAdmSaveBtn" class="btn-primary">Save AI Settings</button>
+              </div>
+            </form>
+            <div id="dkAdmSaveMsg" style="font-size:12px;color:#10b981;display:none;">Settings saved.</div>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-header">
+              <span class="adm-card-title">User &amp; Medical Safety Feedback</span>
+              <button type="button" id="dkAdmRefreshBtn" class="btn-secondary">Refresh</button>
+            </div>
+            <div class="table-wrapper">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Mode</th>
+                    <th>Rating</th>
+                    <th>Comment</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dkAdmFeedbackBody">
+                  <tr><td colspan="6" class="adm-empty-state">Loading feedback...</td></tr>
                 </tbody>
               </table>
             </div>

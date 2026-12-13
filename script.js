@@ -1522,6 +1522,25 @@
     }
 
     window.KnockoutNotesData = { loadData, newest };
+
+    // Bootstrap Dr. Knocky AI Companion across all public KnockoutNotes pages
+    if (!document.getElementById("dkWorkspaceApp") && !document.querySelector('link[href*="dr-knocky.css"]')) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "/dr-knocky.css";
+      document.head.appendChild(link);
+
+      const loadScript = (src) => new Promise((resolve) => {
+        if (document.querySelector(`script[src*="${src}"]`)) return resolve();
+        const s = document.createElement("script");
+        s.src = "/" + src;
+        s.defer = true;
+        s.onload = resolve;
+        s.onerror = resolve;
+        document.body.appendChild(s);
+      });
+      loadScript("dr-knocky-knowledge.js").then(() => loadScript("dr-knocky.js"));
+    }
   }
 
   if (document.readyState === "loading") {

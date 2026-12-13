@@ -105,6 +105,16 @@ import {
   isServerAdmin,
   PRIMARY_ADMIN_EMAIL
 } from './payments.js';
+import {
+  handleDrKnockyStatus,
+  handleDrKnockyChat,
+  handleDrKnockyConversations,
+  handleDrKnockySaved,
+  handleDrKnockyFeedback,
+  handleAdminDrKnockyOverview,
+  handleAdminDrKnockySettings,
+  handleAdminDrKnockyFeedbackAction
+} from './dr-knocky.js';
 
 
 // Standard CORS headers fallback
@@ -307,7 +317,7 @@ export default {
       return redirectResponse('/admin/');
     }
 
-    // Admin dashboard and sub-routes (/admin/, /admin/content, etc.)
+    // Admin dashboard and sub-routes (/admin/, /admin/content, /admin/dr-knocky, etc.)
     // Note: static files with extensions (.css, .js, .png, etc.) pass through directly to ASSETS below
     if (pathname === '/admin/' || (pathname.startsWith('/admin/') && !pathname.includes('.'))) {
       const hasAdmin = await isServerAdmin(null, env, request);
@@ -317,6 +327,17 @@ export default {
       if (env.ASSETS) {
         const adminReq = new Request(new URL('/admin/', request.url), request);
         return env.ASSETS.fetch(adminReq);
+      }
+    }
+
+    // Dedicated Dr. Knocky AI Workspace route (/dr-knocky)
+    if (pathname === '/dr-knocky' || pathname === '/dr-knocky/') {
+      if (env.ASSETS) {
+        const dkReq = new Request(new URL('/dr-knocky', request.url), request);
+        const dkRes = await env.ASSETS.fetch(dkReq);
+        const h = new Headers(dkRes.headers);
+        applySecurityHeaders(h, request, true);
+        return new Response(dkRes.body, { status: dkRes.status, headers: h });
       }
     }
 
@@ -968,6 +989,45 @@ export default {
       if (pathname === '/api/user/disputes' && request.method === 'GET') {
         return handleGetUserDisputes(request, env, userAuth);
       }
+    }
+
+    // ==========================================
+    // DR. KNOCKY AI MEDICAL COMPANION API
+    // ==========================================
+    if (pathname.startsWith('/api/dr-knocky/')) {
+      const sessionId = extractUserSessionId(request);
+      const userAuth = (sessionId && env.DB) ? await validateUserSession(env.DB, sessionId) : null;
+      const isAdmin = await isServerAdmin(userAuth, env, request);
+
+      let resObj = null;
+      if (pathname === '/api/dr-knocky/status' && request.method === 'GET') {
+        resObj = await handleDrKnockyStatus(request, env, userAuth, isAdmin);
+      } else if (pathname === '/api/dr-knocky/chat' && request.method === 'POST') {
+        resObj = await handleDrKnockyChat(request, env, userAuth, isAdmin);
+      } else if (pathname === '/api/dr-knocky/conversations') {
+        resObj = await handleDrKnockyConversations(request, env, userAuth, null);
+      } else if (pathname.startsWith('/api/dr-knocky/conversations/')) {
+        const convId = decodeURIComponent(pathname.replace('/api/dr-knocky/conversations/', ''));
+        resObj = await handleDrKnockyConversations(request, env, userAuth, convId);
+      } else if (pathname === '/api/dr-knocky/saved') {
+        resObj = await handleDrKnockySaved(request, env, userAuth, null);
+      } else if (pathname.startsWith('/api/dr-knocky/saved/')) {
+        const savedId = decodeURIComponent(pathname.replace('/api/dr-knocky/saved/', ''));
+        resObj = await handleDrKnockySaved(request, env, userAuth, savedId);
+      } else if (pathname === '/api/dr-knocky/feedback' && request.method === 'POST') {
+        resObj = await handleDrKnockyFeedback(request, env, userAuth);
+      } else {
+        return jsonResponse({ error: 'Dr. Knocky endpoint not found.' }, 404, {}, request, env);
+      }
+
+      if (resObj && resObj.rawResponse) {
+        const h = new Headers(resObj.rawResponse.headers);
+        const cors = getCorsHeaders(request, env);
+        Object.entries(cors).forEach(([k, v]) => h.set(k, v));
+        applySecurityHeaders(h, request, false);
+        return new Response(resObj.rawResponse.body, { status: resObj.rawResponse.status, headers: h });
+      }
+      return jsonResponse(resObj.body, resObj.status || 200, resObj.headers || {}, request, env);
     }
 
     // ==========================================
@@ -1942,6 +2002,22 @@ export default {
         } catch (err) {
           return jsonResponse({ error: err.message }, 400);
         }
+      }
+
+      if (pathname === '/api/admin/dr-knocky/overview' && request.method === 'GET') {
+        const out = await handleAdminDrKnockyOverview(request, env);
+        return jsonResponse(out.body, out.status, out.headers || {}, request, env);
+      }
+
+      if (pathname === '/api/admin/dr-knocky/settings' && request.method === 'POST') {
+        const out = await handleAdminDrKnockySettings(request, env);
+        return jsonResponse(out.body, out.status, out.headers || {}, request, env);
+      }
+
+      if (pathname.startsWith('/api/admin/dr-knocky/feedback/') && request.method === 'POST') {
+        const fbId = parseInt(pathname.replace('/api/admin/dr-knocky/feedback/', ''), 10);
+        const out = await handleAdminDrKnockyFeedbackAction(request, env, fbId);
+        return jsonResponse(out.body, out.status, out.headers || {}, request, env);
       }
 
       if (pathname === '/api/admin/settings/status' && request.method === 'GET') {

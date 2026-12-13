@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. Knocky — AI Medical Learning &amp; Clinical Reference Companion | KnockoutNotes</title>
+  <meta name="description" content="Dr. Knocky: Your Knowledge. Your Cases. Your Clinical Companion. Source-grounded AI medical learning workspace for anaesthesiology and critical care.">
+  <link rel="icon" type="image/png" href="/knockoutnotes_icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/page-common.css">
+  <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/dr-knocky.css">
+  <style>
+    .dk-page-header {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      border-bottom: 1px solid rgba(148,163,184,0.18);
+      background: var(--bg-primary,#0a0e17);
+    }
+    .dk-page-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      min-width: 0;
+    }
+    @media (max-width: 600px) {
+      .dk-page-header { height: 56px; padding: 0 10px; }
+      .dk-page-nav a { display: none; }
+    }
+  </style>
+</head>
+<body class="dark mode-lite" data-content-page="dr-knocky">
+  <header class="dk-page-header">
+    <a href="/index.html" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font-weight:700;flex-shrink:0;">
+      <img src="/knockoutnotes_icon-72.png" alt="KnockoutNotes" width="30" height="30">
+      <span>Knockout<span style="color:#38bdf8;">Notes</span></span>
+    </a>
+    <nav class="dk-page-nav" aria-label="Dr. Knocky Navigation">
+      <a href="/study.html" style="color:inherit;text-decoration:none;">Study</a>
+      <a href="/critical-care.html" style="color:inherit;text-decoration:none;">Critical Care</a>
+      <a href="/calculators.html" style="color:inherit;text-decoration:none;">Calculators</a>
+      <a href="/echo-expert-pro.html" style="color:inherit;text-decoration:none;">Echo Pro</a>
+      <button type="button" id="themeBtn" class="dk-icon-btn" aria-label="Toggle theme">☀</button>
+    </nav>
+  </header>
+
+  <main id="dkWorkspaceApp"></main>
+
+  <script src="/kn-content-registry.js" defer></script>
+  <script src="/study-data.js" defer></script>
+  <script src="/echo-expert-pro-data.js" defer></script>
+  <script src="/guidelines-engine.js" defer></script>
+  <script src="/advanced-calc-engine.js" defer></script>
+  <script src="/workspace-engine.js" defer></script>
+  <script src="/script.js" defer></script>
+  <script src="/dr-knocky-knowledge.js" defer></script>
+  <script src="/dr-knocky.js" defer></script>
+</body>
+</html>
