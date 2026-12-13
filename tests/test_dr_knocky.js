@@ -158,11 +158,29 @@ await test('Knowledge engine indexes KN_STUDY, Echo, Guidelines, Calculators & v
   const oldRes = eng.retrieveKnowledge('Old Sepsis 2012');
   assert.equal(oldRes.hasOutdated, true);
 
-  // Empty retrieval handling
+  // Empty retrieval handling & mandatory References & Further Reading
   const emptyRes = eng.retrieveKnowledge('zzzzqqqqnonexistent999');
   assert.equal(emptyRes.results.length, 0);
   const synth = eng.synthesizeLocalResponse({ query: 'zzzzqqqqnonexistent999', retrieval: emptyRes });
   assert.ok(synth.content.includes('I could not locate a verified KnockoutNotes source'));
+  assert.ok(synth.content.includes('### References & Further Reading'));
+  assert.ok(synth.content.includes('No verified reference was retrieved for this statement.'));
+
+  // Non-empty retrieval includes References & Further Reading after answer
+  const mechRes = eng.retrieveKnowledge('Mechanical Power');
+  const mechSynth = eng.synthesizeLocalResponse({ query: 'Mechanical Power', retrieval: mechRes });
+  assert.ok(mechSynth.content.includes('### References & Further Reading'));
+
+  // Citation validator blocks unretrieved/fabricated citations
+  const validated = eng.validateCitations(
+    [
+      { title: 'Mechanical Power & ARDS Ventilation', category: 'cc_respiratory', evidenceStatus: 'Unreviewed', route: 'study.html?item=ards-ventilation' },
+      { title: 'Fabricated Fake Journal 2026', category: 'Fake', evidenceStatus: 'Verified', route: 'fake.html' }
+    ],
+    mechRes.results
+  );
+  assert.equal(validated.length, 1);
+  assert.equal(validated[0].evidenceStatus, 'Unreviewed');
 
   // Route validation blocks fake routes
   assert.equal(eng.validateRoute('study.html?item=norepinephrine'), true);
