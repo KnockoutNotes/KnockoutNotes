@@ -563,6 +563,13 @@
 
     if (cleanTopic.length >= 3 && titleNorm.includes(cleanTopic)) score += 75;
     if (cleanTopic.length >= 3 && doc.searchBlob.includes(cleanTopic)) score += 45;
+    for (let i = 0; i < baseTokens.length - 1; i++) {
+      const bigram = `${baseTokens[i]} ${baseTokens[i + 1]}`;
+      if (bigram.length >= 6) {
+        if (titleNorm.includes(bigram)) score += 30;
+        else if (doc.searchBlob.includes(bigram)) score += 20;
+      }
+    }
 
     let directTokenHits = 0;
     for (const tok of baseTokens) {
@@ -741,14 +748,18 @@
     }));
   }
 
-  function extractSectionBullets(sections, headingRegex, maxBullets = 3) {
+  function extractSectionBullets(sections, headingRegex, maxBullets = 3, matchBody = false) {
     if (!Array.isArray(sections)) return [];
     const bullets = [];
     for (const s of sections) {
       const h = String(s.h || s.title || "");
-      if (headingRegex && !headingRegex.test(h)) continue;
-      const rawLines = stripHtml(s.b || s.body || "").split(/[•\n]|(?<=[.!?])\s+/).map(x => x.trim()).filter(x => x.length > 15);
-      for (const rawLine of rawLines) {
+      const bText = stripHtml(s.b || s.body || "");
+      if (headingRegex && !headingRegex.test(h) && !(matchBody && headingRegex.test(bText))) continue;
+      const rawLines = bText.split(/[•\n]|(?<=[.!?])\s+/).map(x => x.trim()).filter(x => x.length > 15);
+      const preferred = (matchBody && headingRegex && !headingRegex.test(h))
+        ? rawLines.filter(l => headingRegex.test(l))
+        : rawLines;
+      for (const rawLine of (preferred.length ? preferred : rawLines)) {
         const line = rawLine.replace(/^[-•–]\s*/, "").trim();
         if (line.length > 15) bullets.push(line.slice(0, 175) + (line.length > 175 ? "…" : ""));
         if (bullets.length >= maxBullets) return bullets;
@@ -914,13 +925,24 @@
         const bullets = primary.sections ? extractSectionBullets(primary.sections, null, 4) : [primary.snippet.slice(0, 280)];
         bullets.forEach(b => lines.push(`- ${b}`));
       } else {
-        const sentences = stripHtml(primary.snippet).split(/(?<=[.!?])\s+/).filter(Boolean);
-        lines.push(sentences.slice(0, detail === "detailed" ? 5 : 3).join(" ").slice(0, detail === "detailed" ? 700 : 380));
-        if (primary.sections && primary.sections.length > 1) {
-          const extra = extractSectionBullets(primary.sections.slice(1), null, detail === "detailed" ? 5 : 3);
-          if (extra.length) {
-            lines.push("");
-            extra.forEach(b => lines.push(`- ${b}`));
+        const topicRx = classification.topicTokens.length
+          ? new RegExp(classification.topicTokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "i")
+          : null;
+        const topicBullets = (primary.sections && topicRx)
+          ? extractSectionBullets(primary.sections, topicRx, detail === "detailed" ? 5 : 3, true)
+          : [];
+        if (topicBullets.length) {
+          lines.push(`**${primary.shortTitle}**`);
+          topicBullets.forEach(b => lines.push(`- ${b}`));
+        } else {
+          const sentences = stripHtml(primary.snippet).split(/(?<=[.!?])\s+/).filter(Boolean);
+          lines.push(sentences.slice(0, detail === "detailed" ? 5 : 3).join(" ").slice(0, detail === "detailed" ? 700 : 380));
+          if (primary.sections && primary.sections.length > 1) {
+            const extra = extractSectionBullets(primary.sections.slice(1), null, detail === "detailed" ? 5 : 3);
+            if (extra.length) {
+              lines.push("");
+              extra.forEach(b => lines.push(`- ${b}`));
+            }
           }
         }
       }
