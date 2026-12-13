@@ -2698,7 +2698,9 @@ async function loadDrKnockyAdmin() {
 
     const statusEl = document.getElementById('dkAdmStatus');
     if (statusEl) {
-      statusEl.textContent = p.available ? `LIVE (${p.providerName})` : 'MOCK / LOCAL';
+      statusEl.textContent = p.available
+        ? (p.isGemini ? `GEMINI CONNECTED (${p.modelId || 'gemini-3.8-flash'})` : `LIVE (${p.providerName})`)
+        : 'LOCAL KNOWLEDGE MODE';
       statusEl.style.color = p.available ? '#10b981' : '#f59e0b';
     }
     const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -2714,6 +2716,10 @@ async function loadDrKnockyAdmin() {
     setVal('dkAdmPubLimit', p.publicLimitPerMin || 6);
     setVal('dkAdmUserLimit', p.userLimitPerMin || 20);
     setVal('dkAdmMaxTokens', p.maxResponseTokens || 1500);
+    const gemChk = document.getElementById('dkAdmGeminiEnabled');
+    if (gemChk) gemChk.checked = p.geminiEnabled !== false;
+    const fbChk = document.getElementById('dkAdmFallbackEnabled');
+    if (fbChk) fbChk.checked = p.localFallbackEnabled !== false;
 
     const fbBody = document.getElementById('dkAdmFeedbackBody');
     if (fbBody) {
@@ -2750,7 +2756,11 @@ async function loadDrKnockyAdmin() {
         publicLimitPerMin: parseInt(document.getElementById('dkAdmPubLimit')?.value, 10) || 6,
         userLimitPerMin: parseInt(document.getElementById('dkAdmUserLimit')?.value, 10) || 20,
         maxResponseTokens: parseInt(document.getElementById('dkAdmMaxTokens')?.value, 10) || 1500,
-        streamingEnabled: true
+        streamingEnabled: true,
+        features: {
+          gemini_enabled: document.getElementById('dkAdmGeminiEnabled')?.checked !== false,
+          local_fallback_enabled: document.getElementById('dkAdmFallbackEnabled')?.checked !== false
+        }
       };
       const r = await fetch('/api/admin/dr-knocky/settings', {
         method: 'POST',

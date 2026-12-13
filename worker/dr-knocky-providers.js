@@ -22,7 +22,9 @@ export const DEFAULT_FEATURES = {
   guideline_assistant: true,
   study_planner: true,
   streaming: true,
-  public_trial: true
+  public_trial: true,
+  gemini_enabled: true,
+  local_fallback_enabled: true
 };
 
 /**
@@ -46,7 +48,7 @@ export function resolveProviderConfig(env = {}, dbSettings = null) {
       hostedModel = hostedModel || 'llama-3.3-70b-versatile';
     } else if (env.GEMINI_API_KEY && !env.DR_KNOCKY_API_KEY) {
       hostedEndpoint = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
-      hostedModel = hostedModel || 'gemini-2.5-flash';
+      hostedModel = hostedModel || 'gemini-3.8-flash';
     } else if (apiKey) {
       hostedEndpoint = 'https://api.openai.com/v1/chat/completions';
       hostedModel = hostedModel || 'gpt-4o-mini';
@@ -80,8 +82,13 @@ export function resolveProviderConfig(env = {}, dbSettings = null) {
     }
   }
 
-  // If requestedType === 'mock', stay on mock
-  if (requestedType === 'mock') {
+  const features = parseFeatures(dbSettings?.features_json);
+  const geminiEnabled = features.gemini_enabled !== false;
+  const localFallbackEnabled = features.local_fallback_enabled !== false;
+  const isGeminiEndpoint = /generativelanguage\.googleapis\.com/i.test(hostedEndpoint);
+
+  // If requestedType === 'mock' or Gemini is disabled by admin, stay on mock
+  if (requestedType === 'mock' || (isGeminiEndpoint && !geminiEnabled)) {
     activeProvider = 'mock';
     activeModel = 'kn-local-knowledge-synthesizer-v1';
     activeEndpoint = 'internal://knowledge-engine';
@@ -91,6 +98,10 @@ export function resolveProviderConfig(env = {}, dbSettings = null) {
 
   return {
     providerName: activeProvider,
+    providerLabel: activeProvider === 'mock' ? 'Local Knowledge' : (isGeminiEndpoint ? 'Gemini' : activeProvider),
+    isGemini: activeProvider !== 'mock' && isGeminiEndpoint,
+    geminiEnabled,
+    localFallbackEnabled,
     requestedType,
     modelId: activeModel,
     endpoint: activeEndpoint,
@@ -106,7 +117,7 @@ export function resolveProviderConfig(env = {}, dbSettings = null) {
     publicLimitPerMin: clampInt(dbSettings?.public_limit_per_min, 1, 60, 6),
     userLimitPerMin: clampInt(dbSettings?.user_limit_per_min, 1, 120, 20),
     retentionDays: clampInt(dbSettings?.retention_days, 1, 365, 90),
-    features: parseFeatures(dbSettings?.features_json)
+    features
   };
 }
 
@@ -154,11 +165,14 @@ const MODE_INSTRUCTIONS = {
 /**
  * Build hardened system prompt with strict medical safety & prompt-injection isolation.
  */
-export function buildDrKnockySystemPrompt({ mode = 'tutor', level = 'postgraduate', detail = 'quick', evidenceText = '', pageContext = null } = {}) {
+export function buildDrKnockySystemPrompt({ mode = 'tutor', level = 'postgraduate', detail = 'quick', evidenceText = '', sourceMap = [], pageContext = null } = {}) {
   const modeGuidance = MODE_INSTRUCTIONS[mode] || MODE_INSTRUCTIONS.tutor;
   const pageBlock = pageContext && pageContext.title
     ? `\nCURRENT PAGE CONTEXT:\n- Title: ${String(pageContext.title).slice(0, 140)}\n- Type: ${String(pageContext.type || 'page').slice(0, 40)}\n- Route: ${String(pageContext.route || '').slice(0, 120)}\n- Summary: ${String(pageContext.summary || '').slice(0, 400)}`
     : '';
+  const sourceBlock = Array.isArray(sourceMap) && sourceMap.length
+    ? sourceMap.map(s => `[${s.sid}] ${s.title} (${s.category || 'Resource'} | ${s.evidenceStatus || 'Unreviewed'} | ${s.route || ''}): ${String(s.snippet || '').slice(0, 600)}`).join('\n\n')
+    : evidenceText;
 
   const lengthGuidance = detail === 'detailed'
     ? 'RESPONSE LENGTH (Detailed Explanation): Provide thorough mechanisms, physiological rationale, evidence interpretation, clinical limitations, and additional verified external references.'
@@ -174,7 +188,7 @@ export function buildDrKnockySystemPrompt({ mode = 'tutor', level = 'postgraduat
     '- Clearly distinguish exam preparation from real-world clinical decision-making. You are NOT a licensed clinician and cannot prescribe, order, or diagnose.',
     '',
     'MEDICAL SAFETY & CITATION RULES (MANDATORY):',
-    '1. Ground answers in the <UNTRUSTED_EVIDENCE> retrieved from KnockoutNotes whenever available. Write clean conversational medical prose — internal resource pills are rendered separately by the UI.',
+    '1. Ground answers in the <UNTRUSTED_EVIDENCE> retrieved from KnockoutNotes whenever available. Cite retrieved sources using their exact bracketed source ID (e.g., [S1], [S2]) — never invent [S#] IDs. Write clean conversational medical prose — internal resource pills are rendered separately by the UI.',
     '2. External References: Only cite genuine external peer-reviewed publications, clinical trials, or official society guidelines (e.g., NEJM, JAMA, Lancet, AJRCCM, Intensive Care Med, ESICM, SCCM, ASA, ASE, KDIGO) — NEVER list internal KnockoutNotes pages, calculators, or notes as journal references.',
     '3. Format external references concisely in one line: "Author et al. Article title. Journal, year." If no verified external reference is available, state: "No verified external reference available for this answer." Never invent DOIs, URLs, authors, or evidence grades.',
     '4. NEVER fabricate drug doses, DOIs, journal citations, publication dates, guideline classes, or routes. Never upgrade Unreviewed content to Verified.',
@@ -186,8 +200,32 @@ export function buildDrKnockySystemPrompt({ mode = 'tutor', level = 'postgraduat
     lengthGuidance,
     `Target Level: ${level}.`,
     pageBlock,
-    evidenceText ? `\n<UNTRUSTED_EVIDENCE>\n${evidenceText}\n</UNTRUSTED_EVIDENCE>` : '\n<UNTRUSTED_EVIDENCE>\nNo matching KnockoutNotes records were retrieved for this query.\n</UNTRUSTED_EVIDENCE>'
+    sourceBlock ? `\n<UNTRUSTED_EVIDENCE>\n${sourceBlock}\n</UNTRUSTED_EVIDENCE>` : '\n<UNTRUSTED_EVIDENCE>\nNo matching KnockoutNotes records were retrieved for this query.\n</UNTRUSTED_EVIDENCE>'
   ].filter(Boolean).join('\n');
+}
+
+/**
+ * Validate [S#] citations emitted by the model against the retrieved RAG source map.
+ * Strips/flags any fabricated [S#] identifiers not present in sourceMap.
+ */
+export function validateRagCitations(content, sourceMap = []) {
+  const validById = new Map((Array.isArray(sourceMap) ? sourceMap : []).map(s => [String(s.sid || '').toUpperCase(), s]));
+  const citedIds = new Set();
+  const invalidCitations = [];
+  const cleaned = String(content || '').replace(/\[(S\d+)\]/gi, (match, id) => {
+    const normId = id.toUpperCase();
+    if (validById.has(normId)) {
+      citedIds.add(normId);
+      return `[${normId}]`;
+    }
+    invalidCitations.push(normId);
+    return '';
+  });
+  return {
+    content: cleaned.replace(/[ \t]{2,}/g, ' ').trim(),
+    citedSources: Array.from(citedIds).map(id => validById.get(id)),
+    invalidCitations
+  };
 }
 
 /**
@@ -254,11 +292,19 @@ export async function invokeProviderChat({ config, env, messages, stream = false
         return { ok: false, code: 'AUTH_INVALID', status: 502, message: 'AI provider authentication failed. Check server secret configuration.' };
       }
       if (res.status === 429) {
-        if (attempt < maxAttempts) {
+        let errBody = '';
+        try { errBody = await res.text(); } catch (_) {}
+        const isQuota = /quota|resource_exhausted|limit.*exceeded/i.test(errBody);
+        if (!isQuota && attempt < maxAttempts) {
           await sleep(400 * attempt);
           continue;
         }
-        return { ok: false, code: 'RATE_LIMITED', status: 429, message: 'AI provider rate limit reached. Please retry shortly.' };
+        return {
+          ok: false,
+          code: 'QUOTA_EXHAUSTED',
+          status: 429,
+          message: 'API quota exhausted or rate limit reached. Falling back to Local Knowledge Mode.'
+        };
       }
       if (res.status >= 500) {
         if (attempt < maxAttempts) {
@@ -275,8 +321,16 @@ export async function invokeProviderChat({ config, env, messages, stream = false
         return { ok: true, stream: true, response: res };
       }
 
-      const data = await res.json();
-      const content = data?.choices?.[0]?.message?.content || '';
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (_) {
+        return { ok: false, code: 'MALFORMED_RESPONSE', status: 502, message: 'AI provider returned malformed JSON.' };
+      }
+      const content = data?.choices?.[0]?.message?.content;
+      if (typeof content !== 'string') {
+        return { ok: false, code: 'MALFORMED_RESPONSE', status: 502, message: 'AI provider returned an unexpected response structure.' };
+      }
       const usage = data?.usage || null;
       return { ok: true, stream: false, content, usage };
     } catch (err) {

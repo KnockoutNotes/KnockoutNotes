@@ -1135,6 +1135,14 @@
                 <label class="form-label" for="dkAdmMaxTokens">Max Response Tokens</label>
                 <input type="number" id="dkAdmMaxTokens" class="form-input" min="256" max="4096" value="1500">
               </div>
+              <div class="form-group" style="display:flex;flex-direction:column;justify-content:center;gap:6px;">
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+                  <input type="checkbox" id="dkAdmGeminiEnabled" checked> Enable Gemini AI
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+                  <input type="checkbox" id="dkAdmFallbackEnabled" checked> Enable Local Knowledge Fallback
+                </label>
+              </div>
               <div class="form-group" style="display:flex;align-items:flex-end;gap:8px;">
                 <button type="button" id="dkAdmSaveBtn" class="btn-primary">Save AI Settings</button>
                 <button type="button" id="dkAdmTestBtn" class="btn-secondary">Test Connection</button>

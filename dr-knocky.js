@@ -423,7 +423,8 @@
       } else {
         const data = await res.json();
         if (!res.ok) {
-          if (knowledge) {
+          state.lastErrorState = (data.code === "QUOTA_EXHAUSTED" || res.status === 429) ? "quota_exhausted" : "unavailable";
+          if (knowledge && state.status.localFallbackEnabled !== false) {
             const fallbackSynth = knowledge.synthesizeLocalResponse({
               query: effectiveQuery,
               mode: state.currentMode,
@@ -441,6 +442,7 @@
             assistantMsg.content = `**Notice (${esc(data.code || res.status)}):** ${esc(data.error || "Unable to complete request.")}`;
           }
         } else if (data.isMock) {
+          state.lastErrorState = null;
           assistantMsg.isMock = true;
           assistantMsg.requestId = data.requestId;
           if (knowledge) {
@@ -461,9 +463,15 @@
             assistantMsg.content = data.notice || "Local Knowledge Mode active.";
           }
         } else {
+          state.lastErrorState = null;
           assistantMsg.isMock = false;
           assistantMsg.requestId = data.requestId;
           assistantMsg.content = data.content || "";
+          if (knowledge && retrieval && Array.isArray(retrieval.results)) {
+            assistantMsg.internalResources = knowledge.validateInternalResources(retrieval.results).slice(0, 5);
+            assistantMsg.externalReferences = knowledge.extractExternalReferences(effectiveQuery, retrieval.results);
+            assistantMsg.citations = assistantMsg.internalResources;
+          }
         }
       }
     } catch (err) {
@@ -597,15 +605,19 @@
     const { noticeEl } = getContainers();
 
     const isLive = Boolean(state.status.online && !state.status.isMock);
+    const isOffline = state.status.mode === "offline" || (typeof navigator !== "undefined" && navigator.onLine === false);
     if (dot) {
       dot.classList.remove("online", "offline");
-      if (state.status.mode === "offline") dot.classList.add("offline");
-      else if (isLive) dot.classList.add("online");
+      if (isOffline) dot.classList.add("offline");
+      else if (isLive && !state.lastErrorState) dot.classList.add("online");
     }
     if (label) {
-      label.textContent = isLive
-        ? `Live AI (${state.status.modelId || state.status.providerName})`
-        : (state.status.mode === "offline" ? "Offline (Local Index)" : "Local Knowledge Mode");
+      if (isOffline) label.textContent = "Offline Mode";
+      else if (state.lastErrorState === "quota_exhausted") label.textContent = "API Quota Exhausted";
+      else if (state.lastErrorState === "unavailable") label.textContent = "AI Temporarily Unavailable";
+      else if (isLive && state.status.isGemini) label.textContent = `Gemini Connected (${state.status.modelId || "gemini-3.8-flash"})`;
+      else if (isLive) label.textContent = `Live AI (${state.status.modelId || state.status.providerName})`;
+      else label.textContent = "Local Knowledge Mode";
     }
     if (noticeEl) {
       if (state.noticeDismissed) {
@@ -613,11 +625,14 @@
       } else {
         noticeEl.style.display = "flex";
         const syncText = isLoggedIn() ? "Cloud-synced" : "Local session";
-        noticeEl.innerHTML = isLive
-          ? `<span>🟢 <strong>AI connected</strong> · ${esc(state.status.modelId)} · ${syncText}</span><button type="button" class="dk-mini-btn" id="dkNoticeDismissBtn" aria-label="Dismiss status">✕</button>`
-          : (state.status.mode === "offline"
-            ? `<span>🔴 <strong>Offline</strong> · Local index active</span><button type="button" class="dk-mini-btn" id="dkNoticeDismissBtn" aria-label="Dismiss status">✕</button>`
-            : `<span>🟡 <strong>Local knowledge only</strong> · ${syncText}</span><button type="button" class="dk-mini-btn" id="dkNoticeDismissBtn" aria-label="Dismiss status">✕</button>`);
+        const piiNote = " · Avoid patient-identifiable data";
+        noticeEl.innerHTML = isOffline
+          ? `<span>🔴 <strong>Offline Mode</strong> · Local index active${piiNote}</span><button type="button" class="dk-mini-btn" id="dkNoticeDismissBtn" aria-label="Dismiss status">✕</button>`
+          : (state.lastErrorState === "quota_exhausted"
+            ? `<span>🟠 <strong>API Quota Exhausted</strong> · Using Local Knowledge fallback${piiNote}</span><button type="button" class="dk-mini-btn" id="dkNoticeDismissBtn" aria-label="Dismiss status">✕</button>`
+            : (isLive
+              ? `<span>🟢 <strong>${state.status.isGemini ? "Gemini Connected" : "AI connected"}</strong> · ${esc(state.status.modelId)} · ${syncText}${piiNote}</span><button type="button" class="dk-mini-btn" id="dkNoticeDismissBtn" aria-label="Dismiss status">✕</button>`
+              : `<span>🟡 <strong>Local knowledge only</strong> · ${syncText}${piiNote}</span><button type="button" class="dk-mini-btn" id="dkNoticeDismissBtn" aria-label="Dismiss status">✕</button>`));
         const dBtn = noticeEl.querySelector("#dkNoticeDismissBtn");
         if (dBtn) dBtn.addEventListener("click", () => { state.noticeDismissed = true; noticeEl.style.display = "none"; });
       }

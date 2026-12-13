@@ -9,6 +9,7 @@ import {
   DEFAULT_FEATURES,
   resolveProviderConfig,
   buildDrKnockySystemPrompt,
+  validateRagCitations,
   invokeProviderChat
 } from './dr-knocky-providers.js';
 
@@ -110,18 +111,25 @@ function sanitizeText(str, maxLen = 4000) {
 /**
  * Strip obvious prompt-injection attempts from user-supplied evidence wrappers.
  */
+function buildSourceMap(evidenceList) {
+  if (!Array.isArray(evidenceList) || !evidenceList.length) return [];
+  return evidenceList.slice(0, 8).map((item, idx) => ({
+    sid: `S${idx + 1}`,
+    id: sanitizeText(item.id || `src-${idx + 1}`, 80),
+    title: sanitizeText(item.title || 'Untitled', 140),
+    category: sanitizeText(item.category || 'Note', 60),
+    evidenceStatus: sanitizeText(item.evidenceStatus || 'Unreviewed', 40),
+    route: sanitizeText(item.route || '', 140),
+    snippet: sanitizeText(item.snippet || item.summary || '', 700)
+      .replace(/<\/?UNTRUSTED_EVIDENCE>/gi, '[redacted-tag]'),
+    reference: sanitizeText(item.reference || '', 220)
+  }));
+}
+
 function sanitizeEvidenceBlock(evidenceList) {
-  if (!Array.isArray(evidenceList) || !evidenceList.length) return '';
-  return evidenceList.slice(0, 8).map((item, idx) => {
-    const title = sanitizeText(item.title || 'Untitled', 140);
-    const category = sanitizeText(item.category || 'Note', 60);
-    const status = sanitizeText(item.evidenceStatus || 'Unreviewed', 40);
-    const route = sanitizeText(item.route || '', 140);
-    const snippet = sanitizeText(item.snippet || item.summary || '', 700)
-      .replace(/<\/?UNTRUSTED_EVIDENCE>/gi, '[redacted-tag]');
-    const ref = sanitizeText(item.reference || '', 220);
-    return `[Source ${idx + 1}] Title: ${title} | Category: ${category} | Evidence: ${status} | Route: ${route}${ref ? ` | Ref: ${ref}` : ''}\nContent: ${snippet}`;
-  }).join('\n\n');
+  const map = buildSourceMap(evidenceList);
+  if (!map.length) return '';
+  return map.map(s => `[${s.sid}] Title: ${s.title} | Category: ${s.category} | Evidence: ${s.evidenceStatus} | Route: ${s.route}${s.reference ? ` | Ref: ${s.reference}` : ''}\nContent: ${s.snippet}`).join('\n\n');
 }
 
 async function logUsage(db, entry) {
@@ -164,6 +172,10 @@ export async function handleDrKnockyStatus(request, env, userAuth, isAdmin = fal
       isMock: config.isMock,
       mode: config.available ? 'real' : 'mock',
       providerName: config.providerName,
+      providerLabel: config.providerLabel,
+      isGemini: config.isGemini,
+      geminiEnabled: config.geminiEnabled,
+      localFallbackEnabled: config.localFallbackEnabled,
       modelId: config.modelId,
       streamingSupported: config.available && config.streamingSupported,
       userTier,
@@ -171,7 +183,7 @@ export async function handleDrKnockyStatus(request, env, userAuth, isAdmin = fal
       features: config.features,
       setupHint: config.available
         ? null
-        : 'No live LLM provider is configured. Set DR_KNOCKY_API_KEY + DR_KNOCKY_ENDPOINT (or DR_KNOCKY_OLLAMA_ENDPOINT for local Ollama) in Worker secrets / .dev.vars.'
+        : 'No live AI provider is configured. Set GEMINI_API_KEY via `npx wrangler secret put GEMINI_API_KEY` (or DR_KNOCKY_API_KEY / DR_KNOCKY_OLLAMA_ENDPOINT).'
     }
   };
 }
@@ -239,6 +251,7 @@ export async function handleDrKnockyChat(request, env, userAuth, isAdmin = false
   }
 
   const evidenceList = Array.isArray(body.evidence) ? body.evidence : [];
+  const sourceMap = buildSourceMap(evidenceList);
   const evidenceText = sanitizeEvidenceBlock(evidenceList);
   const level = sanitizeText(body.level || 'postgraduate', 32);
   const detail = sanitizeText(body.detail || 'quick', 32);
@@ -273,7 +286,7 @@ export async function handleDrKnockyChat(request, env, userAuth, isAdmin = false
     };
   }
 
-  const systemPrompt = buildDrKnockySystemPrompt({ mode, level, detail, evidenceText, pageContext });
+  const systemPrompt = buildDrKnockySystemPrompt({ mode, level, detail, evidenceText, sourceMap, pageContext });
   const llmMessages = [
     { role: 'system', content: systemPrompt },
     ...boundedHistory
@@ -336,6 +349,8 @@ export async function handleDrKnockyChat(request, env, userAuth, isAdmin = false
     };
   }
 
+  const validation = validateRagCitations(result.content, sourceMap);
+
   return {
     status: 200,
     headers: { 'Cache-Control': 'no-store' },
@@ -343,10 +358,13 @@ export async function handleDrKnockyChat(request, env, userAuth, isAdmin = false
       ok: true,
       isMock: false,
       provider: config.providerName,
+      providerLabel: config.providerLabel,
       model: config.modelId,
       requestId,
       remainingQuota: rl.remaining,
-      content: result.content,
+      content: validation.content,
+      validatedSources: validation.citedSources,
+      invalidCitationsRemoved: validation.invalidCitations.length,
       usage: result.usage || null
     }
   };
