@@ -615,7 +615,7 @@
       if (isOffline) label.textContent = "Offline Mode";
       else if (state.lastErrorState === "quota_exhausted") label.textContent = "API Quota Exhausted";
       else if (state.lastErrorState === "unavailable") label.textContent = "AI Temporarily Unavailable";
-      else if (isLive && state.status.isGemini) label.textContent = `Gemini Connected (${state.status.modelId || "gemini-3.8-flash"})`;
+      else if (isLive && state.status.isGemini) label.textContent = `Gemini Connected (${state.status.modelId || "gemini-3.5-flash-lite"})`;
       else if (isLive) label.textContent = `Live AI (${state.status.modelId || state.status.providerName})`;
       else label.textContent = "Local Knowledge Mode";
     }

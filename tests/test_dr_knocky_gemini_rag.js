@@ -97,11 +97,11 @@ async function runFailureTests() {
   assert.equal(noKeyCfg.providerName, 'mock');
   assert.equal(noKeyCfg.available, false);
 
-  // Verify GEMINI_API_KEY resolves to Gemini with gemini-3.8-flash
+  // Verify GEMINI_API_KEY resolves to Gemini with gemini-3.5-flash-lite
   const gemEnv = { GEMINI_API_KEY: 'AIzaTestFakeKey12345' };
   const gemCfg = resolveProviderConfig(gemEnv, null);
   assert.equal(gemCfg.isGemini, true);
-  assert.equal(gemCfg.modelId, 'gemini-3.8-flash');
+  assert.equal(gemCfg.modelId, 'gemini-3.5-flash-lite');
   assert.equal(gemCfg.available, true);
 
   // Admin can disable Gemini

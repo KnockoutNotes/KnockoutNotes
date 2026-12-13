@@ -48,7 +48,7 @@ export function resolveProviderConfig(env = {}, dbSettings = null) {
       hostedModel = hostedModel || 'llama-3.3-70b-versatile';
     } else if (env.GEMINI_API_KEY && !env.DR_KNOCKY_API_KEY) {
       hostedEndpoint = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
-      hostedModel = hostedModel || 'gemini-3.8-flash';
+      hostedModel = hostedModel || 'gemini-3.5-flash-lite';
     } else if (apiKey) {
       hostedEndpoint = 'https://api.openai.com/v1/chat/completions';
       hostedModel = hostedModel || 'gpt-4o-mini';
@@ -258,9 +258,11 @@ export async function invokeProviderChat({ config, env, messages, stream = false
     model: config.modelId,
     messages,
     max_tokens: config.maxResponseTokens,
-    temperature: 0.3,
     stream: Boolean(stream && config.streamingSupported)
   };
+  if (!config.isGemini) {
+    payload.temperature = 0.3;
+  }
 
   const maxAttempts = 3;
   let lastError = null;
