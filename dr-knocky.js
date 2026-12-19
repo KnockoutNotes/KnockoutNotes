@@ -195,6 +195,9 @@
           inTable = true;
           html += `<table><thead><tr>${cells.map(c => `<th>${inlineFormat(c)}</th>`).join("")}</tr></thead><tbody>`;
         } else {
+          if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.onAnswerReceived === "function") {
+            root.KN_DR_KNOCKY_3D.onAnswerReceived(retrieval?.classification?.intent);
+          }
           html += `<tr>${cells.map(c => `<td>${inlineFormat(c)}</td>`).join("")}</tr>`;
         }
         continue;
@@ -368,6 +371,9 @@
     };
     conv.messages.push(assistantMsg);
     renderMessages();
+    if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.onQuestionSubmitted === "function") {
+      root.KN_DR_KNOCKY_3D.onQuestionSubmitted();
+    }
 
     try {
       const payload = {
@@ -424,9 +430,15 @@
             } catch (_) {}
           }
         }
+        if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.onAnswerReceived === "function") {
+          root.KN_DR_KNOCKY_3D.onAnswerReceived(retrieval?.classification?.intent);
+        }
       } else {
         const data = await res.json();
         if (!res.ok) {
+          if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.onError === "function") {
+            root.KN_DR_KNOCKY_3D.onError();
+          }
           state.lastErrorState = (data.code === "QUOTA_EXHAUSTED" || res.status === 429) ? "quota_exhausted" : "unavailable";
           if (knowledge && state.status.localFallbackEnabled !== false) {
             const fallbackSynth = knowledge.synthesizeLocalResponse({
@@ -443,9 +455,15 @@
             assistantMsg.externalReferences = fallbackSynth.externalReferences || [];
             assistantMsg.sourceDetails = fallbackSynth.sourceDetails || [];
           } else {
+          if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.onAnswerReceived === "function") {
+            root.KN_DR_KNOCKY_3D.onAnswerReceived(retrieval?.classification?.intent);
+          }
             assistantMsg.content = `**Notice (${esc(data.code || res.status)}):** ${esc(data.error || "Unable to complete request.")}`;
           }
         } else if (data.isMock) {
+          if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.onAnswerReceived === "function") {
+            root.KN_DR_KNOCKY_3D.onAnswerReceived(retrieval?.classification?.intent);
+          }
           state.lastErrorState = null;
           assistantMsg.isMock = true;
           assistantMsg.requestId = data.requestId;
@@ -464,9 +482,15 @@
             assistantMsg.sourceDetails = synth.sourceDetails || [];
             assistantMsg.citations = synth.internalResources || [];
           } else {
+          if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.onAnswerReceived === "function") {
+            root.KN_DR_KNOCKY_3D.onAnswerReceived(retrieval?.classification?.intent);
+          }
             assistantMsg.content = data.notice || "Local Knowledge Mode active.";
           }
         } else {
+          if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.onAnswerReceived === "function") {
+            root.KN_DR_KNOCKY_3D.onAnswerReceived(retrieval?.classification?.intent);
+          }
           state.lastErrorState = null;
           assistantMsg.isMock = false;
           assistantMsg.requestId = data.requestId;
@@ -479,6 +503,9 @@
         }
       }
     } catch (err) {
+      if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.onError === "function") {
+        root.KN_DR_KNOCKY_3D.onError();
+      }
       if (err && err.name === "AbortError") {
         assistantMsg.content += (assistantMsg.content ? "\n\n" : "") + "*[Generation stopped by user]*";
       } else if (knowledge) {
@@ -779,6 +806,43 @@
     if (wrap) wrap.classList.toggle("hidden", dismissed);
     if (reopen) reopen.classList.toggle("visible", dismissed);
     if (speech && dismissed) speech.classList.remove("visible");
+    if (root.KN_DR_KNOCKY_3D) {
+      if (dismissed && typeof root.KN_DR_KNOCKY_3D.pause === "function") root.KN_DR_KNOCKY_3D.pause();
+      else if (!dismissed && typeof root.KN_DR_KNOCKY_3D.resume === "function") root.KN_DR_KNOCKY_3D.resume();
+    }
+  }
+
+  function mount3DMascot(playEntrance) {
+    const fab = document.getElementById("dkFab");
+    if (!fab) return;
+    const startInit = () => {
+      if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.init === "function") {
+        root.KN_DR_KNOCKY_3D.init(fab, {
+          playEntrance: Boolean(playEntrance),
+          onEntranceComplete: () => {
+            const speech = document.getElementById("dkMascotSpeech");
+            if (speech && !isMascotDismissed() && !state.isOpen) {
+              speech.classList.add("visible");
+              setTimeout(() => speech.classList.remove("visible"), 8000);
+            }
+          }
+        });
+        return;
+      }
+      if (!document.querySelector('script[data-dk-3d="1"]')) {
+        const s = document.createElement("script");
+        s.src = "/dr-knocky-3d.js?v=20261219a";
+        s.async = true;
+        s.dataset.dk3d = "1";
+        s.onload = () => {
+          if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.init === "function") {
+            root.KN_DR_KNOCKY_3D.init(fab, { playEntrance: Boolean(playEntrance) });
+          }
+        };
+        document.head.appendChild(s);
+      }
+    };
+    setTimeout(startInit, 120);
   }
 
   function runHomepageEntrance() {
@@ -854,7 +918,7 @@
     mascotWrap.className = "dk-mascot-wrap";
     mascotWrap.innerHTML = `
       <div id="dkMascotSpeech" class="dk-mascot-speech" role="status" aria-live="polite">
-        <div>Hi, doctor! 👋 I'm Dr. Knocky. Need a hand?</div>
+        <div>Hi! I'm Dr. Knocky. 👋 Need a hand?</div>
         <div class="dk-speech-actions">
           <button type="button" id="dkGreetingAskBtn" class="dk-ask-me-btn">Ask me</button>
           <button type="button" id="dkDisableAnimBtn" class="dk-mini-btn" style="font-size:10px;padding:2px 6px;" title="Disable greeting animations">Mute</button>
@@ -883,8 +947,12 @@
 
     if (isMascotDismissed()) {
       setMascotDismissed(true);
+      mount3DMascot(false);
     } else {
+      let alreadyRan = false;
+      try { alreadyRan = sessionStorage.getItem(MASCOT_ENTRANCE_SESSION_KEY) === "1"; } catch (_) {}
       runHomepageEntrance();
+      mount3DMascot(!alreadyRan);
     }
 
     const pill = document.createElement("button");
@@ -944,7 +1012,12 @@
     document.body.appendChild(drawer);
 
     const fab = document.getElementById("dkFab");
-    fab.addEventListener("click", () => toggleDrawer());
+    fab.addEventListener("click", () => {
+      if (root.KN_DR_KNOCKY_3D && typeof root.KN_DR_KNOCKY_3D.reactToTap === "function") {
+        root.KN_DR_KNOCKY_3D.reactToTap();
+      }
+      toggleDrawer();
+    });
     const askMeBtn = document.getElementById("dkGreetingAskBtn");
     if (askMeBtn) {
       askMeBtn.addEventListener("click", (e) => {
