@@ -1529,7 +1529,7 @@
     try {
       if (document.getElementById("dkWorkspaceApp") || document.getElementById("dkMascotWrap")) return;
       if (document.querySelector('link[href*="dr-knocky.css"]')) return;
-      const ver = "20261213h";
+      const ver = "20261219b";
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = "/dr-knocky.css?v=" + ver;

@@ -522,7 +522,9 @@ html.dark body {
 /* Messages Area */
 .dk-messages {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -534,6 +536,7 @@ html.dark body {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
   max-width: 94%;
 }
 
@@ -551,8 +554,13 @@ html.dark body {
   border-radius: 13px;
   font-size: 13.5px;
   line-height: 1.5;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: visible;
   word-wrap: break-word;
   overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .dk-msg.user .dk-bubble {
@@ -741,7 +749,15 @@ html.dark body {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 6px 12px 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 6px 12px 4px;
+}
+.dk-followups .dk-chip-btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.3;
 }
 
 /* Typing Indicator */

@@ -91,12 +91,11 @@
     <path d="M39.5 40.5c3 3.2 8 3.2 11 0" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>
   </svg>`;
 
-  const DR_KNOCKY_HEADER_ICON = `<svg viewBox="0 0 36 36" width="24" height="24" fill="none" aria-hidden="true">
-    <circle cx="18" cy="18" r="16" fill="#38bdf8" opacity="0.18"/>
-    <circle cx="18" cy="14" r="6" fill="#f4c49c"/>
-    <path d="M12 13c0-4 3-6 6-6s6 2 6 6c-2-2-4-2.5-6-2.5S14 11 12 13z" fill="#0f172a"/>
-    <path d="M9 30c0-5 4-8 9-8s9 3 9 8" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.6"/>
-    <path d="M15 22l3 6 3-6" fill="#0d9488"/>
+  const DR_KNOCKY_HEADER_ICON = `<svg viewBox="0 0 36 36" width="22" height="22" fill="none" aria-hidden="true">
+    <circle cx="18" cy="18" r="16" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.4"/>
+    <path d="M12 11v6a6 6 0 0 0 12 0v-6" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M18 23v3a3 3 0 0 0 6 0v-2" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="24" cy="22" r="2.2" fill="#2dd4bf"/>
   </svg>`;
 
   const ANON_CONV_KEY = "kn_dk_conversations_anon_v1";
@@ -765,10 +764,17 @@
       sendBtn.classList.toggle("stop", state.isGenerating);
     }
 
-    if (followupsEl && state.pageContext && Array.isArray(state.pageContext.suggestedPrompts)) {
-      followupsEl.innerHTML = state.pageContext.suggestedPrompts.slice(0, 3).map(p =>
-        `<button type="button" class="dk-chip-btn" data-dk-prompt="${esc(p)}">${esc(p)}</button>`
-      ).join("");
+    const hasUserMessage = conv.messages.some(m => m.role === "user");
+    if (followupsEl) {
+      if (hasUserMessage || !state.pageContext || !Array.isArray(state.pageContext.suggestedPrompts)) {
+        followupsEl.innerHTML = "";
+        followupsEl.style.display = "none";
+      } else {
+        followupsEl.style.display = "";
+        followupsEl.innerHTML = state.pageContext.suggestedPrompts.slice(0, 3).map(p =>
+          `<button type="button" class="dk-chip-btn" data-dk-prompt="${esc(p)}">${esc(p)}</button>`
+        ).join("");
+      }
     }
   }
 
@@ -831,7 +837,7 @@
       }
       if (!document.querySelector('script[data-dk-3d="1"]')) {
         const s = document.createElement("script");
-        s.src = "/dr-knocky-3d.js?v=20261219a";
+        s.src = "/dr-knocky-3d.js?v=20261219b";
         s.async = true;
         s.dataset.dk3d = "1";
         s.onload = () => {
@@ -1246,6 +1252,7 @@
   }
 
   function startNewConversation() {
+    if (state.isGenerating) stopGeneration();
     const conv = {
       id: "conv_" + Date.now().toString(36),
       title: "New Consultation",

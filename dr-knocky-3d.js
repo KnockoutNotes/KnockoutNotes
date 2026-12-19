@@ -175,7 +175,7 @@
 
     mountCanvas(containerEl) {
       const fallbackSvg = containerEl.querySelector(".dk-mascot-svg");
-      if (fallbackSvg) fallbackSvg.style.display = "none";
+      if (fallbackSvg) fallbackSvg.remove();
       if (!containerEl.contains(this.canvas)) {
         containerEl.insertBefore(this.canvas, containerEl.firstChild);
       }

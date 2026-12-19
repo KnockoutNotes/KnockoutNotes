@@ -57,6 +57,7 @@ async function run() {
     const info = await ev(`(() => {
       const eng = window.KN_DR_KNOCKY_3D;
       const canvas = document.querySelector('#dkFab .dk-3d-canvas');
+      const oldSvg = document.querySelector('#dkFab .dk-mascot-svg');
       const rect = canvas ? canvas.getBoundingClientRect() : { width: 0, height: 0 };
       return {
         isLoaded: Boolean(eng?.isLoaded),
@@ -64,14 +65,53 @@ async function run() {
         clips: Object.keys(eng?.actions || {}),
         canvasW: rect.width,
         canvasH: rect.height,
+        oldSvgRemoved: oldSvg === null,
         state: eng?.state
       };
     })()`);
     console.log('3D GLB Info:', info);
     assert.equal(info.isLoaded, true, 'GLB must load into Three.js');
+    assert.equal(info.oldSvgRemoved, true, 'Old 2D cartoon SVG must be removed once GLB loads');
     assert.ok(info.boneCount >= 14, `Expected >=14 rigged bones, got ${info.boneCount}`);
     assert.ok(info.clips.includes('walk') && info.clips.includes('run'), 'Must load walk & run GLB clips');
     assert.ok(info.canvasW >= 70 && info.canvasH >= 70, '3D canvas must be visibly sized');
+
+    // Verify welcome suggestions lifecycle & zero nested scrollbars inside welcome bubble
+    await ev(`localStorage.removeItem('kn_dk_conversations_anon_v1'); document.getElementById('dkFab').click();`);
+    await delay(250);
+    const welcomeCheck = await ev(`(() => {
+      const f = document.getElementById('dkFollowups');
+      const b = document.querySelector('#dkMessages .dk-bubble');
+      return {
+        chips: f ? f.querySelectorAll('.dk-chip-btn').length : 0,
+        fDisplay: f ? getComputedStyle(f).display : '',
+        bubbleHScroll: b ? b.scrollWidth > b.clientWidth + 1 : false,
+        bubbleVScroll: b ? b.scrollHeight > b.clientHeight + 2 : false
+      };
+    })()`);
+    assert.ok(welcomeCheck.chips >= 3 && welcomeCheck.fDisplay !== 'none', 'Welcome suggestions must appear on new chat');
+    assert.equal(welcomeCheck.bubbleHScroll, false, 'Welcome bubble must have zero horizontal overflow');
+    assert.equal(welcomeCheck.bubbleVScroll, false, 'Welcome bubble must have zero nested vertical scrollbar');
+
+    await ev(`(() => { const i=document.getElementById('dkInput'); i.value='Explain ARDS.'; document.getElementById('dkSendBtn').click(); })()`);
+    let afterSendChips = 3;
+    for (let i = 0; i < 20; i++) {
+      afterSendChips = await ev(`document.getElementById('dkFollowups')?.querySelectorAll('.dk-chip-btn').length || 0`);
+      if (afterSendChips === 0) break;
+      await delay(200);
+    }
+    assert.equal(afterSendChips, 0, 'Welcome suggestions must hide after first user message');
+
+    await ev(`document.getElementById('dkNewChatBtn').click()`);
+    let restoredChips = 0;
+    for (let i = 0; i < 15; i++) {
+      restoredChips = await ev(`document.getElementById('dkFollowups')?.querySelectorAll('.dk-chip-btn').length || 0`);
+      if (restoredChips >= 3) break;
+      await delay(150);
+    }
+    assert.ok(restoredChips >= 3, 'New conversation must restore welcome suggestions');
+    await ev(`document.getElementById('dkCloseBtn').click()`);
+    await delay(150);
 
     // Test all state transitions
     const statesOk = await ev(`(() => {
