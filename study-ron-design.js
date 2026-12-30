@@ -297,25 +297,48 @@
     return text.replace(HIGHLIGHT_RE, (m) => `<strong><u>${m}</u></strong>`);
   }
 
+  const UNICODE_SUB_MAP = {
+    "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4",
+    "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9",
+    "ₐ": "a", "ₑ": "e", "ᵢ": "i", "ₚ": "p"
+  };
+  const UNICODE_SUP_MAP = {
+    "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4",
+    "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9",
+    "⁺": "+", "⁻": "-", "˙": "."
+  };
+
+  function convertUnicodeSubSupAndSymbols(escapedHtml) {
+    return escapedHtml
+      .replace(/[₀₁₂₃₄₅₆₇₈₉ₐₑᵢₚ]+/g, (m) => `<sub>${m.split("").map((c) => UNICODE_SUB_MAP[c] || c).join("")}</sub>`)
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻˙]+/g, (m) => `<sup>${m.split("").map((c) => UNICODE_SUP_MAP[c] || c).join("")}</sup>`)
+      .replace(/[⇌⇄∝√]/g, (m) => `<span class="ron-sym">${m}</span>`);
+  }
+
   function formatInlineContent(str) {
     if (!str) return "";
+    // Preserve safe <sub>...</sub> and <sup>...</sup> tags using placeholders before escaping
+    const tagTokens = [];
     let clean = String(str)
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<\/?(b|strong)>/gi, "**")
       .replace(/<\/?(i|em)>/gi, "*")
       .replace(/<\/?u>/gi, "")
       .replace(/<\/?span[^>]*>/gi, "")
-      .replace(/<sub>0<\/sub>/gi, "₀").replace(/<sub>1<\/sub>/gi, "₁").replace(/<sub>2<\/sub>/gi, "₂")
-      .replace(/<sub>3<\/sub>/gi, "₃").replace(/<sub>4<\/sub>/gi, "₄").replace(/<sub>5<\/sub>/gi, "₅")
-      .replace(/<sub>i<\/sub>/gi, "ᵢ").replace(/<sub>e<\/sub>/gi, "ₑ").replace(/<sub>a<\/sub>/gi, "ₐ")
-      .replace(/<\/?sub>/gi, "")
-      .replace(/<sup>\+<\/sup>/gi, "⁺").replace(/<sup>-<\/sup>/gi, "⁻").replace(/<sup>2\+<\/sup>/gi, "²⁺")
-      .replace(/<sup>2<\/sup>/gi, "²").replace(/<sup>3<\/sup>/gi, "³")
-      .replace(/<\/?sup>/gi, "");
+      .replace(/<(sub|sup)>([\s\S]*?)<\/\1>/gi, (_, tag, inner) => {
+        const idx = tagTokens.length;
+        tagTokens.push({ tag: tag.toLowerCase(), inner });
+        return `\u0000T${idx}\u0000`;
+      });
     let res = esc(clean);
     res = res.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     res = res.replace(/\*([^*]+)\*/g, "<em>$1</em>");
     res = highlightKeyValues(res);
+    res = convertUnicodeSubSupAndSymbols(res);
+    res = res.replace(/\u0000T(\d+)\u0000/g, (_, idx) => {
+      const tok = tagTokens[Number(idx)];
+      return tok ? `<${tok.tag}>${esc(tok.inner)}</${tok.tag}>` : "";
+    });
     return res;
   }
 
@@ -1229,12 +1252,16 @@
               <span class="ron-browse-label">Chapters (▾)</span>
             </button>
             <div class="ron-scroll-indicator-wrap" aria-hidden="true">
-              <span class="ron-scroll-hint">Swipe categories</span>
+              <span class="ron-scroll-hint">Scroll / hover edges</span>
               <span class="ron-scroll-arrow">→</span>
             </div>
           </div>
-          <div class="ron-category-single-row ron-cat-animating" id="ronCategorySingleRow" role="tablist" aria-label="${esc(dom.label)} Categories">
-            ${catPillsHTML}
+          <div class="ron-category-scroll-wrap" id="ronCategoryScrollWrap">
+            <button type="button" class="ron-cat-scroll-btn ron-cat-scroll-prev" id="ronCatScrollPrev" aria-label="Scroll chapters left" tabindex="-1">‹</button>
+            <div class="ron-category-single-row ron-cat-animating" id="ronCategorySingleRow" role="tablist" aria-label="${esc(dom.label)} Categories">
+              ${catPillsHTML}
+            </div>
+            <button type="button" class="ron-cat-scroll-btn ron-cat-scroll-next" id="ronCatScrollNext" aria-label="Scroll chapters right" tabindex="-1">›</button>
           </div>
         </div>
       </div>
@@ -4076,13 +4103,203 @@ function renderTopicsModal() {
 
   });
 
-  // Smooth horizontal wheel scrolling for horizontal category row
-  document.addEventListener("wheel", (e) => {
-    const singleRow = e.target.closest && e.target.closest(".ron-category-single-row");
-    if (singleRow && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      singleRow.scrollLeft += e.deltaY;
+  // Smooth horizontal scrolling for chapters/category bars on PC:
+  // 1) Mouse wheel over bar scrolls chapters horizontally (never scrolls the page)
+  // 2) Moving cursor near left/right edge auto-scrolls smoothly
+  // 3) Clicking left/right arrow buttons scrolls by ~65% width
+  const _hScrollState = new WeakMap();
+
+  function getHorizontalBar(target) {
+    if (!target || !target.closest) return null;
+    const direct = target.closest(".ron-category-single-row, .ron-dock-stream, .ron-chapters-domain-bar");
+    if (direct) return direct;
+    const secBar = target.closest(".ron-secondary-horizontal-bar");
+    if (secBar) return secBar.querySelector(".ron-category-single-row");
+    return null;
+  }
+
+  function updateCatScrollButtons() {
+    const row = document.getElementById("ronCategorySingleRow");
+    const prevBtn = document.getElementById("ronCatScrollPrev");
+    const nextBtn = document.getElementById("ronCatScrollNext");
+    if (!row || !prevBtn || !nextBtn) return;
+    const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+    prevBtn.classList.toggle("is-visible", maxScroll > 4 && row.scrollLeft > 4);
+    nextBtn.classList.toggle("is-visible", maxScroll > 4 && row.scrollLeft < maxScroll - 4);
+  }
+
+  function ensureHScrollState(el) {
+    let st = _hScrollState.get(el);
+    if (!st) {
+      st = { target: el.scrollLeft, wheelRaf: 0, edgeSpeed: 0, edgeRaf: 0 };
+      _hScrollState.set(el, st);
     }
+    return st;
+  }
+
+  function stepWheelScroll(el, st) {
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    st.target = Math.max(0, Math.min(maxScroll, st.target));
+    const diff = st.target - el.scrollLeft;
+    if (Math.abs(diff) < 0.75) {
+      el.scrollLeft = st.target;
+      el.classList.remove("ron-is-js-scrolling");
+      st.wheelRaf = 0;
+      updateCatScrollButtons();
+      return;
+    }
+    el.scrollLeft += diff * 0.24;
+    updateCatScrollButtons();
+    st.wheelRaf = requestAnimationFrame(() => stepWheelScroll(el, st));
+  }
+
+  document.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || e.metaKey) return;
+    const bar = getHorizontalBar(e.target);
+    if (!bar) return;
+    const maxScroll = bar.scrollWidth - bar.clientWidth;
+    if (maxScroll <= 1) return;
+
+    // Prioritize horizontal gesture if larger, otherwise convert vertical wheel to horizontal
+    const useDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (!useDelta) return;
+
+    // Always block vertical page scrolling while cursor is on an overflowing chapters bar
+    e.preventDefault();
+    e.stopPropagation();
+
+    let px = useDelta;
+    if (e.deltaMode === 1) px *= 16; // DOM_DELTA_LINE
+    else if (e.deltaMode === 2) px *= bar.clientWidth; // DOM_DELTA_PAGE
+
+    const st = ensureHScrollState(bar);
+    if (!st.wheelRaf) {
+      st.target = bar.scrollLeft;
+      bar.classList.add("ron-is-js-scrolling");
+    }
+    st.target = Math.max(0, Math.min(maxScroll, st.target + px * 1.15));
+    if (!st.wheelRaf) {
+      st.wheelRaf = requestAnimationFrame(() => stepWheelScroll(bar, st));
+    }
+  }, { passive: false });
+
+  // Edge hover auto-scroll for PC mouse cursor
+  let _activeEdgeBar = null;
+  function stopEdgeScroll(bar) {
+    if (!bar) return;
+    const st = _hScrollState.get(bar);
+    if (st) {
+      st.edgeSpeed = 0;
+      if (st.edgeRaf) {
+        cancelAnimationFrame(st.edgeRaf);
+        st.edgeRaf = 0;
+      }
+      if (!st.wheelRaf) bar.classList.remove("ron-is-js-scrolling");
+    }
+  }
+
+  function stepEdgeScroll(bar, st) {
+    if (!st.edgeSpeed) {
+      st.edgeRaf = 0;
+      if (!st.wheelRaf) bar.classList.remove("ron-is-js-scrolling");
+      return;
+    }
+    const maxScroll = Math.max(0, bar.scrollWidth - bar.clientWidth);
+    const next = Math.max(0, Math.min(maxScroll, bar.scrollLeft + st.edgeSpeed));
+    if (next === bar.scrollLeft) {
+      st.edgeRaf = 0;
+      if (!st.wheelRaf) bar.classList.remove("ron-is-js-scrolling");
+      return;
+    }
+    bar.scrollLeft = next;
+    st.target = next;
+    updateCatScrollButtons();
+    st.edgeRaf = requestAnimationFrame(() => stepEdgeScroll(bar, st));
+  }
+
+  document.addEventListener("mousemove", (e) => {
+    // Only apply hover edge scrolling for mouse pointers (skip touch)
+    const bar = getHorizontalBar(e.target);
+    if (_activeEdgeBar && _activeEdgeBar !== bar) {
+      stopEdgeScroll(_activeEdgeBar);
+      _activeEdgeBar = null;
+    }
+    if (!bar) return;
+    const maxScroll = bar.scrollWidth - bar.clientWidth;
+    if (maxScroll <= 4) {
+      stopEdgeScroll(bar);
+      return;
+    }
+    const rect = bar.getBoundingClientRect();
+    const edgeZone = Math.min(90, Math.max(48, rect.width * 0.14));
+    const x = e.clientX - rect.left;
+    let speed = 0;
+    if (x >= 0 && x < edgeZone && bar.scrollLeft > 0) {
+      const ratio = 1 - x / edgeZone;
+      speed = -(2 + ratio * ratio * 8.5);
+    } else if (x <= rect.width && x > rect.width - edgeZone && bar.scrollLeft < maxScroll) {
+      const ratio = 1 - (rect.width - x) / edgeZone;
+      speed = 2 + ratio * ratio * 8.5;
+    }
+    const st = ensureHScrollState(bar);
+    st.edgeSpeed = speed;
+    if (speed !== 0) {
+      _activeEdgeBar = bar;
+      bar.classList.add("ron-is-js-scrolling");
+      if (!st.edgeRaf) {
+        st.edgeRaf = requestAnimationFrame(() => stepEdgeScroll(bar, st));
+      }
+    } else {
+      stopEdgeScroll(bar);
+    }
+  });
+
+  document.addEventListener("mouseleave", () => {
+    if (_activeEdgeBar) {
+      stopEdgeScroll(_activeEdgeBar);
+      _activeEdgeBar = null;
+    }
+  });
+
+  window.addEventListener("blur", () => {
+    if (_activeEdgeBar) {
+      stopEdgeScroll(_activeEdgeBar);
+      _activeEdgeBar = null;
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const prevBtn = e.target.closest && e.target.closest("#ronCatScrollPrev");
+    const nextBtn = e.target.closest && e.target.closest("#ronCatScrollNext");
+    if (!prevBtn && !nextBtn) return;
+    const row = document.getElementById("ronCategorySingleRow");
+    if (!row) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const step = Math.max(180, Math.round(row.clientWidth * 0.65));
+    row.scrollBy({ left: prevBtn ? -step : step, behavior: "smooth" });
+    setTimeout(updateCatScrollButtons, 280);
+  });
+
+  document.addEventListener("scroll", (e) => {
+    if (e.target && e.target.id === "ronCategorySingleRow") {
+      updateCatScrollButtons();
+    }
+  }, true);
+
+  window.addEventListener("resize", () => {
+    updateCatScrollButtons();
   }, { passive: true });
+
+  // Refresh scroll buttons after initial render and DOM updates
+  setTimeout(updateCatScrollButtons, 150);
+  const _catBtnObserver = new MutationObserver(() => {
+    requestAnimationFrame(updateCatScrollButtons);
+  });
+  const _catStage = document.getElementById("stStage") || document.body;
+  if (_catStage) {
+    _catBtnObserver.observe(_catStage, { childList: true, subtree: true });
+  }
 
   // Real-time search inputs
   document.addEventListener("input", (e) => {
