@@ -685,9 +685,10 @@
       id: "critical",
       label: "CRITICAL CARE",
       icon: "🫁",
-      desc: "Complete 16-chapter intensive care syllabus (Washington Manual & consensus guidelines)",
+      desc: "Complete intensive care syllabus — Critical Care Ultrasound (POCUS) Academy + 17 clinical ICU subsections",
       cats: [
-        { id: "all", label: "All Critical Care", icon: "✦", desc: "Complete 16-chapter Critical Care master syllabus (Washington Manual & consensus guidelines)", filter: (it) => (it.cat && it.cat.startsWith("cc_")) || ["shock", "respiratory", "abg", "antibiotics", "antimicrobials", "poisoning"].includes(it.cat) || (it.cat === "pain" && it.id !== "chronic-post-surgical-pain-neuromodulation" && it.id !== "regional-neuraxial-analgesia-catheters") || (it.id && (it.id.includes("sepsis") || it.id.includes("shock") || it.id.includes("ards") || it.id.includes("ventilator"))) },
+        { id: "all", label: "All Critical Care", icon: "✦", desc: "Complete Critical Care master syllabus including POCUS Academy, Washington Manual & consensus guidelines", filter: (it) => (it.cat && it.cat.startsWith("cc_")) || ["shock", "respiratory", "abg", "antibiotics", "antimicrobials", "poisoning"].includes(it.cat) || (it.cat === "pain" && it.id !== "chronic-post-surgical-pain-neuromodulation" && it.id !== "regional-neuraxial-analgesia-catheters") || (it.id && (it.id.includes("sepsis") || it.id.includes("shock") || it.id.includes("ards") || it.id.includes("ventilator"))) },
+        { id: "cc_pocus", label: "Critical Care Ultrasound", icon: "📡", desc: "POCUS Academy — 10 modules, 80 chapters, VExUS Trainer, Calculators, Image Interpretation & Case Simulator", filter: (it) => it.cat === "cc_pocus" },
         { id: "cc_principles", label: "General Principles", icon: "🏛️", desc: "ICU organization, triage, severity scoring systems (APACHE, SOFA, NEWS2), ethics & organ donation", filter: (it) => it.cat === "cc_principles" },
         { id: "cc_airway", label: "Airway Management", icon: "🫁", desc: "Difficult airway in ICU, physiological RSI, video laryngoscopy & percutaneous tracheostomy", filter: (it) => it.cat === "cc_airway" || (it.id && it.id.includes("rsi")) || ((it.name || "").toLowerCase().includes("rsi")) },
         { id: "cc_respiratory", label: "Respiratory Critical Care", icon: "💨", desc: "ARDS, mechanical ventilation modes, APRV, waveforms, asynchrony, severe asthma & PE", filter: (it) => it.cat === "cc_respiratory" || it.cat === "respiratory" },
@@ -1315,12 +1316,15 @@
   // Navigation actions
   function openTopic(id) {
     if (!id) return;
+    if (window.KN_POCUS_ACADEMY && typeof window.KN_POCUS_ACADEMY.recordLastChapter === "function") {
+      window.KN_POCUS_ACADEMY.recordLastChapter(id);
+    }
     const item = findItem(id);
     if (!item) return;
     searchFilter = "";
     activeItem = item;
     activeCat = item.cat;
-    activeDomain = inferDomainFromCat(item.cat, item);
+    activeDomain = inferDomainFromCat(item.cat, activeItem);
 
     try {
       const url = new URL(window.location.href);
@@ -1335,6 +1339,7 @@
     const mount = document.getElementById("ronStudyApp");
     if (mount) mount.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+  window.KN_OPEN_STUDY_TOPIC = openTopic;
 
   function backToCategory(newCatId) {
     teardownScrollReadingMode();
@@ -1886,12 +1891,17 @@
     }
 
     let groupsHTML = "";
-    if (!items.length) {
+    const isPocusLanding = !isSearching && activeDomain === "critical" && catId === "cc_pocus" && window.KN_POCUS_ACADEMY;
+    const totalEntryCount = ((getData().topics || []).length + (getData().drugs || []).length);
+
+    if (isPocusLanding) {
+      groupsHTML = window.KN_POCUS_ACADEMY.renderLandingHTML();
+    } else if (!items.length) {
       groupsHTML = `
         <div style="grid-column: 1 / -1; background:var(--ron-bg-card); border-radius:24px; padding:36px; text-align:center; color:var(--ron-text-empty);">
           <div style="font-size:32px; margin-bottom:12px;">🔍</div>
           <p style="font-size:17px; font-weight:700;">No items found matching "${esc(searchFilter)}"</p>
-          <p style="font-size:13px; color:var(--ron-text-hint); margin-top:8px;">Try searching for a drug (e.g. <em>Propofol</em>), clinical case (<em>CABG</em>, <em>Posterior Fossa</em>), or topic (<em>PFT</em>, <em>ARDS</em>, <em>Spinal</em>).</p>
+          <p style="font-size:13px; color:var(--ron-text-hint); margin-top:8px;">Try searching for a drug (e.g. <em>Propofol</em>), POCUS topic (<em>VExUS</em>, <em>PPF</em>, <em>B-lines</em>), or case (<em>CABG</em>, <em>ARDS</em>).</p>
           <button type="button" class="ron-clear-search-btn" id="ronClearSearchEmptyBtn" style="margin-top:16px; padding:8px 18px; background:rgba(56, 189, 248, 0.15); border:1px solid rgba(56, 189, 248, 0.4); color:#38bdf8; border-radius:10px; cursor:pointer; font-weight:700;">Clear Search</button>
         </div>
       `;
@@ -1969,7 +1979,7 @@
               <!-- Top Inline Search Input -->
               <div class="ron-inline-search-wrap">
                 <input type="search" id="ronInlineSearchInput" class="ron-inline-search-input"
-                  placeholder="🔍 Search all 308 topics, cases &amp; drugs (e.g. Propofol, CABG, ARDS, TOF)..."
+                  placeholder="🔍 Search all ${totalEntryCount} topics, POCUS, cases &amp; drugs (e.g. VExUS, Propofol, ARDS)..."
                   value="${esc(searchFilter)}" autocomplete="off">
                 ${searchFilter ? `<button type="button" id="ronInlineSearchClearBtn" class="ron-inline-search-clear-btn" aria-label="Clear search">×</button>` : ""}
               </div>
@@ -1982,7 +1992,7 @@
           </div>
 
           <!-- 2. Summary Banner -->
-          ${isSearching ? `
+          ${isPocusLanding ? `` : (isSearching ? `
             <div class="ron-summary-banner ron-search-active-banner" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 20px; padding: 18px 22px; margin-bottom: 20px; backdrop-filter: blur(12px);">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
                 <div style="display:flex; align-items:center; gap:16px;">
@@ -1990,7 +2000,7 @@
                   <div>
                     <span style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#38bdf8;">UNIVERSAL STUDY SEARCH</span>
                     <h2 style="font-size:17px; font-weight:700; color:var(--ron-text-primary,#f8fafc); margin:2px 0 0 0;">${items.length} ${items.length === 1 ? 'match' : 'matches'} for "${esc(searchFilter)}"</h2>
-                    <p style="font-size:12px; color:var(--ron-text-secondary,#94a3b8); margin:3px 0 0 0;">Searching across 308 topics, cases &amp; drug monographs.</p>
+                    <p style="font-size:12px; color:var(--ron-text-secondary,#94a3b8); margin:3px 0 0 0;">Searching across ${totalEntryCount} topics, POCUS chapters, cases &amp; drug monographs.</p>
                   </div>
                 </div>
                 <button type="button" class="ron-clear-search-btn" id="ronClearSearchBtn" style="padding:8px 16px; background:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.4); color:#f87171; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
@@ -2035,10 +2045,10 @@
                 </div>
               </div>
             </div>
-          `}
+          `)}
 
           <!-- Study Progress & Recall Metrics Bar -->
-          ${(() => {
+          ${isPocusLanding ? `` : (() => {
             const stats = getStudyProgressStats();
             return `
               <div class="kn-study-progress-tracker" style="margin: 0 0 16px 0; padding: 12px 16px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; backdrop-filter: blur(8px);">
@@ -2062,7 +2072,7 @@
           })()}
 
           <!-- Study Dashboard & Spaced Repetition Hub -->
-          ${renderStudyDashboardHTML(getData())}
+          ${isPocusLanding ? `` : renderStudyDashboardHTML(getData())}
 
           <!-- 3. Connected Cards Grid -->
           <div class="ron-flowchart-stage">
@@ -2273,7 +2283,16 @@
                       <button type="button" class="kn-drug-mode-btn ${drugViewMode === 'quick' ? 'is-active' : ''}" data-kn-drug-mode="quick">⚡ Quick Review Mode</button>
                       <button type="button" class="kn-drug-mode-btn ${drugViewMode === 'detailed' ? 'is-active' : ''}" data-kn-drug-mode="detailed">📋 Detailed 18-Section Notes</button>
                     </div>
-                  ` : ''}
+                  ` : (item.isPocus ? `
+                    <div class="kn-drug-mode-toggle" role="group" aria-label="POCUS Chapter View Mode">
+                      <button type="button" class="kn-drug-mode-btn ${drugViewMode === 'quick' ? 'is-active' : ''}" data-kn-drug-mode="quick">⚡ Quick Review</button>
+                      <button type="button" class="kn-drug-mode-btn ${drugViewMode === 'detailed' ? 'is-active' : ''}" data-kn-drug-mode="detailed">📋 Detailed 18-Section Study</button>
+                    </div>
+                    <div class="pocus-review-meta" style="margin-bottom:6px;">
+                      <span class="pocus-pill-tag">Module ${String(item.moduleNum || 1).padStart(2, "0")} • Chapter ${item.chapterNum || 1}</span>
+                      <span class="pocus-pill-tag">Last Clinical Review: ${esc(item.lastReviewed || "2026-12-31")}</span>
+                    </div>
+                  ` : '')}
                   ${item.tagline && (!isDrug || item.tagline !== item.classification) ? `<p style="margin:6px 0 0; font-size:14px; color:var(--ron-text-tagline); line-height:1.5;">${esc(item.tagline)}</p>` : ''}
                   <div class="kn-monograph-action-bar">
                     ${(() => {
@@ -2763,6 +2782,10 @@
 
     // Clinical Topics
     if (item.sections && item.sections.length) {
+      if (item.isPocus && drugViewMode === "quick" && window.KN_POCUS_ACADEMY) {
+        const toolHTML = item.interactiveTool ? window.KN_POCUS_ACADEMY.renderInteractiveToolForChapter(item.interactiveTool) : "";
+        return sourceCalloutHTML + window.KN_POCUS_ACADEMY.renderQuickReviewHTML(item) + toolHTML;
+      }
       const cardsHTML = item.sections.map((sec, idx) => {
         // Point-wise body
         let bodyHTML = "";
@@ -2889,6 +2912,20 @@
           `;
         }
 
+        // POCUS Academy Extras (SVG diagrams + verified local media + video portals + MCQs)
+        let pocusExtrasHTML = "";
+        if (window.KN_POCUS_ACADEMY) {
+          if ((sec.pocusMedia && sec.pocusMedia.length) || (sec.pocusDiagrams && sec.pocusDiagrams.length)) {
+            pocusExtrasHTML += window.KN_POCUS_ACADEMY.renderMediaGalleryHTML(sec.pocusMedia, sec.pocusDiagrams);
+          }
+          if (sec.pocusVideoGroup) {
+            pocusExtrasHTML += window.KN_POCUS_ACADEMY.renderVideoLinksHTML(sec.pocusVideoGroup);
+          }
+          if (sec.pocusMcqs && sec.pocusMcqs.length) {
+            pocusExtrasHTML += window.KN_POCUS_ACADEMY.renderMcqBlockHTML(sec.pocusMcqs, `${item.id}-${idx}`);
+          }
+        }
+
         return `
           <div class="ron-card ron-notes-card" id="sec-${idx}">
             <div class="ron-card-header">
@@ -2902,12 +2939,17 @@
               ${bodyHTML}
               ${calloutsHTML}
               ${diagramHTML}
+              ${pocusExtrasHTML}
               ${tableHTML}
               ${crossLinksHTML}
             </div>
           </div>
         `;
       }).join("");
+
+      const pocusToolHTML = (item.isPocus && item.interactiveTool && window.KN_POCUS_ACADEMY)
+        ? window.KN_POCUS_ACADEMY.renderInteractiveToolForChapter(item.interactiveTool)
+        : "";
 
       let exampleCardHTML = "";
       if (item.example) {
@@ -2947,7 +2989,7 @@
         `;
       }
 
-      return sourceCalloutHTML + cardsHTML + exampleCardHTML + refsCardHTML;
+      return sourceCalloutHTML + pocusToolHTML + cardsHTML + exampleCardHTML + refsCardHTML;
     }
 
     return `

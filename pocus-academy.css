@@ -1,0 +1,1012 @@
+/* ==========================================================================
+   KnockoutNotes — Critical Care Ultrasound (POCUS) Academy Styles
+   Integrates seamlessly with Study Mode design tokens (light & dark themes)
+   ========================================================================== */
+
+.pocus-academy-root {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/* Hero Banner */
+.pocus-hero {
+  position: relative;
+  border-radius: 22px;
+  padding: 24px 26px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(14, 165, 233, 0.06) 55%, rgba(16, 185, 129, 0.08));
+  border: 1px solid rgba(2, 132, 199, 0.28);
+  overflow: hidden;
+}
+
+body.dark .pocus-hero {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(15, 23, 42, 0.85) 55%, rgba(16, 185, 129, 0.1));
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+.pocus-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(2, 132, 199, 0.16);
+  color: #0369a1;
+  border: 1px solid rgba(2, 132, 199, 0.3);
+}
+
+body.dark .pocus-hero-kicker {
+  background: rgba(56, 189, 248, 0.15);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.32);
+}
+
+.pocus-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.9fr);
+  gap: 20px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.pocus-hero-title {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ron-text-primary, #0f172a);
+}
+
+.pocus-hero-lead {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ron-text-secondary, #475569);
+  max-width: 72ch;
+}
+
+body.dark .pocus-hero-lead {
+  color: #cbd5e1;
+}
+
+.pocus-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pocus-stat-tile {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+body.dark .pocus-stat-tile {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.pocus-stat-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ron-accent, #0284c7);
+  line-height: 1.1;
+}
+
+.pocus-stat-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ron-text-muted, #64748b);
+}
+
+.pocus-overall-bar {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pocus-overall-bar-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ron-text-secondary, #334155);
+}
+
+body.dark .pocus-overall-bar-top {
+  color: #cbd5e1;
+}
+
+.pocus-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.1);
+  overflow: hidden;
+}
+
+body.dark .pocus-progress-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pocus-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #10b981);
+  transition: width 0.3s ease;
+}
+
+/* Quick Actions Row */
+.pocus-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+}
+
+.pocus-action-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  border: 1px solid var(--ron-border, rgba(15, 23, 42, 0.1));
+  background: var(--ron-bg-card, #ffffff);
+  color: var(--ron-text-primary, #0f172a);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  min-height: 58px;
+}
+
+.pocus-action-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ron-accent, #0284c7);
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.14);
+}
+
+body.dark .pocus-action-card {
+  background: rgba(15, 23, 42, 0.8);
+  border-color: rgba(148, 163, 184, 0.18);
+  color: #f8fafc;
+}
+
+.pocus-action-card.is-featured {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(2, 132, 199, 0.08));
+}
+
+.pocus-action-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  background: rgba(2, 132, 199, 0.12);
+  flex-shrink: 0;
+}
+
+.pocus-action-card.is-featured .pocus-action-icon {
+  background: rgba(16, 185, 129, 0.18);
+}
+
+.pocus-action-text strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.pocus-action-text span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ron-text-muted, #64748b);
+  margin-top: 2px;
+}
+
+/* Academy Toolbar / Sub-View Switcher */
+.pocus-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+body.dark .pocus-view-tabs {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.pocus-vtab {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--ron-text-secondary, #475569);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 36px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+body.dark .pocus-vtab {
+  color: #cbd5e1;
+}
+
+.pocus-vtab:hover {
+  background: rgba(2, 132, 199, 0.1);
+  color: var(--ron-accent, #0284c7);
+}
+
+.pocus-vtab.is-active {
+  background: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+}
+
+.pocus-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--ron-border, rgba(15, 23, 42, 0.14));
+  background: var(--ron-bg-card, #ffffff);
+}
+
+body.dark .pocus-search-bar {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+.pocus-search-bar input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13.5px;
+  color: var(--ron-text-primary, #0f172a);
+}
+
+body.dark .pocus-search-bar input {
+  color: #f8fafc;
+}
+
+/* Module Grid */
+.pocus-module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.pocus-mod-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border: 1px solid var(--ron-border, rgba(15, 23, 42, 0.1));
+  background: var(--ron-bg-card, #ffffff);
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pocus-mod-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ron-accent, #0284c7);
+  box-shadow: 0 12px 28px rgba(2, 132, 199, 0.14);
+}
+
+body.dark .pocus-mod-card {
+  background: rgba(15, 23, 42, 0.82);
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+.pocus-mod-thumb {
+  height: 118px;
+  background: #0a1220;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.pocus-mod-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pocus-mod-num-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: rgba(2, 132, 199, 0.9);
+  color: #ffffff;
+}
+
+.pocus-mod-vexus-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.92);
+  color: #052e16;
+}
+
+.pocus-mod-body {
+  padding: 15px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.pocus-mod-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 780;
+  color: var(--ron-text-primary, #0f172a);
+  line-height: 1.3;
+}
+
+body.dark .pocus-mod-title {
+  color: #f8fafc;
+}
+
+.pocus-mod-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ron-text-muted, #64748b);
+  flex: 1;
+}
+
+body.dark .pocus-mod-desc {
+  color: #94a3b8;
+}
+
+.pocus-mod-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ron-text-secondary, #475569);
+}
+
+body.dark .pocus-mod-meta {
+  color: #cbd5e1;
+}
+
+.pocus-mod-btn {
+  margin-top: 6px;
+  width: 100%;
+  min-height: 40px;
+  border-radius: 11px;
+  border: 1px solid rgba(2, 132, 199, 0.35);
+  background: rgba(2, 132, 199, 0.1);
+  color: #0369a1;
+  font-size: 12.5px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.pocus-mod-btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+body.dark .pocus-mod-btn {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+}
+
+body.dark .pocus-mod-btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+/* Module Chapter Drawer / List */
+.pocus-chapter-list-panel {
+  border-radius: 20px;
+  border: 1px solid var(--ron-border, rgba(15, 23, 42, 0.12));
+  background: var(--ron-bg-card, #ffffff);
+  padding: 20px;
+}
+
+body.dark .pocus-chapter-list-panel {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+.pocus-chapter-list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.pocus-ch-row-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 11px;
+}
+
+.pocus-ch-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(248, 250, 252, 0.7);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+  color: inherit;
+}
+
+.pocus-ch-item:hover {
+  border-color: #0284c7;
+  transform: translateY(-1px);
+  background: rgba(2, 132, 199, 0.06);
+}
+
+body.dark .pocus-ch-item {
+  background: rgba(30, 41, 59, 0.65);
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
+body.dark .pocus-ch-item:hover {
+  background: rgba(2, 132, 199, 0.16);
+  border-color: #38bdf8;
+}
+
+.pocus-ch-item.is-mastered {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.pocus-ch-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(2, 132, 199, 0.14);
+  color: #0369a1;
+  flex-shrink: 0;
+}
+
+body.dark .pocus-ch-num {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.pocus-ch-item.is-mastered .pocus-ch-num {
+  background: rgba(16, 185, 129, 0.22);
+  color: #059669;
+}
+
+body.dark .pocus-ch-item.is-mastered .pocus-ch-num {
+  color: #34d399;
+}
+
+.pocus-ch-info strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ron-text-primary, #0f172a);
+  line-height: 1.3;
+}
+
+body.dark .pocus-ch-info strong {
+  color: #f8fafc;
+}
+
+.pocus-ch-info small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ron-text-muted, #64748b);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+/* Interactive Tools (VExUS Trainer, Calculators, Quiz, Cases) */
+.pocus-tool-card {
+  border-radius: 20px;
+  border: 1px solid rgba(2, 132, 199, 0.28);
+  background: var(--ron-bg-card, #ffffff);
+  padding: 20px;
+  margin-top: 16px;
+}
+
+body.dark .pocus-tool-card {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+.pocus-tool-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ron-text-primary, #0f172a);
+}
+
+body.dark .pocus-tool-title {
+  color: #f8fafc;
+}
+
+.pocus-tool-sub {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ron-text-muted, #64748b);
+}
+
+.pocus-vexus-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.pocus-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(248, 250, 252, 0.8);
+}
+
+body.dark .pocus-field {
+  background: rgba(30, 41, 59, 0.65);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+.pocus-field label {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ron-text-secondary, #334155);
+}
+
+body.dark .pocus-field label {
+  color: #cbd5e1;
+}
+
+.pocus-field select,
+.pocus-field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+body.dark .pocus-field select,
+body.dark .pocus-field input {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.32);
+}
+
+.pocus-vexus-result {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  background: rgba(2, 132, 199, 0.08);
+}
+
+.pocus-vexus-result.grade-0 {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.1);
+}
+.pocus-vexus-result.grade-1 {
+  border-color: rgba(234, 179, 8, 0.5);
+  background: rgba(234, 179, 8, 0.11);
+}
+.pocus-vexus-result.grade-2 {
+  border-color: rgba(249, 115, 22, 0.5);
+  background: rgba(249, 115, 22, 0.12);
+}
+.pocus-vexus-result.grade-3 {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.pocus-grade-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  background: #0284c7;
+}
+.grade-0 .pocus-grade-badge { background: #059669; }
+.grade-1 .pocus-grade-badge { background: #b45309; }
+.grade-2 .pocus-grade-badge { background: #c2410c; }
+.grade-3 .pocus-grade-badge { background: #b91c1c; }
+
+.pocus-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pocus-chip-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  background: rgba(2, 132, 199, 0.08);
+  color: #0369a1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 34px;
+}
+
+.pocus-chip-btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+body.dark .pocus-chip-btn {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #7dd3fc;
+}
+
+/* Media Gallery & Video Embeds */
+.pocus-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.pocus-media-card {
+  border-radius: 15px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: #0b1220;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.pocus-media-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #050a14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pocus-media-stage img,
+.pocus-media-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.pocus-media-stage svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pocus-media-cap {
+  padding: 10px 12px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #e2e8f0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.pocus-media-cap strong {
+  display: block;
+  color: #f8fafc;
+  font-size: 12.5px;
+  margin-bottom: 3px;
+}
+
+.pocus-media-attr {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+/* Video Link Cards (Safe, zero broken iframes) */
+.pocus-video-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.pocus-video-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1px solid rgba(2, 132, 199, 0.28);
+  background: rgba(2, 132, 199, 0.06);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pocus-video-card:hover {
+  border-color: #0284c7;
+  background: rgba(2, 132, 199, 0.12);
+}
+
+.pocus-video-play {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #dc2626;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* Chapter MCQ Quiz Box */
+.pocus-mcq-item {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(248, 250, 252, 0.7);
+  margin-top: 12px;
+}
+
+body.dark .pocus-mcq-item {
+  background: rgba(30, 41, 59, 0.55);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+.pocus-mcq-q {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ron-text-primary, #0f172a);
+}
+
+body.dark .pocus-mcq-q {
+  color: #f8fafc;
+}
+
+.pocus-mcq-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pocus-mcq-opt {
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: var(--ron-bg-card, #ffffff);
+  color: var(--ron-text-primary, #0f172a);
+  font-size: 12.8px;
+  cursor: pointer;
+  min-height: 40px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+body.dark .pocus-mcq-opt {
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+.pocus-mcq-opt:hover:not(:disabled) {
+  border-color: #0284c7;
+  background: rgba(2, 132, 199, 0.08);
+}
+
+.pocus-mcq-opt.is-correct {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.18);
+  color: #065f46;
+  font-weight: 700;
+}
+
+body.dark .pocus-mcq-opt.is-correct {
+  color: #6ee7b7;
+}
+
+.pocus-mcq-opt.is-wrong {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.16);
+  color: #991b1b;
+}
+
+body.dark .pocus-mcq-opt.is-wrong {
+  color: #fca5a5;
+}
+
+.pocus-mcq-exp {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(2, 132, 199, 0.09);
+  border-left: 3px solid #0284c7;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ron-text-secondary, #334155);
+}
+
+body.dark .pocus-mcq-exp {
+  color: #cbd5e1;
+}
+
+/* Warning / Limitation Banner */
+.pocus-warning-note {
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border-left: 3px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+  font-size: 12px;
+  line-height: 1.48;
+  color: #78350f;
+}
+
+body.dark .pocus-warning-note {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+/* Calc grid */
+.pocus-calc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pocus-calc-out {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: rgba(2, 132, 199, 0.09);
+  border: 1px solid rgba(2, 132, 199, 0.28);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ron-text-primary, #0f172a);
+}
+
+body.dark .pocus-calc-out {
+  color: #f1f5f9;
+}
+
+/* Case simulator */
+.pocus-case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.pocus-case-btn {
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(248, 250, 252, 0.72);
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+body.dark .pocus-case-btn {
+  background: rgba(30, 41, 59, 0.65);
+}
+
+.pocus-case-btn:hover,
+.pocus-case-btn.is-active {
+  border-color: #0284c7;
+  background: rgba(2, 132, 199, 0.12);
+}
+
+/* Review badge */
+.pocus-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--ron-text-muted, #64748b);
+}
+
+.pocus-pill-tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(2, 132, 199, 0.12);
+  color: #0369a1;
+}
+
+body.dark .pocus-pill-tag {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+/* Responsive */
+@media (max-width: 760px) {
+  .pocus-hero {
+    padding: 18px 16px;
+  }
+  .pocus-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .pocus-module-grid {
+    grid-template-columns: 1fr;
+  }
+  .pocus-ch-row-grid {
+    grid-template-columns: 1fr;
+  }
+  .pocus-media-grid {
+    grid-template-columns: 1fr;
+  }
+  .pocus-tool-card,
+  .pocus-chapter-list-panel {
+    padding: 15px 14px;
+  }
+}
