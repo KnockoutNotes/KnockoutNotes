@@ -688,7 +688,7 @@
       desc: "Complete intensive care syllabus — Critical Care Ultrasound (POCUS) Academy + 17 clinical ICU subsections",
       cats: [
         { id: "all", label: "All Critical Care", icon: "✦", desc: "Complete Critical Care master syllabus including POCUS Academy, Washington Manual & consensus guidelines", filter: (it) => (it.cat && it.cat.startsWith("cc_")) || ["shock", "respiratory", "abg", "antibiotics", "antimicrobials", "poisoning"].includes(it.cat) || (it.cat === "pain" && it.id !== "chronic-post-surgical-pain-neuromodulation" && it.id !== "regional-neuraxial-analgesia-catheters") || (it.id && (it.id.includes("sepsis") || it.id.includes("shock") || it.id.includes("ards") || it.id.includes("ventilator"))) },
-        { id: "cc_pocus", label: "Critical Care Ultrasound", icon: "📡", desc: "POCUS Academy — 10 modules, 80 chapters, VExUS Trainer, Calculators, Image Interpretation & Case Simulator", filter: (it) => it.cat === "cc_pocus" },
+        { id: "cc_pocus", label: "Critical Care Ultrasound", icon: "📡", desc: "10 comprehensive bedside ultrasound chapters — from physics & probe basics to Lung, Echo, IVC, VExUS, Abdomen, Diaphragm, Vascular & ICU Protocols", filter: (it) => it.cat === "cc_pocus" },
         { id: "cc_principles", label: "General Principles", icon: "🏛️", desc: "ICU organization, triage, severity scoring systems (APACHE, SOFA, NEWS2), ethics & organ donation", filter: (it) => it.cat === "cc_principles" },
         { id: "cc_airway", label: "Airway Management", icon: "🫁", desc: "Difficult airway in ICU, physiological RSI, video laryngoscopy & percutaneous tracheostomy", filter: (it) => it.cat === "cc_airway" || (it.id && it.id.includes("rsi")) || ((it.name || "").toLowerCase().includes("rsi")) },
         { id: "cc_respiratory", label: "Respiratory Critical Care", icon: "💨", desc: "ARDS, mechanical ventilation modes, APRV, waveforms, asynchrony, severe asthma & PE", filter: (it) => it.cat === "cc_respiratory" || it.cat === "respiratory" },
@@ -1891,12 +1891,9 @@
     }
 
     let groupsHTML = "";
-    const isPocusLanding = !isSearching && activeDomain === "critical" && catId === "cc_pocus" && window.KN_POCUS_ACADEMY;
     const totalEntryCount = ((getData().topics || []).length + (getData().drugs || []).length);
 
-    if (isPocusLanding) {
-      groupsHTML = window.KN_POCUS_ACADEMY.renderLandingHTML();
-    } else if (!items.length) {
+    if (!items.length) {
       groupsHTML = `
         <div style="grid-column: 1 / -1; background:var(--ron-bg-card); border-radius:24px; padding:36px; text-align:center; color:var(--ron-text-empty);">
           <div style="font-size:32px; margin-bottom:12px;">🔍</div>
@@ -1992,7 +1989,7 @@
           </div>
 
           <!-- 2. Summary Banner -->
-          ${isPocusLanding ? `` : (isSearching ? `
+          ${isSearching ? `
             <div class="ron-summary-banner ron-search-active-banner" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 20px; padding: 18px 22px; margin-bottom: 20px; backdrop-filter: blur(12px);">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
                 <div style="display:flex; align-items:center; gap:16px;">
@@ -2045,10 +2042,10 @@
                 </div>
               </div>
             </div>
-          `)}
+          `}
 
           <!-- Study Progress & Recall Metrics Bar -->
-          ${isPocusLanding ? `` : (() => {
+          ${(() => {
             const stats = getStudyProgressStats();
             return `
               <div class="kn-study-progress-tracker" style="margin: 0 0 16px 0; padding: 12px 16px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; backdrop-filter: blur(8px);">
@@ -2072,7 +2069,7 @@
           })()}
 
           <!-- Study Dashboard & Spaced Repetition Hub -->
-          ${isPocusLanding ? `` : renderStudyDashboardHTML(getData())}
+          ${renderStudyDashboardHTML(getData())}
 
           <!-- 3. Connected Cards Grid -->
           <div class="ron-flowchart-stage">

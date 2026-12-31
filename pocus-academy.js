@@ -17,13 +17,605 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  // Merge all 3 curriculum parts
+  // Merge all 3 curriculum parts as underlying knowledge base
   const p1 = root.KN_POCUS_PART1 || { modules: [], chapters: [] };
   const p2 = root.KN_POCUS_PART2 || { modules: [], chapters: [] };
   const p3 = root.KN_POCUS_PART3 || { modules: [], chapters: [] };
 
   const MODULES = [...p1.modules, ...p2.modules, ...p3.modules].sort((a, b) => a.num - b.num);
-  const CHAPTERS = [...p1.chapters, ...p2.chapters, ...p3.chapters];
+  const SUBCHAPTERS = [...p1.chapters, ...p2.chapters, ...p3.chapters];
+  const SUBCHAPTER_MAP = new Map(SUBCHAPTERS.map((c) => [c.id, c]));
+
+  const TEN_CHAPTER_GUIDES = [
+    {
+      id: "pocus-m01", modId: "m01", num: 1,
+      name: "Module 01 — Basics of Ultrasound & Knobology",
+      short: "Module 01: Basics & Knobology",
+      tagline: "Learn POCUS from scratch: how ultrasound waves form images, which probe to pick, how to optimize Depth/Gain/Focus, and how to read artifacts.",
+      whenToDo: [
+        "Before performing any bedside lung, cardiac, vascular, or abdominal scan — knobology and probe orientation determine whether your image is diagnostic or misleading.",
+        "Whenever switching between organ presets (Cardiac vs Lung vs Abdomen vs Vascular), because screen orientation markers and artifact suppression settings flip automatically.",
+        "During every sterile procedure (CVC, arterial line, thoracentesis) to enforce ALARA safety and proper probe disinfection."
+      ],
+      keyConcept: "Ultrasound is a pulse-echo radar: soft tissue conducts sound at ~1,540 m/s. Air reflects >99% of the beam (requiring gel on skin), while fluid lets sound pass cleanly (appearing black/anechoic with bright posterior enhancement).",
+      setupTable: {
+        headers: ["Probe", "Frequency", "Shape on Screen", "Best Used For (When to Pick)"],
+        rows: [
+          ["Linear Array", "7–15 MHz", "Flat rectangle", "Superficial targets (<6 cm): IJV/radial lines, DVT, anterior pleura, airway, diaphragm thickness"],
+          ["Phased Array", "1–5 MHz", "Narrow triangle (point top)", "Between ribs: Focused Echo (PLAX/PSAX/A4C/SC), CW/PW Doppler, rapid lung/eFAST"],
+          ["Curvilinear", "2–5 MHz", "Wide curved fan", "Deep wide targets: Abdomen, eFAST, renal/bladder, aorta, VExUS (HV/PV/IRV), paracentesis"]
+        ]
+      },
+      howToSteps: [
+        "1. Position the bed at waist height and place the ultrasound machine across from you so your probe hand and screen gaze align naturally.",
+        "2. Apply generous coupling gel to eliminate skin-to-probe air gaps, and rest your ulnar pinky/ring finger lightly on the patient's skin as an anchor so the probe never drifts.",
+        "3. Check the screen indicator dot: in General/Lung/Abdomen/Vascular presets, the dot is TOP-LEFT (probe marker points to patient's head or right). In Cardiac preset, the dot is TOP-RIGHT.",
+        "4. Optimize 4 knobs in order: Preset → Depth (target fills 75% of screen) → Overall Gain/TGC (fluid stays black, tissue mid-gray) → Focal Zone (align marker at target depth).",
+        "5. Use the 5 micro-movements intentionally — Slide, Fan/Sweep, Rock (heel-toe), Rotate 90°, and Compress — moving one axis at a time."
+      ],
+      pearl: "A-lines and B-lines are diagnostic artifacts! Always use a dedicated Lung preset (which turns OFF tissue harmonics and spatial compounding) so lung artifacts are not accidentally erased.",
+      compareTable: {
+        headers: ["Imaging Mode", "How It Works", "When to Use It"],
+        rows: [
+          ["B-mode (2D)", "Grayscale brightness cross-section", "Every scan: anatomy, effusions, needle guidance, compression"],
+          ["M-mode", "Single scan line plotted over time", "High-speed motion: lung seashore/barcode, TAPSE, EPSS, IVC"],
+          ["Colour Doppler", "Color-coded flow direction (BART: Blue Away, Red Toward)", "Check vessel patency, regurgitation, and locate arteries before puncture"],
+          ["PW Doppler", "Samples exact gate depth; aliases at high speed", "LVOT VTI, hepatic/portal/intrarenal venous VExUS waveforms"],
+          ["CW Doppler", "Measures unlimited speed along whole line", "High-velocity tricuspid regurgitation (TR) or aortic stenosis jets"]
+        ]
+      },
+      pitfall: "Never measure Doppler velocity at an insonation angle >60° (cosine error causes massive underestimation; at 90° flow disappears completely). Always inspect probe faces for vertical dark crystal-dropout bands.",
+      example: "A beginner scanning a femoral vein sees zero Colour Doppler signal despite a patent vessel. By rocking the probe 30° so blood flows toward the probe rather than perpendicular (90°) and lowering Colour PRF scale to 20 cm/s, crisp color flow immediately appears.",
+      media: ["aorta_normal", "lung_b_lines", "ijv_neck"],
+      diagrams: ["physics-probes"],
+      videoGroup: "fundamentals",
+      interactiveTool: null
+    },
+    {
+      id: "pocus-m02", modId: "m02", num: 2,
+      name: "Module 02 — Lung Ultrasound (POCUS)",
+      short: "Module 02: Lung Ultrasound",
+      tagline: "Step-by-step bedside lung scanning: lung sliding, A-lines vs B-lines, pneumothorax (lung point), pleural effusion, consolidation, ARDS vs oedema, and LUS scoring.",
+      whenToDo: [
+        "Immediate evaluation of acute hypoxia, tachypnea, ventilator desaturation, or post-intubation/post-CVC tube and pneumothorax check.",
+        "Differentiating cardiogenic pulmonary oedema, ARDS, pneumonia, pleural effusion, and COPD/asthma in <3 minutes at the bedside.",
+        "Monitoring PEEP recruitment, prone positioning, and spontaneous breathing trial (SBT) derecruitment."
+      ],
+      keyConcept: "Normal air-filled lung blocks sound waves, so lung POCUS reads pleural artifacts: crisp sliding + horizontal A-lines = aerated lung; ≥3 vertical laser-like B-lines = interstitial fluid; absent sliding + barcode + lung point = pneumothorax.",
+      setupTable: {
+        headers: ["Scanning Zone", "Probe Choice", "What You Are Looking For"],
+        rows: [
+          ["Anterior Chest (Supine 2nd–4th ICS MCL)", "Linear (7–15 MHz) or Phased/Curvilinear", "Lung sliding & A-lines (pneumothorax rises anteriorly when supine!)"],
+          ["Lateral / Axillary Zones", "Curvilinear or Phased (2–5 MHz)", "B-lines, subpleural consolidations, lateral lung point"],
+          ["PLAPS (Posterolateral Base)", "Curvilinear or Phased (14–18 cm depth)", "Dependent pleural effusion (spine sign), consolidation (hepatization)"]
+        ]
+      },
+      howToSteps: [
+        "1. Select the Lung preset (harmonics & compounding OFF). Hold the probe longitudinally (marker toward head) over the 2nd–3rd anterior intercostal space.",
+        "2. Find the 'Bat Sign': two dark rib shadows flanking a bright horizontal white line ~0.5 cm deeper (the pleural line).",
+        "3. Look for 'Lung Sliding' (shimmering/ants marching along the pleural line). Activate M-mode: normal sliding creates 'Waves above, Sand below' (Seashore Sign).",
+        "4. Check for A-lines (equidistant horizontal echoes = air) vs B-lines (vertical laser beams from pleura to bottom of screen erasing A-lines; ≥3 per space = B+ interstitial syndrome).",
+        "5. Slide to the posterolateral base (PLAPS) above the liver/spleen to screen for anechoic pleural effusion (Balik volume mL ≈ 20 × max separation in mm) or tissue-like consolidation."
+      ],
+      pearl: "Seeing lung sliding, a single true B-line, OR a cardiac-synchronous 'lung pulse' rules OUT pneumothorax at that exact intercostal space with ~100% negative predictive value.",
+      compareTable: {
+        headers: ["Condition", "Pleural Sliding", "M-mode / Key Sign", "Parenchymal Pattern"],
+        rows: [
+          ["Normal / COPD / PE", "Present", "Seashore sign", "A-lines (<3 B-lines)"],
+          ["Pneumothorax", "Absent", "Barcode / Stratosphere + Lung Point (100% specific)", "A-lines only; zero B-lines"],
+          ["Cardiogenic Oedema", "Present", "Seashore sign", "Symmetric bilateral B-lines, smooth thin pleura"],
+          ["ARDS", "Often reduced", "Patchy + spared areas", "Heterogeneous B-lines, thick irregular pleura, subpleural consolidations"],
+          ["Pneumonia", "Variable", "Shred sign + Dynamic air bronchograms", "Tissue-like ('hepatization') + branching moving air"],
+          ["Pleural Effusion", "Lung floats", "Sinusoid sign + Thoracic Spine Sign", "Anechoic dependent space (Quad sign)"]
+        ]
+      },
+      pitfall: "In a patient with ARDS or mainstem intubation, lung sliding may be absent WITHOUT pneumothorax. Always search laterally for a 'Lung Point' (transition from barcode to seashore) before needle decompression in stable patients.",
+      example: "Post-right IJV cannulation, a patient becomes hypoxic. Anterior right chest shows absent sliding, A-lines, and M-mode barcode sign. Sliding laterally to the mid-axillary line reveals an alternating seashore/barcode Lung Point — confirming iatrogenic pneumothorax.",
+      media: ["lung_seashore", "lung_b_lines", "lung_effusion", "lung_ptx_s1", "lung_ptx_s2"],
+      diagrams: ["lung-normal-vs-ptx", "lung-b-vs-consol"],
+      videoGroup: "lung",
+      interactiveTool: null
+    },
+    {
+      id: "pocus-m03", modId: "m03", num: 3,
+      name: "Module 03 — Critical Care Echocardiography (FoCUS)",
+      short: "Module 03: Critical Care Echo",
+      tagline: "Master the 5 core FoCUS views (PLAX, PSAX, A4C, A5C, Subcostal) to evaluate LV EF, RV strain (TAPSE/D-sign), tamponade, and LVOT VTI stroke volume.",
+      whenToDo: [
+        "Undifferentiated shock, unexplained hypotension, or low cardiac output state to separate pump failure, tamponade, massive PE, and hypovolemia.",
+        "Before escalating catecholamines in hyperdynamic shock (screen for dynamic LVOT obstruction / SAM) or giving large fluid boluses.",
+        "During cardiac arrest pulse checks (<10s subcostal CASA view) and acute post-MI decompensation."
+      ],
+      keyConcept: "Focused Cardiac Ultrasound (FoCUS) answers five urgent bedside questions ('5 Es'): Effusion/Tamponade, Ejection (LV EF), Equality (RV/LV size & D-sign), Exit (IVC), and Entrance/Outflow (LVOT VTI).",
+      setupTable: {
+        headers: ["Core View", "Probe Position & Marker", "Key Structures & Clinical Questions"],
+        rows: [
+          ["PLAX", "3rd–4th left ICS; marker → right shoulder (10 o'clock)", "LV EF (EPSS <7 mm), pericardial vs pleural effusion (descending Ao landmark)"],
+          ["PSAX", "Rotate 90° CW from PLAX (marker → left shoulder 2 o'clock)", "Circular LV EF, regional wall motion, septal D-sign (RV strain)"],
+          ["Apical 4C / 5C", "Apex (PMI), marker → patient's left (3 o'clock); tilt ant. for A5C", "RV/LV ratio (<0.6), TAPSE (≥17 mm), McConnell sign; A5C for LVOT VTI"],
+          ["Subcostal 4C", "Flat (<15°) below xiphoid; marker → left (3 o'clock)", "Pericardial effusion, COPD rescue view, CPR pulse-check view"]
+        ]
+      },
+      howToSteps: [
+        "1. Select the Phased-Array probe and Cardiac preset (screen dot TOP-RIGHT). Place patient supine or slight left lateral decubitus.",
+        "2. Start at PLAX (left sternal border, 3rd–4th ICS, marker to right shoulder). Check the descending thoracic aorta behind the LA: pericardial fluid tracks ANTERIOR to it; pleural fluid tracks POSTERIOR.",
+        "3. Rotate 90° clockwise to PSAX at the papillary muscle level. Confirm circular LV symmetry (no oval foreshortening) and look for septal flattening ('D-sign').",
+        "4. Slide to the cardiac apex for A4C (marker to 3 o'clock). Compare RV to LV basal width (normal RV <2/3 LV) and place M-mode on the lateral tricuspid annulus for TAPSE (normal ≥17 mm).",
+        "5. Tilt the probe tail down (anterior sweep) into A5C, place the PW Doppler gate 0.5 cm proximal to the aortic valve, and trace LVOT VTI (normal 18–22 cm; SV = 0.785 × D² × VTI)."
+      ],
+      pearl: "Before adding epinephrine to a hyperdynamic 'septic' heart with worsening hypotension, check A5C/A3C CW Doppler for a late-peaking 'dagger-shaped' jet and systolic anterior motion (SAM) — dynamic LVOTO worsens with inotropes!",
+      compareTable: {
+        headers: ["Echo Parameter", "Normal Reference", "Abnormal / ICU Action Threshold"],
+        rows: [
+          ["Visual LVEF / EPSS", "EF 55–65%; EPSS <7 mm", "EPSS >10 mm = reduced EF; 'kissing papillary muscles' = hyperdynamic/empty"],
+          ["RV/LV Basal Ratio (A4C)", "< 0.6", "≥ 1.0 = RV dilation (check RV wall >5 mm for chronicity vs acute PE)"],
+          ["TAPSE (M-mode)", "≥ 17 mm", "< 17 mm = longitudinal RV systolic dysfunction"],
+          ["Tamponade Signs", "No collapse", "RA systolic collapse (>1/3 cycle) + RV diastolic collapse + plethoric IVC"],
+          ["LVOT VTI (A5C)", "18–22 cm", "< 14 cm = low stroke volume; ΔVTI ≥10–12% on PLR = fluid responsive"]
+        ]
+      },
+      pitfall: "Cardiogenic tamponade is a hemodynamic diagnosis: an effusion with RV diastolic collapse needs urgent drainage, whereas severe pulmonary hypertension can mask RV collapse. Conversely, an anterior epicardial fat pad does NOT track behind the LA.",
+      example: "A post-op patient has BP 74/48 and high CVP. PLAX shows a 1.8 cm anechoic space anterior to the descending aorta with inward diastolic collapse of the RV free wall — confirming tamponade and prompting immediate drainage.",
+      media: ["plax_cine", "psax_pm_cine", "a4c_cine", "a5c_cine", "subcostal_4c_cine", "tamponade_cine"],
+      diagrams: ["cardiac-focus-views"],
+      videoGroup: "cardiac",
+      interactiveTool: "calc-lvot"
+    },
+    {
+      id: "pocus-m04", modId: "m04", num: 4,
+      name: "Module 04 — IVC & Haemodynamic Ultrasound",
+      short: "Module 04: IVC & Haemodynamics",
+      tagline: "How to scan the IVC and IJV accurately, calculate collapsibility vs distensibility, perform Passive Leg Raising (PLR), and separate fluid responsiveness from fluid tolerance.",
+      whenToDo: [
+        "Estimating right atrial pressure (RAP) and screening the IVC ≥2.0 cm entry gate for systemic venous congestion (VExUS).",
+        "Testing fluid responsiveness dynamically via Passive Leg Raising (PLR + ΔLVOT VTI) before committing to an irreversible crystalloid bolus.",
+        "Assessing fluid tolerance before giving fluids in sepsis, ARDS, or AKI."
+      ],
+      keyConcept: "Fluid Responsiveness (PLR ΔVTI ≥10–12%) does NOT mean Fluid Tolerance! A healthy heart is always fluid-responsive, yet giving fluid to a patient with bilateral B-lines or VExUS ≥2 worsens organ oedema.",
+      setupTable: {
+        headers: ["Patient State", "Index & Formula", "Validated Cutoff & Caveats"],
+        rows: [
+          ["Spontaneous Breathing", "Collapsibility CI = (Dmax − Dmin)/Dmax × 100", "ASE RAP: ≤2.1 cm & >50% = 3 mmHg; >2.1 cm & <50% = 15 mmHg. Invalid in labored breathing!"],
+          ["Controlled Ventilation (Vt ≥8 mL/kg, sinus)", "Distensibility dIVC = (Dmax − Dmin)/Dmin × 100", "≥ 18% (Barbier) or ΔIVC ≥12% (Feissel) predicts fluid responsiveness. Blunted in ARDS low Vt!"],
+          ["Any Ventilation / Arrhythmia", "Passive Leg Raising (PLR) + ΔLVOT VTI", "≥ 10–12% rise in VTI at 30–60 s predicts fluid responsiveness reversibly"]
+        ]
+      },
+      howToSteps: [
+        "1. Place a Phased-Array or Curvilinear probe in the subcostal midline, marker pointing cephalad (12 o'clock).",
+        "2. Find the IVC entering the right atrium and hepatic vein confluence. Measure max/min diameter 1–2 cm caudal to the hepatic vein junction (avoiding diaphragmatic tethering).",
+        "3. Rotate 90° into short-axis to verify you are slicing the true center of the IVC (avoiding 'cylinder-tangent' off-axis underestimation).",
+        "4. If abdominal dressings block subcostal views, use the right mid-axillary transhepatic window or scan the Internal Jugular Vein (IJV) at 30°–45° head-of-bed elevation floating the linear probe on thick gel.",
+        "5. For PLR: start from 45° semi-recumbent, measure baseline LVOT VTI, tilt bed to 0° trunk + 45° legs without touching the patient, and re-measure VTI at 30–60 seconds."
+      ],
+      pearl: "Use B-mode cine tracking rather than stationary M-mode when measuring IVC variation — during inspiration the diaphragm shifts the IVC laterally out of a fixed M-mode line, creating false collapse.",
+      compareTable: {
+        headers: ["IVC Trap / Confounder", "False Direction", "How to Avoid Error"],
+        rows: [
+          ["Cylinder-tangent off-axis scan", "Falsely small IVC", "Confirm circular lumen in short-axis"],
+          ["Labored spontaneous inspiration (COPD/asthma)", "False >50% collapse despite high CVP", "Do not use IVC CI; check Echo/PLR/Lung"],
+          ["High PEEP / Endurance athlete", "Large IVC (>2.1 cm) without overload", "Check VExUS Doppler before diagnosing congestion"],
+          ["Intra-abdominal hypertension (ACS)", "Collapsed IVC & false-negative PLR", "Integrate IJV, Echo, and clinical IAP"]
+        ]
+      },
+      pitfall: "Never give a fluid bolus solely because the IVC is <2.0 cm in a tachypneic, air-hungry patient, and never withhold needed preload solely because high PEEP keeps the IVC >2.1 cm without checking VExUS.",
+      example: "A septic ARDS patient has a 14% rise in LVOT VTI on PLR (fluid-responsive), but already shows diffuse B-lines and E/e' = 17. Because fluid tolerance is exhausted, norepinephrine is titrated rather than giving more crystalloid.",
+      media: ["subcostal_ivc_gif", "ijv_neck", "a5c_cine", "aorta_normal"],
+      diagrams: ["ivc-hemodynamics"],
+      videoGroup: "ivc",
+      interactiveTool: "calc-ivc"
+    },
+    {
+      id: "pocus-m05", modId: "m05", num: 5,
+      name: "Module 05 — VExUS: Venous Excess Ultrasound",
+      short: "Module 05: VExUS Academy",
+      tagline: "Flagship VExUS guide: systemic venous congestion physiology, HV/PV/IRV Doppler waveforms, PPF formula, and the exact Beaubien-Souligny (2020) grading algorithm.",
+      whenToDo: [
+        "Evaluating acute kidney injury (AKI), cardiorenal syndrome, or oliguria in patients with elevated CVP or positive fluid balance.",
+        "Deciding when to stop fluid resuscitation or actively initiate de-resuscitation (diuretics/ultrafiltration) once vasopressors stabilize.",
+        "Whenever IVC diameter is ≥2.0 cm and you need objective proof of whether central venous pressure is transmitting backward into solid organs."
+      ],
+      keyConcept: "Organ perfusion pressure = MAP − CVP. When venous compliance is exhausted, right atrial pressure pulses shoot backward into the hepatic, portal, and encapsulated renal veins ('renal tamponade'). Beaubien-Souligny (2020) VExUS-C requires IVC ≥2.0 cm as the mandatory entry gate, then counts SEVERE Doppler beds.",
+      setupTable: {
+        headers: ["VExUS Step", "Window & Probe", "Normal", "Mild Abnormality", "Severe Abnormality (Counts for Grade 2/3)"],
+        rows: [
+          ["0. IVC Gate", "Subcostal / RUQ (Curvilinear)", "< 2.0 cm → Stops at Grade 0", "≥ 2.0 cm → Enter Doppler", "≥ 2.0 cm required for Grades 1–3"],
+          ["1. Hepatic Vein (HV)", "RUQ / Subcostal + ECG", "S > D (both below baseline)", "S < D (both below baseline)", "S-wave reversal ABOVE baseline"],
+          ["2. Portal Vein (PV)", "RUQ transhepatic (thick bright wall)", "PPF < 30% (continuous)", "PPF 30% – 49%", "PPF ≥ 50% (or biphasic Vmin ≤ 0)"],
+          ["3. Intrarenal Vein (IRV)", "Flank corticomedullary junction", "Continuous flow below baseline", "Biphasic (S + D peaks)", "Monophasic (diastolic D-only)"]
+        ]
+      },
+      howToSteps: [
+        "1. Select a Curvilinear (2–5 MHz) Abdominal preset and attach 3-lead ECG cables so you can reliably separate ventricular systole (S) from diastole (D).",
+        "2. Measure IVC maximum diameter 1–2 cm caudal to the hepatic veins: if IVC <2.0 cm, formal VExUS Grade = 0 (stop here!). If IVC ≥2.0 cm, proceed to the 3 Doppler beds.",
+        "3. Hepatic Vein PW Doppler: drop Colour PRF to 15–25 cm/s, place gate 1–2 cm proximal to IVC junction. Grade Normal (|S|>|D|), Mild (|S|<|D|), or Severe (S flips above baseline).",
+        "4. Portal Vein PW Doppler: locate the bright-walled main/right portal vein (hepatopetal red flow toward probe). Measure Vmax and Vmin; calculate PPF = (Vmax − Vmin) / Vmax × 100.",
+        "5. Intrarenal Venous PW Doppler: place Colour/Power box over renal cortex/corticomedullary junction (PRF 10–15 cm/s), ask for brief end-expiratory hold if able, and sample interlobar vessels (artery above, vein below baseline)."
+      ],
+      pearl: "Formal VExUS-C Scoring: IVC <2.0 cm = Grade 0. IVC ≥2.0 cm + 0 severe = Grade 1 (even if all 3 beds are mild!). IVC ≥2.0 cm + 1 severe = Grade 2. IVC ≥2.0 cm + ≥2 severe = Grade 3.",
+      compareTable: {
+        headers: ["Confounder", "What It Mimics", "How to Interpret Safely"],
+        rows: [
+          ["Severe Tricuspid Regurgitation", "HV S-wave reversal even without volume overload", "Check PV & IRV; trend serial change rather than targeting Grade 0"],
+          ["Cirrhosis / AV Shunts / Low BMI", "Portal pulsatility PPF >30–50% with normal CVP", "If IVC <2.0 cm, formal VExUS stays Grade 0"],
+          ["Hepatic Artery Contamination", "Tall systolic spikes inflating portal Vmax & PPF", "Narrow PW gate (2–4 mm) strictly inside portal lumen"],
+          ["Hydronephrosis / Severe CKD", "Biphasic/monophasic IRV independent of CVP", "Exclude obstruction on B-mode first"]
+        ]
+      },
+      pitfall: "Never prescribe aggressive diuresis from VExUS alone without checking forward cardiac output (LVOT VTI) — cardiac tamponade or severe RV infarction can show VExUS Grade 3 alongside critically low forward flow.",
+      example: "A post-CABG patient with AKI has IVC 2.4 cm, HV S-reversal (Severe), PV PPF 62% (Severe), and IRV monophasic (Severe) → VExUS Grade 3. Guided diuresis reduces PPF to 22% over 36 hours as urine output recovers.",
+      media: ["portal_vein_doppler", "subcostal_ivc_gif", "liver_ruq", "renal_normal"],
+      diagrams: ["vexus-algorithm", "vexus-hv-doppler", "vexus-pv-doppler", "vexus-irv-doppler"],
+      videoGroup: "vexus",
+      interactiveTool: "vexus-trainer"
+    },
+    {
+      id: "pocus-m06", modId: "m06", num: 6,
+      name: "Module 06 — Abdominal & Renal POCUS",
+      short: "Module 06: Abdominal & Renal",
+      tagline: "How to perform eFAST in trauma, scan kidneys for hydronephrosis, calculate bladder volume, screen for AAA (outer-to-outer), and map safe paracentesis.",
+      whenToDo: [
+        "Blunt or penetrating trauma (eFAST) to rapidly detect hemoperitoneum, hemothorax, or pericardial blood in <3 minutes.",
+        "Sudden oliguria or 'anuria' in the ICU (scan bladder for obstructed Foley + kidneys for hydronephrosis BEFORE labeling intrinsic ATN).",
+        "Abdominal/flank pain with hypotension in older smokers (screen for AAA) or cirrhotic sepsis/ascites mapping."
+      ],
+      keyConcept: "In supine trauma, RUQ fluid pools in Morison's pouch AND the caudal liver tip, while LUQ fluid collects FIRST superiorly in the left subphrenic space. Always measure AAA outer-wall to outer-wall (≥3.0 cm) to avoid missing mural thrombus.",
+      setupTable: {
+        headers: ["Exam", "Window / Landmarks", "Key Threshold / Formula"],
+        rows: [
+          ["eFAST", "RUQ (Morison + caudal liver tip), LUQ (subphrenic), Pelvis, Cardiac, Ant. Chest", "Detects ~200–500 mL fluid; negative FAST does NOT rule out retroperitoneal bleed"],
+          ["Renal", "Mid/posterior-axillary coronal ('knuckles to bed' on left)", "Apply Colour Doppler so renal vessels/parapelvic cysts are not misread as hydronephrosis"],
+          ["Bladder", "Suprapubic transverse (W, H) & sagittal (L)", "Volume (mL) ≈ 0.75 × W × H × L; confirm Foley balloon inside lumen"],
+          ["Aorta (AAA)", "Epigastrium to iliac bifurcation (left of spine)", "Outer-to-outer ≥3.0 cm = AAA (iliac ≥1.5 cm); ruptured AAA bleeds retroperitoneally"],
+          ["Biliary", "RUQ subcostal / Main Lobar Fissure", "Ant. GB wall <3 mm, CBD ≤6 mm; ICU hypoalbuminemia/ascites thickens wall without cholecystitis"]
+        ]
+      },
+      howToSteps: [
+        "1. Select the Curvilinear (2–5 MHz) Abdominal probe (depth 16–22 cm, marker cephalad for sagittal, patient's right for transverse).",
+        "2. For eFAST: sweep RUQ (liver tip + hepatorenal recess + R costophrenic angle), LUQ (subphrenic space above spleen + splenorenal + L costophrenic), subcostal cardiac, and suprapubic pelvis before Foley drains.",
+        "3. For Kidneys & Bladder: scan both kidneys in two planes with Colour Doppler over the renal sinus; then scan suprapubically for bladder W × H × L and Foley balloon position.",
+        "4. For Abdominal Aorta: anchor the bright curved vertebral body shadow, locate the pulsatile aorta just left of midline, and measure outer-to-outer at proximal, mid, distal, and iliac bifurcation levels.",
+        "5. For Ascites: map a ≥3–5 cm bowel-free pocket, then switch to Linear + Colour Doppler over the abdominal wall to clear the inferior epigastric artery before paracentesis."
+      ],
+      pearl: "Anuric ICU patient? Always scan the bladder FIRST — a kinked or clot-occluded Foley catheter showing 600 mL around a visible Foley balloon solves 'anuria' in 30 seconds.",
+      compareTable: {
+        headers: ["Structure / Finding", "True Pathology", "Common Mimic to Exclude"],
+        rows: [
+          ["Free Peritoneal Fluid", "Sharp concave anechoic triangles", "Fluid-filled peristalsing bowel loops"],
+          ["Hydronephrosis", "Branching communicating anechoic calyces", "Prominent renal veins (Colour Doppler!) or parapelvic cysts"],
+          ["AAA", "Outer-to-outer ≥3.0 cm including mural thrombus", "Measuring only patent inner lumen inside thrombus"],
+          ["Acute Cholecystitis", "Stones + wall >3 mm + pericholecystic fluid + Murphy", "Hypoalbuminemia / CHF / ascites wall thickening"]
+        ]
+      },
+      pitfall: "A negative FAST exam in a hypotensive patient with a 6.5 cm AAA does NOT rule out rupture — ruptured AAAs bleed into the retroperitoneum, not the peritoneal cavity.",
+      example: "An elderly smoker presents with hypotension, flank pain, and a negative FAST. Epigastric transverse POCUS reveals a 6.4 cm outer-to-outer AAA with thick mural thrombus, prompting immediate vascular surgery activation.",
+      media: ["efast_trauma_cine", "abdominal_free_fluid", "liver_ruq", "renal_normal", "renal_hydro_upj", "renal_hydro_thin", "aorta_normal", "aaa_axial", "aaa_thrombus"],
+      diagrams: ["efast-zones"],
+      videoGroup: "abdomen",
+      interactiveTool: null
+    },
+    {
+      id: "pocus-m07", modId: "m07", num: 7,
+      name: "Module 07 — Diaphragm & Airway Ultrasound",
+      short: "Module 07: Diaphragm & Airway",
+      tagline: "EXODUS 2022 diaphragm excursion & thickening fraction (DTF), weaning failure prediction (WIPO vs diaphragm weakness), ETT confirmation, and cricothyroid membrane mapping.",
+      whenToDo: [
+        "During a Spontaneous Breathing Trial (SBT) to diagnose why a patient fails weaning: diaphragm weakness (DTF <20%, DE <1.0 cm) vs weaning-induced pulmonary oedema (rising B-lines + E/e').",
+        "Serial ICU monitoring for Ventilator-Induced Diaphragmatic Dysfunction (VIDD) or post-op phrenic palsy.",
+        "Real-time airway management: pre-induction cricothyroid membrane marking, confirming ETT vs esophageal intubation ('double-tract sign'), and gastric aspiration risk."
+      ],
+      keyConcept: "EXODUS (2022) DTF = (Tdi − Tde) / Tde × 100. Active muscle contraction thickens the diaphragm (normal DTF ≥20–30%), whereas passive positive-pressure ventilator breaths push the diaphragm downward (excursion) WITHOUT thickening.",
+      setupTable: {
+        headers: ["Parameter / View", "Probe & Window", "Normal / Weaning Threshold"],
+        rows: [
+          ["Diaphragm Excursion (DE)", "Curvilinear/Phased; Right subcostal hepatic window (M-mode angle <30°)", "≥ 1.0–1.1 cm during unassisted spontaneous breathing"],
+          ["Diaphragm Thickness & DTF", "Linear (7–15 MHz); Right 8th–10th ICS ant-mid axillary (ZOA)", "Tde 1.5–2.5 mm (<1.5 mm atrophy); DTF ≥ 20–30% predicts SBT success"],
+          ["Airway / ETT Confirmation", "Linear (7–15 MHz); Transverse suprasternal notch", "Single air-mucosa interface; 'Double-tract sign' = esophageal intubation"]
+        ]
+      },
+      howToSteps: [
+        "1. Start on the RIGHT side (the liver gives a >90% reliable window; gastric gas often blocks the left). For Excursion: place a curvilinear/phased probe subcostally aiming cephalad/dorsally, pass M-mode perpendicular (<30°) to the dome, and average 3 unassisted breaths.",
+        "2. For Thickness & DTF (Zone of Apposition): place a linear probe at the right 8th–10th ICS (anterior-mid axillary line). Confirm the lung curtain sliding down at the top of the screen.",
+        "3. Identify the trilaminar diaphragm (bright pleura – dark muscle – bright peritoneum). Freeze in M-mode or B-mode and measure inner-edge to inner-edge at end-expiration (Tde) and peak inspiration (Tdi).",
+        "4. For Airway: place the linear probe transversely just above the suprasternal notch. Identify the bright tracheal air-mucosa curve; a second air-filled lumen lateral/posterior ('double-tract sign') means esophageal intubation.",
+        "5. Use longitudinal neck scanning ('string of pearls' tracheal rings leading up to the cricoid 'bullet') to mark the cricothyroid membrane before difficult airway induction."
+      ],
+      pearl: "Pair Lung + Heart + Diaphragm during an SBT: preserved DTF (≥30%) with surging B-lines and E/e' >14 diagnoses Weaning-Induced Pulmonary Oedema (WIPO), whereas A-profile lungs with DTF <20% diagnoses diaphragm pump failure.",
+      compareTable: {
+        headers: ["Measurement", "What It Reflects", "Key Limitation"],
+        rows: [
+          ["Diaphragmatic Excursion (DE)", "Dome displacement (cm)", "Invalid on controlled/high-PS ventilation (passive ventilator push!)"],
+          ["Thickening Fraction (DTF %)", "Active inspiratory muscle contraction", "Requires careful caliper placement at ZOA (8th–10th ICS)"],
+          ["Airway Tracheal US", "Direct ETT vs esophageal visualization", "Works even in cardiac arrest when capnography fails"]
+        ]
+      },
+      pitfall: "Never measure diaphragmatic excursion during mandatory or high-pressure-support breaths to judge muscle strength — positive airway pressure passively pushes even a paralyzed diaphragm downward.",
+      example: "A patient fails an SBT at 20 minutes with tachypnea. Lung US shows A-lines, E/e' is 7, and right ZOA DTF is only 11% (Tde 1.8 mm → Tdi 2.0 mm) with DE 0.7 cm — pinpointing ventilator-induced diaphragmatic dysfunction.",
+      media: ["diaphragm_cine", "lung_seashore"],
+      diagrams: ["diaphragm-za"],
+      videoGroup: "diaphragm",
+      interactiveTool: "calc-diaphragm"
+    },
+    {
+      id: "pocus-m08", modId: "m08", num: 8,
+      name: "Module 08 — Vascular Ultrasound & Guided Procedures",
+      short: "Module 08: Vascular & Procedures",
+      tagline: "PERSEUS-guided vascular access (IJV, axillary/subclavian, femoral, radial A-line, DIVA), 2-region DVT compression scan, and safe thoracentesis/paracentesis.",
+      whenToDo: [
+        "Every central venous catheter (IJV, subclavian/axillary, femoral), difficult peripheral IV (DIVA), and radial/femoral arterial line placement.",
+        "Rapid bedside screening for proximal lower-extremity DVT in hypoxemia, unilateral leg swelling, or suspected PE.",
+        "Before every bedside thoracentesis or paracentesis to confirm fluid depth, avoid organs/arteries, and cut pneumothorax/bleeding risk."
+      ],
+      keyConcept: "PERSEUS (2020) rule: pre-scan BOTH sides for patency/overlap, track the needle tip continuously (dynamic walk-down in short-axis or full shaft in-plane), and ALWAYS confirm the guidewire inside the vein in TWO planes (short + long axis) before dilating.",
+      setupTable: {
+        headers: ["Procedure", "Probe & Key Landmarks", "Mandatory Safety Rule"],
+        rows: [
+          ["IJV Cannulation", "Linear (7–15 MHz); head neutral or ≤15–30°", "Keep head near-neutral (sharp turn overlaps IJV over carotid); confirm wire in 2 planes"],
+          ["Axillary / Subclavian", "Linear infraclavicular; vein anterior/inferior to artery", "In-plane tracking protects bright pleural line directly underneath"],
+          ["Femoral Access", "Linear at inguinal crease; NAVEL lateral→medial", "Puncture BELOW inguinal ligament (avoid retroperitoneal external iliac bleed)"],
+          ["2-Region DVT Scan", "Linear; CFV (SFJ) + Popliteal vein", "Complete wall coaptation under pressure = no clot; stop pressing if clot seen!"],
+          ["Thoracentesis / Paracentesis", "Curvilinear (pocket) + Linear Colour (wall)", "Thoracentesis: ≥10–15 mm depth, superior rib edge. Paracentesis: avoid inf. epigastric artery"]
+        ]
+      },
+      howToSteps: [
+        "1. Select the Linear (7–15 MHz) Vascular preset (depth 3–5 cm for neck/groin, 2–2.5 cm for radial artery). Apply light downward compression: normal veins collapse completely while arteries stay round and pulsatile.",
+        "2. Pre-scan BOTH left and right target veins before opening sterile kits to rule out occult thrombosis or severe arterial overlap.",
+        "3. Don sterile gown/gloves, full-length sterile probe sheath, and sterile single-use gel. Align the screen center line with the probe center.",
+        "4. Advance needle using Dynamic Needle Tip Positioning (short-axis: advance slightly, slide/tilt probe until tip disappears, advance until tip reappears inside lumen) or strict In-Plane (long-axis) visualization.",
+        "5. Thread the guidewire and scan it in BOTH short-axis and long-axis inside the vein before advancing the dilator. Afterward, check anterior chest for preserved lung sliding."
+      ],
+      pearl: "For deep peripheral IVs (vein >1.0–1.2 cm deep), use an extended-dwell catheter (4.5–6.4 cm) so at least two-thirds of the catheter sits inside the vein lumen — standard short IVs infiltrate within hours.",
+      compareTable: {
+        headers: ["Structure on Short-Axis", "Compressibility", "Doppler / Appearance"],
+        rows: [
+          ["Patent Vein", "Collapses completely under light pressure", "Thin wall, respiratory caliber change, phasic venous flow"],
+          ["Thrombosed Vein (DVT)", "Non-compressible (even as adjacent artery deforms)", "Echogenic clot or absent Colour fill"],
+          ["Artery", "Non-compressible / pulsatile", "Thick circular wall, systolic pulsatile Colour/PW signal"],
+          ["Peripheral Nerve", "Non-compressible", "Speckled 'honeycomb' fascicular pattern, zero Doppler flow"]
+        ]
+      },
+      pitfall: "In short-axis (out-of-plane), mistaking the bright needle shaft for the needle tip ('slice-thickness error') causes accidental posterior wall and carotid/pleural puncture — always walk the probe tip-by-tip.",
+      example: "Pre-scanning a patient for a right femoral dialysis line reveals a non-compressible common femoral vein filled with thrombus. Redirecting to the left IJV prevents clot embolization and catheter failure.",
+      media: ["ijv_neck", "dvt_femoral", "dvt_cfv_gsj", "lung_effusion", "abdominal_free_fluid"],
+      diagrams: ["vascular-access"],
+      videoGroup: "vascular",
+      interactiveTool: null
+    },
+    {
+      id: "pocus-m09", modId: "m09", num: 9,
+      name: "Module 09 — Integrated ICU POCUS Protocols (RUSH, BLUE, FALLS, CASA)",
+      short: "Module 09: ICU Protocols",
+      tagline: "Combine Heart, Lung, IVC, VExUS, eFAST, and DVT into rapid bedside resuscitation algorithms for shock, respiratory failure, cardiac arrest, and trauma.",
+      whenToDo: [
+        "Undifferentiated shock on ICU admission or sudden ward decompensation (RUSH: Pump, Tank, Pipes; FALLS for fluid limit).",
+        "Acute respiratory failure requiring rapid <3-minute differentiation (BLUE protocol).",
+        "Pulseless Electrical Activity (PEA) / Asystole cardiac arrest pulse checks (CASA <10s rule) and major trauma (eFAST)."
+      ],
+      keyConcept: "Protocols prevent cognitive tunnel vision: never stop scanning after finding the first abnormality (e.g., a small IVC) — systematically integrate Pump, Tank, Pipes, and Lungs with clinical pre-test probability.",
+      setupTable: {
+        headers: ["Protocol", "Clinical Target", "Core Sequence & Key Rule"],
+        rows: [
+          ["RUSH", "Undifferentiated Shock", "Pump (EF/RV/tamponade) → Tank (IVC/eFAST/lung) → Pipes (Aorta/DVT)"],
+          ["BLUE", "Acute Respiratory Failure (<3 min)", "A-profile + DVT = PE (99% spec); B-profile = Oedema; A'-profile + lung point = PTX"],
+          ["FALLS", "Shock Fluid Titration", "Rule out obstructive/cardiogenic shock → give fluids until A-lines turn into B-lines (stop signal!)"],
+          ["CASA", "PEA / Cardiac Arrest", "Strictly <10s per pause: Pause 1 Tamponade → Pause 2 RV Strain → Pause 3 Standstill (PTX during CPR)"]
+        ]
+      },
+      howToSteps: [
+        "1. In Shock (RUSH): keep a Phased-Array probe in hand first to assess the Pump (PLAX/PSAX/A4C/Subcostal for EF, RV strain, tamponade) and Tank (IVC + anterior lung B-lines/PTX + eFAST), then switch to Linear/Curvilinear for Pipes (Aorta + DVT).",
+        "2. In Respiratory Failure (BLUE): scan Upper/Lower BLUE points for sliding + A/B lines. If A-profile, scan proximal veins for DVT (PE?) and PLAPS for consolidation/effusion (pneumonia?).",
+        "3. In Cardiac Arrest (CASA): assign a timer! Pre-position the phased-array probe subcostally 5 seconds before the pulse check; record a <10s clip and resume compressions immediately. Screen for PTX during active CPR.",
+        "4. In Fluid Stewardship: integrate Need (low LVOT VTI) + Responsiveness (PLR ΔVTI ≥10–12%) + Tolerance (Lung A-profile + VExUS ≤1)."
+      ],
+      pearl: "In the FALLS protocol, the transition from A-lines to B-lines is your physiological 'red light' for fluid loading — if shock persists after B-lines appear, pivot immediately to vasopressors for distributive/septic shock.",
+      compareTable: {
+        headers: ["Shock Phenotype", "Pump (Heart)", "Tank (IVC / Lung / eFAST)", "Pipes (Aorta / DVT)"],
+        rows: [
+          ["Hypovolemic", "Hyperdynamic small LV", "Small collapsing IVC / A-profile / ± positive eFAST", "Normal (or ruptured AAA)"],
+          ["Cardiogenic", "Severely reduced EF / acute MR", "Dilated IVC / diffuse B-lines / VExUS 2–3", "Normal"],
+          ["Obstructive (Tamponade / PE / PTX)", "RV diastolic collapse OR RV strain + D-sign", "Plethoric IVC / A-profile (or absent sliding + lung point)", "± Proximal DVT (if PE)"],
+          ["Distributive (Sepsis)", "Hyperdynamic (or septic cardiomyopathy)", "Variable IVC / focal consolidation or source", "Normal"]
+        ]
+      },
+      pitfall: "During cardiac arrest, prolonged >10-second ultrasound pauses cut coronary perfusion pressure and worsen survival. Pre-position the probe, record a 5–8s subcostal clip, and interpret it AFTER compressions resume.",
+      example: "A patient in PEA arrest undergoes a 7-second subcostal CASA check showing massive RV dilation with septal flattening; compressions resume immediately while bilateral leg compression reveals a right femoral DVT — guiding systemic thrombolysis.",
+      media: ["efast_trauma_cine", "tamponade_cine", "lung_b_lines", "dvt_femoral", "subcostal_ivc_gif"],
+      diagrams: ["protocols-matrix"],
+      videoGroup: "protocols",
+      interactiveTool: null
+    },
+    {
+      id: "pocus-m10", modId: "m10", num: 10,
+      name: "Module 10 — Clinical Case Synthesis & Image Mastery",
+      short: "Module 10: Cases & Mastery",
+      tagline: "Apply your POCUS skills across real-world ICU shock, respiratory, cardiac, VExUS, ventilator, and procedural cases plus interactive image quizzes.",
+      whenToDo: [
+        "Once you have learned individual organ windows (Modules 01–09) and want to sharpen rapid multi-organ pattern recognition.",
+        "To practice integrating conflicting bedside clues (e.g., fluid-responsive PLR vs fluid-intolerant B-lines/VExUS, or severe TR confounding hepatic Doppler).",
+        "Self-assessment before postgraduate ICU/anaesthesiology examinations (DM, FNB, IDCCM, EDIC)."
+      ],
+      keyConcept: "Mastery is not memorizing single signs — it is synthesizing clinical pre-test probability, image quality/artifacts, quantitative calculations (LVOT SV, PPF, DTF), and serial reassessment after every intervention.",
+      setupTable: {
+        headers: ["Formula / Criterion", "Exact Calculation", "Clinical Action Threshold"],
+        rows: [
+          ["Portal Pulsatility Fraction (PPF)", "(Vmax − Vmin) / Vmax × 100", "≥ 50% = Severe VExUS PV criterion; 30–49% = Mild"],
+          ["Diaphragmatic Thickening (DTF)", "(Tdi − Tde) / Tde × 100", "≥ 20–30% predicts SBT weaning success"],
+          ["Stroke Volume (LVOT)", "0.785 × (LVOT_D)² × LVOT_VTI", "VTI <14 cm = low SV; ΔVTI ≥10–12% on PLR = fluid responsive"],
+          ["Balik Pleural Effusion", "20 × Max separation (mm) at end-exp.", "≥ 10–15 mm depth required for safe thoracentesis"]
+        ]
+      },
+      howToSteps: [
+        "1. Read each clinical scenario below and form a differential diagnosis BEFORE looking at the answer.",
+        "2. Anchor every ultrasound image by naming: (a) Probe & View, (b) Normal landmarks, (c) Key abnormal sign/artifact, and (d) Potential confounders.",
+        "3. Practice the interactive Image Interpretation Quiz and Case Simulator embedded below.",
+        "4. Complete the multi-domain Final Assessment MCQs to benchmark ≥80% readiness."
+      ],
+      pearl: "Always repeat your focused POCUS scan 15–30 minutes after major interventions (fluid bolus, diuresis, PEEP change, or pericardiocentesis) to verify physiological response.",
+      compareTable: {
+        headers: ["High-Yield Case Trap", "Wrong Instinct", "Correct POCUS-Guided Action"],
+        rows: [
+          ["Hyperdynamic LV + SAM + 4.2 m/s LVOT jet", "Escalate epinephrine", "Stop β-agonists, give cautious volume + phenylephrine/vasopressin"],
+          ["IVC 1.5 cm + Cirrhotic PV PPF 55%", "Diagnose VExUS Grade 2", "IVC <2.0 cm → Formal VExUS Grade 0 (cirrhosis/AV shunt confounder)"],
+          ["High PEEP 16 + A-profile + hypotension", "Increase PEEP further", "Check driving pressure & LVOT VTI (A-lines hide overdistension!)"],
+          ["Failed SBT: A-profile + E/e' 7 + DTF 11%", "Give IV furosemide for WIPO", "Treat diaphragmatic weakness/atrophy, not pulmonary oedema"]
+        ]
+      },
+      pitfall: "Never let a single ultrasound finding override clinical judgment in isolation — always check for chronic pre-existing disease (chronic PH, cirrhosis, CKD) and technical off-axis errors.",
+      example: "A 68-year-old post-op sepsis patient worsens on escalating norepinephrine and epinephrine. A5C shows systolic anterior motion (SAM) and a 68 mmHg late-peaking LVOT gradient; stopping epinephrine and giving 500 mL balanced crystalloid restores MAP to 72 mmHg.",
+      media: ["lung_ptx_s1", "tamponade_cine", "portal_vein_doppler", "aaa_thrombus", "dvt_femoral", "renal_hydro_upj"],
+      diagrams: ["vexus-algorithm", "cardiac-focus-views"],
+      videoGroup: "cases",
+      interactiveTool: "image-quiz"
+    }
+  ];
+
+  function buildTenChapters() {
+    return TEN_CHAPTER_GUIDES.map((g) => {
+      const mod = MODULES.find((m) => m.id === g.modId);
+      const subChs = mod ? mod.chapterIds.map((id) => SUBCHAPTER_MAP.get(id)).filter(Boolean) : [];
+
+      // Collect sub-topic clinical summaries cleanly
+      const subtopicBullets = subChs.map((sc) => `**${sc.name}:** ${sc.tagline}`);
+
+      // Collect unique high-yield points (capped cleanly so it's readable)
+      const hyPoints = [];
+      subChs.forEach((sc) => {
+        const qr = sc.quickReview || {};
+        (qr.examPoints || []).slice(0, 2).forEach((pt) => {
+          if (hyPoints.length < 10 && !hyPoints.includes(pt)) hyPoints.push(pt);
+        });
+      });
+
+      // Collect curated MCQs (take first MCQ from each sub-chapter, up to 8-10 high-yield MCQs)
+      const mcqs = [];
+      const seenQ = new Set();
+      if (g.id === "pocus-m10") {
+        // For Module 10, prioritize the comprehensive Final Assessment MCQs from pocus-m10-c08 + image quiz MCQs
+        const finalCh = SUBCHAPTER_MAP.get("pocus-m10-c08");
+        const imgCh = SUBCHAPTER_MAP.get("pocus-m10-c07");
+        [...(finalCh && finalCh.sections ? (finalCh.sections.find((s) => s.pocusMcqs)?.pocusMcqs || []) : []),
+         ...(imgCh && imgCh.sections ? (imgCh.sections.find((s) => s.pocusMcqs)?.pocusMcqs || []) : [])]
+          .forEach((q) => {
+            if (mcqs.length < 10 && !seenQ.has(q.q)) {
+              seenQ.add(q.q);
+              mcqs.push(q);
+            }
+          });
+      } else {
+        subChs.forEach((sc) => {
+          const mcqSec = (sc.sections || []).find((s) => Array.isArray(s.pocusMcqs));
+          const list = mcqSec ? mcqSec.pocusMcqs : [];
+          if (list.length > 0 && mcqs.length < 8) {
+            const pick = list[0];
+            if (!seenQ.has(pick.q)) {
+              seenQ.add(pick.q);
+              mcqs.push(pick);
+            }
+          }
+        });
+        // Top up to at least 6 MCQs if a module has fewer than 6 subchapters
+        subChs.forEach((sc) => {
+          const mcqSec = (sc.sections || []).find((s) => Array.isArray(s.pocusMcqs));
+          const list = mcqSec ? mcqSec.pocusMcqs : [];
+          list.slice(1).forEach((q) => {
+            if (mcqs.length < 6 && !seenQ.has(q.q)) {
+              seenQ.add(q.q);
+              mcqs.push(q);
+            }
+          });
+        });
+      }
+
+      // Collect unique references
+      const refs = [];
+      subChs.forEach((sc) => {
+        (sc.references || []).forEach((r) => {
+          if (!refs.includes(r)) refs.push(r);
+        });
+      });
+
+      // Build Quick Review object
+      const qr = {
+        keyConcepts: subChs.slice(0, 4).map((sc) => `${sc.short}: ${sc.tagline}`),
+        signs: g.compareTable ? g.compareTable.rows.slice(0, 4).map((r) => `${r[0]} — ${r[1]}`) : [],
+        thresholds: g.setupTable ? g.setupTable.rows.slice(0, 4).map((r) => `${r[0]}: ${r[2]}`) : [],
+        criteria: [g.keyConcept],
+        pearls: [g.pearl],
+        examPoints: hyPoints
+      };
+
+      const sections = [
+        {
+          h: "1. Why & When It Is Done (Clinical Indications)",
+          b: g.whenToDo,
+          callout: { type: "key-concept", title: "🔑 Core Principle", text: g.keyConcept }
+        },
+        {
+          h: "2. Equipment, Probe Choice & Machine Setup",
+          b: "Use the probe, preset, and orientation settings below before placing the transducer on the patient:",
+          table: g.setupTable
+        },
+        {
+          h: "3. How It Is Done: Step-by-Step Bedside Technique",
+          b: g.howToSteps,
+          callout: { type: "pearl", title: "💡 Bedside Pearl", text: g.pearl }
+        },
+        {
+          h: "4. Normal vs. Abnormal Findings & Key Diagnostic Criteria",
+          b: "Compare normal sonoanatomy against high-yield bedside abnormalities using the reference table below:",
+          table: g.compareTable
+        },
+        {
+          h: "5. Core Sub-Topics Covered in This Module",
+          b: subtopicBullets
+        },
+        {
+          h: "6. Real Clinical Ultrasound Images & Reference Diagrams",
+          b: "Study the real CC-licensed bedside ultrasound images/cines and schematic diagrams below. Click 'Show Anatomical Labels & Significance' on any image to inspect landmarks.",
+          pocusMedia: g.media,
+          pocusDiagrams: g.diagrams
+        },
+        {
+          h: "7. Step-by-Step Video Demonstrations",
+          b: "Watch these verified bedside ultrasound walkthroughs demonstrating probe handling, image acquisition, and interpretation:",
+          pocusVideoGroup: g.videoGroup
+        },
+        {
+          h: "8. Common Pitfalls, Limitations & Clinical Vignette",
+          b: hyPoints,
+          callout: { type: "pitfall", title: "⚠️ Pitfall & Safety Warning", text: g.pitfall },
+          example: g.example
+        },
+        {
+          h: "9. Chapter Self-Assessment (MCQs)",
+          b: "Test your bedside scanning judgment and image interpretation with these clinical MCQs:",
+          pocusMcqs: mcqs
+        }
+      ];
+
+      return {
+        id: g.id,
+        cat: "cc_pocus",
+        isPocus: true,
+        moduleId: g.modId,
+        moduleNum: g.num,
+        chapterNum: g.num,
+        name: g.name,
+        short: g.short,
+        tagline: g.tagline,
+        aliases: subChs.flatMap((sc) => sc.aliases || []),
+        tags: ["POCUS", "Critical Care Ultrasound", g.short],
+        source: refs[0] || "SCCM / ISCCM / ASE / POCUS 101",
+        lastReviewed: "2026-12-31",
+        status: "published",
+        interactiveTool: g.interactiveTool,
+        quickReview: qr,
+        sections,
+        references: refs
+      };
+    });
+  }
+
+  const CHAPTERS = buildTenChapters();
   const CHAPTER_MAP = new Map(CHAPTERS.map((c) => [c.id, c]));
 
   // Register idempotently into window.KN_STUDY.topics (preserves all existing topics & drugs!)
@@ -36,7 +628,7 @@
         id: "cc_pocus",
         label: "Critical Care Ultrasound",
         icon: "📡",
-        desc: "10-module Critical Care Ultrasound (POCUS) Academy including VExUS, Echo, Lung, IVC, Diaphragm, Airway, Vascular & Protocols"
+        desc: "10 comprehensive bedside ultrasound chapters — from physics & probe basics to Lung, Echo, IVC, VExUS, Abdomen, Diaphragm, Vascular & ICU Protocols"
       });
     }
     CHAPTERS.forEach((ch) => {

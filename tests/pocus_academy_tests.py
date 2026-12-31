@@ -77,7 +77,7 @@ const countAfter = S.topics.length;
 // Verify chapter completeness
 const badChapters = [];
 for (const ch of A.CHAPTERS) {
-  if (!ch.sections || ch.sections.length < 10) badChapters.push(`${ch.id}:sections=${ch.sections?.length}`);
+  if (!ch.sections || ch.sections.length < 9) badChapters.push(`${ch.id}:sections=${ch.sections?.length}`);
   for (const sec of ch.sections || []) {
     const empty = sec.b == null || (typeof sec.b === 'string' && sec.b.trim().length < 5) || (Array.isArray(sec.b) && sec.b.length === 0);
     if (empty) badChapters.push(`${ch.id}:empty:${sec.h}`);
@@ -143,7 +143,7 @@ console.log(JSON.stringify({
     d = json.loads(r.stdout)
 
     assert d["modules"] == 10, f"Expected 10 modules, got {d['modules']}"
-    assert d["chapters"] == 80, f"Expected 80 chapters, got {d['chapters']}"
+    assert d["chapters"] == 10, f"Expected 10 chapters, got {d['chapters']}"
     assert d["vexusModChapters"] == 8, f"Expected 8 VExUS chapters, got {d['vexusModChapters']}"
     assert d["idempotent"], "registerIntoStudyData was NOT idempotent!"
     assert not d["dupes"], f"Duplicate IDs found: {d['dupes']}"
