@@ -1,139 +1,131 @@
 /* ==========================================================================
    KnockoutNotes — Critical Care Ultrasound (POCUS) Academy Styles
-   Integrates seamlessly with Study Mode design tokens (light & dark themes)
+   Aligned with KnockoutNotes Study Mode design tokens (Light & Dark themes)
    ========================================================================== */
 
 .pocus-academy-root {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   width: 100%;
 }
 
-/* Hero Banner */
+/* Compact Textbook Hero Banner (matches ron-summary-banner proportions) */
 .pocus-hero {
-  position: relative;
-  border-radius: 22px;
-  padding: 24px 26px;
-  background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(14, 165, 233, 0.06) 55%, rgba(16, 185, 129, 0.08));
-  border: 1px solid rgba(2, 132, 199, 0.28);
-  overflow: hidden;
+  border-radius: 18px;
+  padding: 18px 20px;
+  background: var(--ron-bg-card, #ffffff);
+  border: 1px solid var(--ron-border, rgba(15, 23, 42, 0.1));
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
 body.dark .pocus-hero {
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(15, 23, 42, 0.85) 55%, rgba(16, 185, 129, 0.1));
-  border-color: rgba(56, 189, 248, 0.28);
+  background: rgba(15, 23, 42, 0.86);
+  border-color: rgba(56, 189, 248, 0.22);
+}
+
+.pocus-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .pocus-hero-kicker {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  background: rgba(2, 132, 199, 0.16);
-  color: #0369a1;
-  border: 1px solid rgba(2, 132, 199, 0.3);
-}
-
-body.dark .pocus-hero-kicker {
-  background: rgba(56, 189, 248, 0.15);
-  color: #7dd3fc;
-  border-color: rgba(56, 189, 248, 0.32);
-}
-
-.pocus-hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.9fr);
-  gap: 20px;
-  align-items: center;
-  margin-top: 12px;
+  color: var(--ron-accent, #0284c7);
 }
 
 .pocus-hero-title {
-  margin: 0;
-  font-size: clamp(22px, 3vw, 30px);
+  margin: 4px 0 0;
+  font-size: clamp(19px, 2.3vw, 24px);
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.25;
   color: var(--ron-text-primary, #0f172a);
 }
 
+body.dark .pocus-hero-title {
+  color: #f8fafc;
+}
+
 .pocus-hero-lead {
-  margin: 10px 0 0;
-  font-size: 14px;
-  line-height: 1.6;
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
   color: var(--ron-text-secondary, #475569);
-  max-width: 72ch;
+  max-width: 78ch;
 }
 
 body.dark .pocus-hero-lead {
   color: #cbd5e1;
 }
 
+.pocus-hero-metrics,
 .pocus-hero-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.pocus-stat-tile {
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(15, 23, 42, 0.08);
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-body.dark .pocus-stat-tile {
-  background: rgba(15, 23, 42, 0.72);
-  border-color: rgba(255, 255, 255, 0.09);
-}
-
-.pocus-stat-val {
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--ron-accent, #0284c7);
-  line-height: 1.1;
-}
-
-.pocus-stat-lbl {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ron-text-muted, #64748b);
-}
-
-.pocus-overall-bar {
-  margin-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.pocus-overall-bar-top {
-  display: flex;
-  justify-content: space-between;
+.pocus-metric-pill,
+.pocus-stat-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(2, 132, 199, 0.08);
+  border: 1px solid rgba(2, 132, 199, 0.2);
   font-size: 12px;
-  font-weight: 700;
-  color: var(--ron-text-secondary, #334155);
+  font-weight: 600;
+  color: var(--ron-text-secondary, #475569);
+  white-space: nowrap;
 }
 
-body.dark .pocus-overall-bar-top {
+.pocus-stat-pill strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ron-text-primary, #0f172a);
+}
+
+body.dark .pocus-metric-pill,
+body.dark .pocus-stat-pill {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.25);
   color: #cbd5e1;
 }
 
+body.dark .pocus-stat-pill strong {
+  color: #f8fafc;
+}
+
+.pocus-overall-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pocus-overall-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ron-text-muted, #64748b);
+  white-space: nowrap;
+}
+
 .pocus-progress-track {
-  width: 100%;
-  height: 8px;
+  flex: 1;
+  height: 6px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.1);
+  background: rgba(15, 23, 42, 0.09);
   overflow: hidden;
 }
 
@@ -148,94 +140,34 @@ body.dark .pocus-progress-track {
   transition: width 0.3s ease;
 }
 
-/* Quick Actions Row */
-.pocus-quick-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-  gap: 12px;
-}
-
-.pocus-action-card {
+/* Unified Sub-navigation & Quick Launch Toolbar */
+.pocus-toolbar-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 13px 15px;
-  border-radius: 16px;
-  border: 1px solid var(--ron-border, rgba(15, 23, 42, 0.1));
-  background: var(--ron-bg-card, #ffffff);
-  color: var(--ron-text-primary, #0f172a);
-  cursor: pointer;
-  text-align: left;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-  min-height: 58px;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.pocus-action-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--ron-accent, #0284c7);
-  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.14);
-}
-
-body.dark .pocus-action-card {
-  background: rgba(15, 23, 42, 0.8);
-  border-color: rgba(148, 163, 184, 0.18);
-  color: #f8fafc;
-}
-
-.pocus-action-card.is-featured {
-  border-color: rgba(16, 185, 129, 0.45);
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(2, 132, 199, 0.08));
-}
-
-.pocus-action-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 19px;
-  background: rgba(2, 132, 199, 0.12);
-  flex-shrink: 0;
-}
-
-.pocus-action-card.is-featured .pocus-action-icon {
-  background: rgba(16, 185, 129, 0.18);
-}
-
-.pocus-action-text strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 750;
-}
-
-.pocus-action-text span {
-  display: block;
-  font-size: 11.5px;
-  color: var(--ron-text-muted, #64748b);
-  margin-top: 2px;
-}
-
-/* Academy Toolbar / Sub-View Switcher */
 .pocus-view-tabs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 6px;
-  border-radius: 14px;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
   background: rgba(15, 23, 42, 0.04);
   border: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 body.dark .pocus-view-tabs {
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(15, 23, 42, 0.72);
   border-color: rgba(255, 255, 255, 0.08);
 }
 
 .pocus-vtab {
-  padding: 8px 14px;
-  border-radius: 10px;
+  padding: 7px 12px;
+  border-radius: 9px;
   border: none;
   background: transparent;
   color: var(--ron-text-secondary, #475569);
@@ -258,15 +190,38 @@ body.dark .pocus-vtab {
 .pocus-vtab.is-active {
   background: #0284c7;
   color: #ffffff;
-  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+}
+
+.pocus-continue-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  font-size: 12.5px;
+  font-weight: 750;
+  cursor: pointer;
+  min-height: 38px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pocus-continue-btn:hover {
+  background: #059669;
+  color: #ffffff;
+}
+
+body.dark .pocus-continue-btn {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
 }
 
 .pocus-search-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 13px;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 12px;
   border: 1px solid var(--ron-border, rgba(15, 23, 42, 0.14));
   background: var(--ron-bg-card, #ffffff);
 }
@@ -289,90 +244,109 @@ body.dark .pocus-search-bar input {
   color: #f8fafc;
 }
 
-/* Module Grid */
+/* Compact Module Grid (Matches KnockoutNotes Critical Care Cards) */
 .pocus-module-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
 }
 
 .pocus-mod-card {
   display: flex;
   flex-direction: column;
-  border-radius: 20px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 16px;
+  border-radius: 16px;
   border: 1px solid var(--ron-border, rgba(15, 23, 42, 0.1));
   background: var(--ron-bg-card, #ffffff);
-  overflow: hidden;
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .pocus-mod-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--ron-accent, #0284c7);
-  box-shadow: 0 12px 28px rgba(2, 132, 199, 0.14);
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.12);
 }
 
 body.dark .pocus-mod-card {
-  background: rgba(15, 23, 42, 0.82);
-  border-color: rgba(148, 163, 184, 0.16);
+  background: rgba(15, 23, 42, 0.84);
+  border-color: rgba(148, 163, 184, 0.18);
 }
 
-.pocus-mod-thumb {
-  height: 118px;
-  background: #0a1220;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+.pocus-mod-card.is-featured {
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+.pocus-mod-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.pocus-mod-thumb svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+.pocus-mod-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .pocus-mod-num-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 10.5px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  background: rgba(2, 132, 199, 0.9);
-  color: #ffffff;
+  letter-spacing: 0.04em;
+  background: rgba(2, 132, 199, 0.12);
+  color: #0369a1;
+}
+
+body.dark .pocus-mod-num-badge {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
 }
 
 .pocus-mod-vexus-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 10.5px;
   font-weight: 800;
-  background: rgba(16, 185, 129, 0.92);
-  color: #052e16;
+  background: rgba(16, 185, 129, 0.18);
+  color: #047857;
 }
 
-.pocus-mod-body {
-  padding: 15px 16px 16px;
+body.dark .pocus-mod-vexus-badge {
+  color: #6ee7b7;
+}
+
+.pocus-mod-thumb-mini {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #091322;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.pocus-mod-thumb-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .pocus-mod-title {
   margin: 0;
-  font-size: 15.5px;
-  font-weight: 780;
+  font-size: 15px;
+  font-weight: 760;
   color: var(--ron-text-primary, #0f172a);
-  line-height: 1.3;
+  line-height: 1.32;
 }
 
 body.dark .pocus-mod-title {
@@ -381,14 +355,24 @@ body.dark .pocus-mod-title {
 
 .pocus-mod-desc {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12.8px;
   line-height: 1.5;
   color: var(--ron-text-muted, #64748b);
-  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 body.dark .pocus-mod-desc {
   color: #94a3b8;
+}
+
+.pocus-mod-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
 }
 
 .pocus-mod-meta {
@@ -405,17 +389,16 @@ body.dark .pocus-mod-meta {
 }
 
 .pocus-mod-btn {
-  margin-top: 6px;
   width: 100%;
-  min-height: 40px;
-  border-radius: 11px;
-  border: 1px solid rgba(2, 132, 199, 0.35);
-  background: rgba(2, 132, 199, 0.1);
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  background: rgba(2, 132, 199, 0.08);
   color: #0369a1;
   font-size: 12.5px;
   font-weight: 750;
   cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .pocus-mod-btn:hover {
@@ -424,8 +407,8 @@ body.dark .pocus-mod-meta {
 }
 
 body.dark .pocus-mod-btn {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.13);
+  border-color: rgba(56, 189, 248, 0.3);
   color: #7dd3fc;
 }
 
@@ -434,17 +417,17 @@ body.dark .pocus-mod-btn:hover {
   color: #ffffff;
 }
 
-/* Module Chapter Drawer / List */
+/* Redesigned Chapter List (Strict separation of number, title, description, metadata & CTA) */
 .pocus-chapter-list-panel {
-  border-radius: 20px;
+  border-radius: 18px;
   border: 1px solid var(--ron-border, rgba(15, 23, 42, 0.12));
   background: var(--ron-bg-card, #ffffff);
-  padding: 20px;
+  padding: 18px;
 }
 
 body.dark .pocus-chapter-list-panel {
-  background: rgba(15, 23, 42, 0.85);
-  border-color: rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(56, 189, 248, 0.22);
 }
 
 .pocus-chapter-list-head {
@@ -453,106 +436,378 @@ body.dark .pocus-chapter-list-panel {
   align-items: flex-start;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
-  padding-bottom: 14px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
 }
 
 .pocus-ch-row-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 11px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
 }
 
-.pocus-ch-item {
+.pocus-ch-card {
   display: flex;
-  align-items: flex-start;
-  gap: 11px;
-  padding: 12px 14px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
   border-radius: 14px;
   border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(248, 250, 252, 0.7);
+  background: rgba(248, 250, 252, 0.72);
   cursor: pointer;
-  text-align: left;
-  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
-  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.pocus-ch-item:hover {
+.pocus-ch-card:hover {
   border-color: #0284c7;
-  transform: translateY(-1px);
-  background: rgba(2, 132, 199, 0.06);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.1);
 }
 
-body.dark .pocus-ch-item {
+body.dark .pocus-ch-card {
   background: rgba(30, 41, 59, 0.65);
   border-color: rgba(148, 163, 184, 0.18);
 }
 
-body.dark .pocus-ch-item:hover {
-  background: rgba(2, 132, 199, 0.16);
+body.dark .pocus-ch-card:hover {
+  background: rgba(30, 41, 59, 0.92);
   border-color: #38bdf8;
 }
 
-.pocus-ch-item.is-mastered {
+.pocus-ch-card.is-mastered {
   border-color: rgba(16, 185, 129, 0.45);
 }
 
-.pocus-ch-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+.pocus-ch-top {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 11.5px;
-  font-weight: 800;
-  background: rgba(2, 132, 199, 0.14);
-  color: #0369a1;
-  flex-shrink: 0;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-body.dark .pocus-ch-num {
+.pocus-ch-num-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(2, 132, 199, 0.12);
+  color: #0369a1;
+}
+
+body.dark .pocus-ch-num-pill {
   background: rgba(56, 189, 248, 0.16);
   color: #7dd3fc;
 }
 
-.pocus-ch-item.is-mastered .pocus-ch-num {
-  background: rgba(16, 185, 129, 0.22);
+.pocus-ch-status {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ron-text-muted, #64748b);
+}
+
+.pocus-ch-card.is-mastered .pocus-ch-status {
   color: #059669;
 }
 
-body.dark .pocus-ch-item.is-mastered .pocus-ch-num {
+body.dark .pocus-ch-card.is-mastered .pocus-ch-status {
   color: #34d399;
 }
 
-.pocus-ch-info strong {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 700;
+.pocus-ch-title {
+  margin: 0;
+  font-size: 14.8px;
+  font-weight: 760;
+  line-height: 1.35;
   color: var(--ron-text-primary, #0f172a);
-  line-height: 1.3;
 }
 
-body.dark .pocus-ch-info strong {
+body.dark .pocus-ch-title {
   color: #f8fafc;
 }
 
-.pocus-ch-info small {
-  display: block;
-  font-size: 11.5px;
+.pocus-ch-desc {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.55;
   color: var(--ron-text-muted, #64748b);
-  margin-top: 3px;
-  line-height: 1.4;
+}
+
+body.dark .pocus-ch-desc {
+  color: #94a3b8;
+}
+
+.pocus-ch-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.pocus-ch-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ron-text-muted, #64748b);
+}
+
+.pocus-ch-cta {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: none;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 32px;
+}
+
+/* Reusable Textbook Clinical Highlight Components */
+.ron-callout-important {
+  background: rgba(234, 179, 8, 0.1);
+  border-left: 4px solid #eab308;
+}
+.ron-callout-important .ron-callout-badge { color: #a16207; }
+body.dark .ron-callout-important .ron-callout-badge { color: #fde047; }
+
+.ron-callout-key-concept {
+  background: rgba(2, 132, 199, 0.08);
+  border-left: 4px solid #0284c7;
+}
+.ron-callout-key-concept .ron-callout-badge { color: #0369a1; }
+body.dark .ron-callout-key-concept .ron-callout-badge { color: #7dd3fc; }
+
+.ron-callout-criteria {
+  background: rgba(99, 102, 241, 0.08);
+  border-left: 4px solid #6366f1;
+}
+.ron-callout-criteria .ron-callout-badge { color: #4338ca; }
+body.dark .ron-callout-criteria .ron-callout-badge { color: #a5b4fc; }
+
+.ron-callout-application {
+  background: rgba(16, 185, 129, 0.08);
+  border-left: 4px solid #10b981;
+}
+.ron-callout-application .ron-callout-badge { color: #047857; }
+body.dark .ron-callout-application .ron-callout-badge { color: #6ee7b7; }
+
+.ron-callout-evidence {
+  background: rgba(14, 165, 233, 0.08);
+  border-left: 4px solid #0ea5e9;
+}
+.ron-callout-evidence .ron-callout-badge { color: #0369a1; }
+body.dark .ron-callout-evidence .ron-callout-badge { color: #38bdf8; }
+
+.ron-callout-exam {
+  background: rgba(168, 85, 247, 0.08);
+  border-left: 4px solid #a855f7;
+}
+.ron-callout-exam .ron-callout-badge { color: #7e22ce; }
+body.dark .ron-callout-exam .ron-callout-badge { color: #d8b4fe; }
+
+/* Media Gallery, Side-by-Side Comparison & Expandable Annotations */
+.pocus-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.pocus-media-card {
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: #07101d;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.pocus-media-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #040811;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pocus-media-stage img,
+.pocus-media-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.pocus-media-stage svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pocus-media-type-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: rgba(2, 132, 199, 0.88);
+  color: #ffffff;
+}
+
+.pocus-media-type-tag.is-schematic {
+  background: rgba(100, 116, 139, 0.88);
+}
+
+.pocus-media-cap {
+  padding: 11px 13px;
+  background: rgba(15, 23, 42, 0.96);
+  color: #e2e8f0;
+  font-size: 12.2px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pocus-media-cap strong {
+  color: #f8fafc;
+  font-size: 13px;
+}
+
+.pocus-media-attr {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.pocus-annot-toggle {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.12);
+  color: #7dd3fc;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pocus-annot-box {
+  margin-top: 6px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(2, 132, 199, 0.12);
+  border-left: 3px solid #38bdf8;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+/* Responsive Embedded Video Player Component */
+.pocus-video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.pocus-video-embed-card {
+  border-radius: 14px;
+  border: 1px solid var(--ron-border, rgba(148, 163, 184, 0.24));
+  background: var(--ron-bg-card, #ffffff);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+body.dark .pocus-video-embed-card {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(56, 189, 248, 0.24);
+}
+
+.pocus-video-frame-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #020617;
+}
+
+.pocus-video-frame-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.pocus-video-meta {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pocus-video-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ron-accent, #0284c7);
+}
+
+.pocus-video-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--ron-text-primary, #0f172a);
+}
+
+body.dark .pocus-video-title {
+  color: #f8fafc;
+}
+
+.pocus-video-desc {
+  margin: 0;
+  font-size: 12.2px;
+  line-height: 1.48;
+  color: var(--ron-text-muted, #64748b);
+}
+
+body.dark .pocus-video-desc {
+  color: #94a3b8;
+}
+
+.pocus-video-obj {
+  font-size: 11.5px;
+  color: var(--ron-text-secondary, #334155);
+  margin-top: 2px;
+}
+
+body.dark .pocus-video-obj {
+  color: #cbd5e1;
 }
 
 /* Interactive Tools (VExUS Trainer, Calculators, Quiz, Cases) */
 .pocus-tool-card {
-  border-radius: 20px;
+  border-radius: 18px;
   border: 1px solid rgba(2, 132, 199, 0.28);
   background: var(--ron-bg-card, #ffffff);
-  padding: 20px;
-  margin-top: 16px;
+  padding: 18px;
+  margin-top: 14px;
 }
 
 body.dark .pocus-tool-card {
@@ -562,7 +817,7 @@ body.dark .pocus-tool-card {
 
 .pocus-tool-title {
   margin: 0 0 6px;
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 800;
   color: var(--ron-text-primary, #0f172a);
 }
@@ -589,7 +844,7 @@ body.dark .pocus-tool-title {
   flex-direction: column;
   gap: 6px;
   padding: 12px;
-  border-radius: 13px;
+  border-radius: 12px;
   border: 1px solid rgba(148, 163, 184, 0.22);
   background: rgba(248, 250, 252, 0.8);
 }
@@ -632,29 +887,17 @@ body.dark .pocus-field input {
 }
 
 .pocus-vexus-result {
-  margin-top: 16px;
-  padding: 16px 18px;
-  border-radius: 16px;
+  margin-top: 14px;
+  padding: 15px 16px;
+  border-radius: 14px;
   border: 1px solid rgba(2, 132, 199, 0.3);
   background: rgba(2, 132, 199, 0.08);
 }
 
-.pocus-vexus-result.grade-0 {
-  border-color: rgba(16, 185, 129, 0.45);
-  background: rgba(16, 185, 129, 0.1);
-}
-.pocus-vexus-result.grade-1 {
-  border-color: rgba(234, 179, 8, 0.5);
-  background: rgba(234, 179, 8, 0.11);
-}
-.pocus-vexus-result.grade-2 {
-  border-color: rgba(249, 115, 22, 0.5);
-  background: rgba(249, 115, 22, 0.12);
-}
-.pocus-vexus-result.grade-3 {
-  border-color: rgba(239, 68, 68, 0.55);
-  background: rgba(239, 68, 68, 0.12);
-}
+.pocus-vexus-result.grade-0 { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.1); }
+.pocus-vexus-result.grade-1 { border-color: rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.11); }
+.pocus-vexus-result.grade-2 { border-color: rgba(249, 115, 22, 0.5); background: rgba(249, 115, 22, 0.12); }
+.pocus-vexus-result.grade-3 { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.12); }
 
 .pocus-grade-badge {
   display: inline-flex;
@@ -702,110 +945,7 @@ body.dark .pocus-chip-btn {
   color: #7dd3fc;
 }
 
-/* Media Gallery & Video Embeds */
-.pocus-media-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 14px;
-  margin: 14px 0;
-}
-
-.pocus-media-card {
-  border-radius: 15px;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  background: #0b1220;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.pocus-media-stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  background: #050a14;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.pocus-media-stage img,
-.pocus-media-stage video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
-.pocus-media-stage svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.pocus-media-cap {
-  padding: 10px 12px;
-  background: rgba(15, 23, 42, 0.94);
-  color: #e2e8f0;
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.pocus-media-cap strong {
-  display: block;
-  color: #f8fafc;
-  font-size: 12.5px;
-  margin-bottom: 3px;
-}
-
-.pocus-media-attr {
-  display: block;
-  margin-top: 4px;
-  font-size: 10.5px;
-  color: #94a3b8;
-}
-
-/* Video Link Cards (Safe, zero broken iframes) */
-.pocus-video-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 12px;
-  margin-top: 10px;
-}
-
-.pocus-video-card {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 12px 14px;
-  border-radius: 13px;
-  border: 1px solid rgba(2, 132, 199, 0.28);
-  background: rgba(2, 132, 199, 0.06);
-  text-decoration: none;
-  color: inherit;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.pocus-video-card:hover {
-  border-color: #0284c7;
-  background: rgba(2, 132, 199, 0.12);
-}
-
-.pocus-video-play {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: #dc2626;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  flex-shrink: 0;
-}
-
-/* Chapter MCQ Quiz Box */
+/* MCQs */
 .pocus-mcq-item {
   padding: 14px;
   border-radius: 14px;
@@ -821,8 +961,9 @@ body.dark .pocus-mcq-item {
 
 .pocus-mcq-q {
   margin: 0 0 10px;
-  font-size: 13.5px;
+  font-size: 13.8px;
   font-weight: 700;
+  line-height: 1.45;
   color: var(--ron-text-primary, #0f172a);
 }
 
@@ -843,7 +984,8 @@ body.dark .pocus-mcq-q {
   border: 1px solid rgba(148, 163, 184, 0.3);
   background: var(--ron-bg-card, #ffffff);
   color: var(--ron-text-primary, #0f172a);
-  font-size: 12.8px;
+  font-size: 13px;
+  line-height: 1.4;
   cursor: pointer;
   min-height: 40px;
   transition: border-color 0.14s ease, background 0.14s ease;
@@ -867,9 +1009,7 @@ body.dark .pocus-mcq-opt {
   font-weight: 700;
 }
 
-body.dark .pocus-mcq-opt.is-correct {
-  color: #6ee7b7;
-}
+body.dark .pocus-mcq-opt.is-correct { color: #6ee7b7; }
 
 .pocus-mcq-opt.is-wrong {
   border-color: #ef4444;
@@ -877,9 +1017,7 @@ body.dark .pocus-mcq-opt.is-correct {
   color: #991b1b;
 }
 
-body.dark .pocus-mcq-opt.is-wrong {
-  color: #fca5a5;
-}
+body.dark .pocus-mcq-opt.is-wrong { color: #fca5a5; }
 
 .pocus-mcq-exp {
   margin-top: 10px;
@@ -887,16 +1025,13 @@ body.dark .pocus-mcq-opt.is-wrong {
   border-radius: 10px;
   background: rgba(2, 132, 199, 0.09);
   border-left: 3px solid #0284c7;
-  font-size: 12.5px;
+  font-size: 12.6px;
   line-height: 1.5;
   color: var(--ron-text-secondary, #334155);
 }
 
-body.dark .pocus-mcq-exp {
-  color: #cbd5e1;
-}
+body.dark .pocus-mcq-exp { color: #cbd5e1; }
 
-/* Warning / Limitation Banner */
 .pocus-warning-note {
   margin-top: 12px;
   padding: 10px 13px;
@@ -913,7 +1048,6 @@ body.dark .pocus-warning-note {
   background: rgba(245, 158, 11, 0.14);
 }
 
-/* Calc grid */
 .pocus-calc-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -932,31 +1066,26 @@ body.dark .pocus-warning-note {
   color: var(--ron-text-primary, #0f172a);
 }
 
-body.dark .pocus-calc-out {
-  color: #f1f5f9;
-}
+body.dark .pocus-calc-out { color: #f1f5f9; }
 
-/* Case simulator */
 .pocus-case-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
 }
 
 .pocus-case-btn {
-  padding: 13px 14px;
-  border-radius: 14px;
+  padding: 12px 13px;
+  border-radius: 12px;
   border: 1px solid rgba(148, 163, 184, 0.25);
   background: rgba(248, 250, 252, 0.72);
   text-align: left;
   cursor: pointer;
   color: inherit;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
-body.dark .pocus-case-btn {
-  background: rgba(30, 41, 59, 0.65);
-}
+body.dark .pocus-case-btn { background: rgba(30, 41, 59, 0.65); }
 
 .pocus-case-btn:hover,
 .pocus-case-btn.is-active {
@@ -964,7 +1093,6 @@ body.dark .pocus-case-btn {
   background: rgba(2, 132, 199, 0.12);
 }
 
-/* Review badge */
 .pocus-review-meta {
   display: flex;
   flex-wrap: wrap;
@@ -988,25 +1116,12 @@ body.dark .pocus-pill-tag {
   color: #7dd3fc;
 }
 
-/* Responsive */
 @media (max-width: 760px) {
-  .pocus-hero {
-    padding: 18px 16px;
-  }
-  .pocus-hero-grid {
-    grid-template-columns: 1fr;
-  }
-  .pocus-module-grid {
-    grid-template-columns: 1fr;
-  }
-  .pocus-ch-row-grid {
-    grid-template-columns: 1fr;
-  }
-  .pocus-media-grid {
-    grid-template-columns: 1fr;
-  }
+  .pocus-hero { padding: 14px; }
+  .pocus-module-grid,
+  .pocus-ch-row-grid,
+  .pocus-media-grid,
+  .pocus-video-grid { grid-template-columns: 1fr; }
   .pocus-tool-card,
-  .pocus-chapter-list-panel {
-    padding: 15px 14px;
-  }
+  .pocus-chapter-list-panel { padding: 14px; }
 }

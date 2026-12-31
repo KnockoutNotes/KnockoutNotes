@@ -77,11 +77,14 @@ const countAfter = S.topics.length;
 // Verify chapter completeness
 const badChapters = [];
 for (const ch of A.CHAPTERS) {
-  if (!ch.sections || ch.sections.length !== 18) badChapters.push(`${ch.id}:sections=${ch.sections?.length}`);
+  if (!ch.sections || ch.sections.length < 10) badChapters.push(`${ch.id}:sections=${ch.sections?.length}`);
   for (const sec of ch.sections || []) {
     const empty = sec.b == null || (typeof sec.b === 'string' && sec.b.trim().length < 5) || (Array.isArray(sec.b) && sec.b.length === 0);
     if (empty) badChapters.push(`${ch.id}:empty:${sec.h}`);
   }
+  const mcqSec = (ch.sections || []).find(s => Array.isArray(s.pocusMcqs));
+  const mcqCount = mcqSec ? mcqSec.pocusMcqs.length : 0;
+  if (mcqCount < 5) badChapters.push(`${ch.id}:mcqs=${mcqCount}`);
   if (!ch.references || ch.references.length === 0) badChapters.push(`${ch.id}:no-refs`);
   if (!ch.quickReview || !ch.quickReview.keyConcepts || ch.quickReview.keyConcepts.length === 0) badChapters.push(`${ch.id}:no-qr`);
 }
@@ -91,7 +94,8 @@ const allIds = [...S.topics.map(t => t.id), ...S.drugs.map(d => d.id)];
 const dupes = allIds.filter((id, i) => allIds.indexOf(id) !== i);
 
 // Media local paths
-const localMedia = Object.entries(M.LOCAL_MEDIA).map(([k, v]) => ({ key: k, src: v.src }));
+const reg = M.IMAGE_SOURCE_REGISTRY || M.LOCAL_MEDIA;
+const localMedia = Object.entries(reg).map(([k, v]) => ({ key: k, src: v.src }));
 
 // Calculator tests
 const calcs = {

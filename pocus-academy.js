@@ -466,34 +466,54 @@
     const M = root.KN_POCUS_MEDIA;
     if (!M) return "";
     const cards = [];
-    (diagramKeys || []).forEach((k) => {
-      const svg = M.getSVG(k);
-      if (!svg) return;
-      cards.push(`
-        <div class="pocus-media-card">
-          <div class="pocus-media-stage">${svg}</div>
-          <div class="pocus-media-cap">
-            <strong>Annotated Reference Diagram</strong>
-            <span class="pocus-media-attr">Original vector illustration • KnockoutNotes POCUS Academy (Offline Ready)</span>
-          </div>
-        </div>
-      `);
-    });
     (mediaKeys || []).forEach((k) => {
       const item = M.getLocal(k);
       if (!item) return;
       const stage = item.type === "video"
         ? `<video src="${esc(item.src)}" controls loop muted playsinline preload="metadata" aria-label="${esc(item.title)}"></video>`
         : `<img src="${esc(item.src)}" alt="${esc(item.title)}" loading="lazy">`;
+      const hasAnnot = (Array.isArray(item.annotations) && item.annotations.length > 0) || item.significance;
+      const annotId = `pocus-annot-${esc(k)}-${Math.random().toString(36).slice(2, 7)}`;
       cards.push(`
-        <div class="pocus-media-card">
-          <div class="pocus-media-stage">${stage}</div>
-          <div class="pocus-media-cap">
+        <figure class="pocus-media-card">
+          <div class="pocus-media-stage">
+            <span class="pocus-media-type-tag">CLINICAL ULTRASOUND</span>
+            ${stage}
+          </div>
+          <figcaption class="pocus-media-cap">
             <strong>${esc(item.title)}</strong>
             <span>${esc(item.caption)}</span>
-            <span class="pocus-media-attr">Source: ${esc(item.source)} • License: ${esc(item.license)}</span>
+            ${hasAnnot ? `
+              <button type="button" class="pocus-annot-toggle" aria-expanded="false" aria-controls="${annotId}">
+                🏷️ Show Anatomical Labels &amp; Significance
+              </button>
+              <div class="pocus-annot-box" id="${annotId}" hidden>
+                ${Array.isArray(item.annotations) && item.annotations.length ? `
+                  <ul>${item.annotations.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
+                ` : ""}
+                ${item.significance ? `<p class="pocus-annot-sig"><strong>Clinical Significance:</strong> ${esc(item.significance)}</p>` : ""}
+              </div>
+            ` : ""}
+            <span class="pocus-media-attr">${esc(item.attribution || `Source: ${item.source} • License: ${item.license}`)}</span>
+          </figcaption>
+        </figure>
+      `);
+    });
+    (diagramKeys || []).forEach((k) => {
+      const svg = M.getSVG(k);
+      if (!svg) return;
+      cards.push(`
+        <figure class="pocus-media-card">
+          <div class="pocus-media-stage">
+            <span class="pocus-media-type-tag is-schematic">SCHEMATIC ILLUSTRATION</span>
+            ${svg}
           </div>
-        </div>
+          <figcaption class="pocus-media-cap">
+            <strong>Annotated Sonoanatomy &amp; Waveform Diagram</strong>
+            <span>Schematic teaching illustration showing probe/beam orientation, key anatomical landmarks, and Doppler waveform morphology.</span>
+            <span class="pocus-media-attr">Original vector diagram • KnockoutNotes POCUS Academy (CC BY-SA 4.0)</span>
+          </figcaption>
+        </figure>
       `);
     });
     if (!cards.length) return "";
@@ -505,19 +525,31 @@
     const links = M ? M.getVideos(groupKey) : [];
     if (!links.length) return "";
     return `
-      <div class="pocus-video-list">
-        ${links.map((v) => {
-          const isLocal = !/^https?:\/\//i.test(v.url);
-          return `
-            <a class="pocus-video-card" href="${esc(v.url)}" ${isLocal ? "" : 'target="_blank" rel="noopener noreferrer"'}>
-              <span class="pocus-video-play" aria-hidden="true">${isLocal ? "◈" : "▶"}</span>
-              <div>
-                <strong style="display:block;font-size:13px;color:var(--ron-text-primary);">${esc(v.title)}</strong>
-                <span style="display:block;font-size:11.5px;color:var(--ron-text-muted);margin-top:2px;">${esc(v.provider)} — ${esc(v.note)}</span>
+      <div class="pocus-video-grid">
+        ${links.map((v) => `
+          <article class="pocus-video-embed-card">
+            <div class="pocus-video-frame-wrap">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/${esc(v.ytId)}?rel=0"
+                title="${esc(v.title)}"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen></iframe>
+            </div>
+            <div class="pocus-video-meta">
+              <div class="pocus-video-meta-top">
+                <span class="pocus-video-publisher">${esc(v.publisher || v.provider || "Medical Education")}</span>
+                ${v.duration ? `<span class="pocus-video-dur">${esc(v.duration)}</span>` : ""}
               </div>
-            </a>
-          `;
-        }).join("")}
+              <h4 class="pocus-video-title">${esc(v.title)}</h4>
+              ${v.desc || v.note ? `<p class="pocus-video-desc">${esc(v.desc || v.note)}</p>` : ""}
+              <div class="pocus-video-foot">
+                ${v.objective ? `<span class="pocus-video-obj">🎯 ${esc(v.objective)}</span>` : "<span></span>"}
+                <a class="pocus-video-ext" href="https://www.youtube.com/watch?v=${esc(v.ytId)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+              </div>
+            </div>
+          </article>
+        `).join("")}
       </div>
     `;
   }
@@ -769,6 +801,44 @@
   let _expandedModuleId = null;
   let _academyQuery = "";
 
+  const MODULE_THUMB_MEDIA = {
+    "m01": "aorta_normal",
+    "m02": "lung_seashore",
+    "m03": "a4c_cine",
+    "m04": "subcostal_ivc_gif",
+    "m05": "portal_vein_doppler",
+    "m06": "renal_normal",
+    "m07": "diaphragm_cine",
+    "m08": "ijv_neck",
+    "m09": "efast_trauma_cine",
+    "m10": "tamponade_cine"
+  };
+
+  function renderChapterCardHTML(ch, numLabel) {
+    const mastered = isChapterMastered(ch.id);
+    const mediaCount = Array.isArray(ch.media) ? ch.media.length : 0;
+    const mcqCount = Array.isArray(ch.mcqs) ? ch.mcqs.length : 0;
+    const readTime = ch.readTime || "12 min";
+    return `
+      <article class="pocus-ch-card ${mastered ? "is-mastered" : ""}" data-pocus-open-ch="${esc(ch.id)}" role="button" tabindex="0" aria-label="Open chapter ${esc(numLabel)}: ${esc(ch.name)}">
+        <div class="pocus-ch-top">
+          <span class="pocus-ch-num">${mastered ? "✓ " : ""}${esc(numLabel)}</span>
+          <span class="pocus-ch-time">${esc(readTime)}</span>
+          <span class="pocus-ch-status ${mastered ? "is-done" : ""}">${mastered ? "Completed" : "Unread"}</span>
+        </div>
+        <h4 class="pocus-ch-title">${esc(ch.name)}</h4>
+        <p class="pocus-ch-desc">${esc(ch.tagline)}</p>
+        <div class="pocus-ch-bottom">
+          <span class="pocus-ch-badges">
+            ${mediaCount ? `<span>🖼️ ${mediaCount} media</span>` : ""}
+            ${mcqCount ? `<span>📝 ${mcqCount} MCQs</span>` : ""}
+          </span>
+          <span class="pocus-ch-cta">Read Chapter →</span>
+        </div>
+      </article>
+    `;
+  }
+
   function renderModuleListInner() {
     const M = root.KN_POCUS_MEDIA;
     const q = _academyQuery.trim().toLowerCase();
@@ -784,15 +854,13 @@
       return `
         <div class="pocus-chapter-list-panel">
           <div class="pocus-chapter-list-head">
-            <h3 style="margin:0;font-size:16px;">Search Results (${matched.length} chapters)</h3>
+            <div>
+              <span class="pocus-pill-tag">SEARCH RESULTS</span>
+              <h3 style="margin:4px 0 0;font-size:16px;">${matched.length} matching chapter${matched.length === 1 ? "" : "s"}</h3>
+            </div>
           </div>
           <div class="pocus-ch-row-grid">
-            ${matched.map((ch) => `
-              <button type="button" class="pocus-ch-item ${isChapterMastered(ch.id) ? "is-mastered" : ""}" data-pocus-open-ch="${esc(ch.id)}">
-                <span class="pocus-ch-num">${String(ch.moduleNum).padStart(2, "0")}.${ch.chapterNum}</span>
-                <span class="pocus-ch-info"><strong>${esc(ch.name)}</strong><small>${esc(ch.tagline)}</small></span>
-              </button>
-            `).join("")}
+            ${matched.map((ch) => renderChapterCardHTML(ch, `${String(ch.moduleNum).padStart(2, "0")}.${String(ch.chapterNum).padStart(2, "0")}`)).join("")}
           </div>
         </div>
       `;
@@ -800,24 +868,33 @@
 
     const cardsHTML = MODULES.map((mod) => {
       const prog = getModuleProgress(mod);
-      const svgThumb = M ? M.getSVG(mod.thumb) : "";
       const isOpen = _expandedModuleId === mod.id;
+      const thumbKey = MODULE_THUMB_MEDIA[mod.id];
+      const thumbItem = M && thumbKey ? M.getLocal(thumbKey) : null;
+      let thumbHTML = "";
+      if (thumbItem) {
+        thumbHTML = thumbItem.type === "video"
+          ? `<div class="pocus-mod-thumb-mini"><video src="${esc(thumbItem.src)}" muted playsinline preload="metadata" aria-hidden="true"></video></div>`
+          : `<div class="pocus-mod-thumb-mini"><img src="${esc(thumbItem.src)}" alt="" loading="lazy"></div>`;
+      }
       return `
-        <article class="pocus-mod-card">
-          <div class="pocus-mod-thumb">
-            ${svgThumb}
-            <span class="pocus-mod-num-badge">MODULE ${String(mod.num).padStart(2, "0")}</span>
-            ${mod.featured ? '<span class="pocus-mod-vexus-badge">FLAGSHIP</span>' : ""}
+        <article class="pocus-mod-card ${mod.featured ? "is-featured" : ""}">
+          <div class="pocus-mod-head">
+            <div class="pocus-mod-head-left">
+              <span class="pocus-mod-num">MODULE ${String(mod.num).padStart(2, "0")}</span>
+              ${mod.featured ? '<span class="pocus-mod-vexus-badge">FLAGSHIP</span>' : ""}
+            </div>
+            ${thumbHTML}
           </div>
-          <div class="pocus-mod-body">
-            <h3 class="pocus-mod-title">${esc(mod.title)}</h3>
-            <p class="pocus-mod-desc">${esc(mod.desc)}</p>
+          <h3 class="pocus-mod-title">${esc(mod.title)}</h3>
+          <p class="pocus-mod-desc">${esc(mod.desc)}</p>
+          <div class="pocus-mod-foot">
             <div class="pocus-mod-meta">
               <span>${mod.chapterIds.length} chapters</span>
               <span>${prog.done}/${prog.total} (${prog.pct}%)</span>
             </div>
             <div class="pocus-progress-track"><div class="pocus-progress-fill" style="width:${prog.pct}%;"></div></div>
-            <button type="button" class="pocus-mod-btn" data-pocus-toggle-mod="${esc(mod.id)}">
+            <button type="button" class="pocus-mod-btn ${isOpen ? "is-open" : ""}" data-pocus-toggle-mod="${esc(mod.id)}">
               ${isOpen ? "Hide Chapters ▴" : (prog.done > 0 ? "Continue Learning →" : "Explore Module →")}
             </button>
           </div>
@@ -834,19 +911,14 @@
           <div class="pocus-chapter-list-panel" id="pocusExpandedDrawer">
             <div class="pocus-chapter-list-head">
               <div>
-                <span class="pocus-pill-tag">MODULE ${String(mod.num).padStart(2, "0")}</span>
-                <h3 style="margin:6px 0 2px;font-size:18px;">${esc(mod.title)}</h3>
-                <p style="margin:0;font-size:12.5px;color:var(--ron-text-muted);">${esc(mod.desc)}</p>
+                <span class="pocus-pill-tag">MODULE ${String(mod.num).padStart(2, "0")} • ${chs.length} CHAPTERS</span>
+                <h3 style="margin:6px 0 3px;font-size:18px;">${esc(mod.title)}</h3>
+                <p style="margin:0;font-size:13px;color:var(--ron-text-muted);line-height:1.45;">${esc(mod.desc)}</p>
               </div>
               <button type="button" class="pocus-chip-btn" data-pocus-toggle-mod="${esc(mod.id)}">Close ✕</button>
             </div>
             <div class="pocus-ch-row-grid">
-              ${chs.map((ch) => `
-                <button type="button" class="pocus-ch-item ${isChapterMastered(ch.id) ? "is-mastered" : ""}" data-pocus-open-ch="${esc(ch.id)}">
-                  <span class="pocus-ch-num">${isChapterMastered(ch.id) ? "✓" : ch.chapterNum}</span>
-                  <span class="pocus-ch-info"><strong>${esc(ch.name)}</strong><small>${esc(ch.tagline)}</small></span>
-                </button>
-              `).join("")}
+              ${chs.map((ch) => renderChapterCardHTML(ch, String(ch.chapterNum).padStart(2, "0"))).join("")}
             </div>
           </div>
         `;
@@ -871,53 +943,29 @@
     return `
       <div class="pocus-academy-root" id="pocusAcademyRoot">
         <section class="pocus-hero" aria-labelledby="pocusHeroTitle">
-          <span class="pocus-hero-kicker">📡 STUDY MODE → CRITICAL CARE • FIRST SUBSECTION</span>
-          <div class="pocus-hero-grid">
-            <div>
-              <h2 class="pocus-hero-title" id="pocusHeroTitle">Critical Care Ultrasound (POCUS) Academy</h2>
-              <p class="pocus-hero-lead">Postgraduate bedside ultrasound curriculum spanning Fundamentals, Lung POCUS, Critical Care Echocardiography, IVC/Haemodynamics, dedicated VExUS Academy, Abdomen/Renal, Diaphragm/Airway, Vascular Access, Integrated Protocols (RUSH, BLUE, FALLS, CASA), and Clinical Cases. Every chapter follows an 18-section structured template with Quick Review &amp; Detailed Study modes.</p>
+          <div class="pocus-hero-top">
+            <div class="pocus-hero-title-wrap">
+              <span class="pocus-hero-kicker">STUDY MODE → CRITICAL CARE • ULTRASOUND ACADEMY</span>
+              <h2 class="pocus-hero-title" id="pocusHeroTitle">Critical Care Ultrasound (POCUS)</h2>
+              <p class="pocus-hero-lead">Postgraduate bedside sonography textbook covering Physics, Lung POCUS, Focused Echocardiography, IVC &amp; Fluid Tolerance, VExUS Academy, Abdominal/Renal, Diaphragm/Airway, Vascular Access, and Integrated ICU Protocols.</p>
             </div>
             <div class="pocus-hero-stats">
-              <div class="pocus-stat-tile"><span class="pocus-stat-val">${MODULES.length}</span><span class="pocus-stat-lbl">Modules</span></div>
-              <div class="pocus-stat-tile"><span class="pocus-stat-val">${CHAPTERS.length}</span><span class="pocus-stat-lbl">Chapters</span></div>
-              <div class="pocus-stat-tile"><span class="pocus-stat-val">${overall.pct}%</span><span class="pocus-stat-lbl">Completed</span></div>
-              <div class="pocus-stat-tile"><span class="pocus-stat-val">VExUS</span><span class="pocus-stat-lbl">2020 Validated</span></div>
+              <div class="pocus-stat-pill"><strong>${MODULES.length}</strong><span>Modules</span></div>
+              <div class="pocus-stat-pill"><strong>${CHAPTERS.length}</strong><span>Chapters</span></div>
+              <div class="pocus-stat-pill"><strong>${overall.pct}%</strong><span>Mastered</span></div>
             </div>
           </div>
           <div class="pocus-overall-bar">
-            <div class="pocus-overall-bar-top">
-              <span>Overall Academy Mastery</span>
-              <span>${overall.done} / ${overall.total} chapters mastered</span>
-            </div>
             <div class="pocus-progress-track"><div class="pocus-progress-fill" style="width:${overall.pct}%;"></div></div>
+            <span class="pocus-overall-pct">${overall.done}/${overall.total} chapters</span>
           </div>
         </section>
 
-        <section class="pocus-quick-actions" aria-label="Quick Academy Actions">
-          <button type="button" class="pocus-action-card" data-pocus-open-ch="${esc(lastCh ? lastCh.id : "pocus-m01-c01")}">
-            <span class="pocus-action-icon">▶</span>
-            <span class="pocus-action-text"><strong>${lastId ? "Continue Learning" : "Start Module 01"}</strong><span>${esc(lastCh ? lastCh.short : "Intro to CCUS")}</span></span>
+        <div class="pocus-toolbar-row" role="tablist" aria-label="POCUS Academy views">
+          <button type="button" class="pocus-continue-btn" data-pocus-open-ch="${esc(lastCh ? lastCh.id : "pocus-m01-c01")}">
+            ▶ ${lastId ? `Resume: ${esc(lastCh ? lastCh.short : "Chapter")}` : "Start Module 01"}
           </button>
-          <button type="button" class="pocus-action-card is-featured" data-pocus-tab="vexus">
-            <span class="pocus-action-icon">🫀</span>
-            <span class="pocus-action-text"><strong>VExUS Trainer &amp; PPF</strong><span>Original 2020 algorithm</span></span>
-          </button>
-          <button type="button" class="pocus-action-card" data-pocus-tab="calculators">
-            <span class="pocus-action-icon">🧮</span>
-            <span class="pocus-action-text"><strong>Ultrasound Calculators</strong><span>PPF · DTF · LVOT VTI · IVC</span></span>
-          </button>
-          <button type="button" class="pocus-action-card" data-pocus-tab="quiz">
-            <span class="pocus-action-icon">🖼️</span>
-            <span class="pocus-action-text"><strong>Image Interpretation</strong><span>Real CC cines &amp; waveforms</span></span>
-          </button>
-          <button type="button" class="pocus-action-card" data-pocus-tab="cases">
-            <span class="pocus-action-icon">🩺</span>
-            <span class="pocus-action-text"><strong>Case Simulator</strong><span>8 ICU bedside scenarios</span></span>
-          </button>
-        </section>
-
-        <div class="pocus-view-tabs" role="tablist" aria-label="POCUS Academy views">
-          <button type="button" class="pocus-vtab ${_activeTab === "modules" ? "is-active" : ""}" data-pocus-tab="modules">📚 All 10 Modules (${CHAPTERS.length})</button>
+          <button type="button" class="pocus-vtab ${_activeTab === "modules" ? "is-active" : ""}" data-pocus-tab="modules">📚 Modules (${MODULES.length})</button>
           <button type="button" class="pocus-vtab ${_activeTab === "vexus" ? "is-active" : ""}" data-pocus-tab="vexus">🫀 VExUS Trainer</button>
           <button type="button" class="pocus-vtab ${_activeTab === "calculators" ? "is-active" : ""}" data-pocus-tab="calculators">🧮 Calculators</button>
           <button type="button" class="pocus-vtab ${_activeTab === "quiz" ? "is-active" : ""}" data-pocus-tab="quiz">🖼️ Image Practice</button>
@@ -927,7 +975,7 @@
         ${_activeTab === "modules" ? `
           <div class="pocus-search-bar">
             <span aria-hidden="true">🔍</span>
-            <input type="search" id="pocusAcademySearch" placeholder="Search POCUS modules &amp; chapters (e.g. VExUS, PPF, B-lines, TAPSE, BLUE, RUSH, DTF)..." value="${esc(_academyQuery)}" autocomplete="off" aria-label="Search POCUS Academy">
+            <input type="search" id="pocusAcademySearch" placeholder="Search chapters, signs, or protocols (e.g. VExUS, PPF, B-lines, TAPSE, BLUE, RUSH, DTF)..." value="${esc(_academyQuery)}" autocomplete="off" aria-label="Search POCUS Academy">
           </div>
         ` : ""}
 
@@ -1125,6 +1173,31 @@
         });
         const exp = box.querySelector(".pocus-mcq-exp");
         if (exp) exp.hidden = false;
+        return;
+      }
+
+      // Expandable image annotation toggle
+      const annotBtn = target.closest(".pocus-annot-toggle");
+      if (annotBtn) {
+        const targetId = annotBtn.getAttribute("aria-controls");
+        const box = targetId ? document.getElementById(targetId) : annotBtn.nextElementSibling;
+        if (box) {
+          const willOpen = box.hidden;
+          box.hidden = !willOpen;
+          annotBtn.setAttribute("aria-expanded", String(willOpen));
+          annotBtn.innerHTML = willOpen
+            ? "🏷️ Hide Anatomical Labels &amp; Significance"
+            : "🏷️ Show Anatomical Labels &amp; Significance";
+        }
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const chCard = e.target && e.target.closest ? e.target.closest(".pocus-ch-card[data-pocus-open-ch]") : null;
+      if (chCard) {
+        e.preventDefault();
+        chCard.click();
       }
     });
   }

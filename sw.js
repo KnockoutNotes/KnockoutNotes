@@ -5,7 +5,7 @@
 // - Stale-While-Revalidate with safe response cloning for static app shell assets
 // ==========================================================================
 
-const CACHE_NAME = "knockoutnotes-cache-v122";
+const CACHE_NAME = "knockoutnotes-cache-v123";
 
 const PRECACHE_ASSETS = [
   "/",
@@ -114,6 +114,15 @@ const PRECACHE_ASSETS = [
   "/assets/references/cylinder-valve-pin-index-yoke-diagram.png",
   "/assets/references/cylinder-yoke-check-valve-cross-section.png",
   "/assets/references/mapleson-circuits-classification.jpg",
+  "/assets/pocus/lung-seashore-sign.jpg",
+  "/assets/pocus/lung-b-lines-fibrosis.jpg",
+  "/assets/pocus/portal-vein-doppler.jpg",
+  "/assets/pocus/aaa-mural-thrombus.jpg",
+  "/assets/pocus/dvt-femoral-annotated.jpg",
+  "/assets/pocus/dvt-cfv-gsj.jpg",
+  "/assets/pocus/aaa-axial-annotated.jpg",
+  "/assets/pocus/aorta-normal.jpg",
+  "/assets/pocus/ijv-neck-ultrasound.jpg",
   "/mcq-platform.css",
   "/mcq-engine.js",
   "/critical-care-curriculum.css",
