@@ -42,6 +42,26 @@
     31: { domain: 'critical', cat: 'cc_advances', item: 'ecco2r-cytokine-adsorption-blood-purification', title: 'Special Populations & Blood Purification' }
   };
 
+  // Specific Subchapter -> Study Mode topic overrides (e.g., USG/POCUS & Procedures)
+  const SUBCHAPTER_TO_STUDY_MAP = {
+    '28.1': { domain: 'critical', cat: 'cc_advances', item: 'cc-diaphragm-usg-procedures' },
+    '29.1': { domain: 'critical', cat: 'cc_advances', item: 'cc-lung-ultrasound-blue-lus' },
+    '29.2': { domain: 'critical', cat: 'cc_advances', item: 'cc-echo-focus-advanced-cce' },
+    '29.3': { domain: 'critical', cat: 'cc_advances', item: 'pocus-critical-care-vexus-blue-rush' },
+    '29.4': { domain: 'critical', cat: 'cc_advances', item: 'cc-efast-abdominal-pocus' },
+    '29.5': { domain: 'critical', cat: 'cc_advances', item: 'cc-neuro-pocus-onsd-tcd' },
+    '15.2': { domain: 'critical', cat: 'cc_advances', item: 'cc-neuro-pocus-onsd-tcd' },
+    '11.3': { domain: 'critical', cat: 'cc_respiratory', item: 'massive-hemoptysis-pneumothorax-pe-icu' },
+    '11.4': { domain: 'critical', cat: 'cc_hemodynamics', item: 'rv-failure-pulmonary-hypertension-icu' },
+    '11.5': { domain: 'critical', cat: 'cc_cardio', item: 'cardiac-arrhythmias-tamponade-pocus' },
+    '8.4': { domain: 'critical', cat: 'cc_advances', item: 'cc-diaphragm-usg-procedures' },
+    '24.2': { domain: 'critical', cat: 'cc_advances', item: 'cc-efast-abdominal-pocus' }
+  };
+
+  function getStudyHrefForTarget(target) {
+    return `study.html?domain=${encodeURIComponent(target.domain)}&cat=${encodeURIComponent(target.cat)}&item=${encodeURIComponent(target.item)}`;
+  }
+
   const CC_DATA = {
     chapters: [
   {
@@ -3582,12 +3602,16 @@
                   <div class="cc-subchapters-list">
                     <h4>Subchapters &amp; Curriculum Breakdown (${subs.length}):</h4>
                     <ul>
-                      ${subs.map(s => `
+                      ${subs.map(s => {
+                        const subTarget = SUBCHAPTER_TO_STUDY_MAP[s.id] || studyTarget;
+                        const subHref = getStudyHrefForTarget(subTarget);
+                        return `
                         <li>
                           <span class="cc-sub-id">${s.id}</span>
-                          <a href="${studyHref}" class="cc-sub-title" title="Study this submodule" style="color:#cbd5e1; text-decoration:none; transition:color 0.15s ease;">${esc(s.title)} <span style="color:#38bdf8; font-size:10.5px; opacity:0.8;">↗</span></a>
+                          <a href="${subHref}" class="cc-sub-title" title="Study this submodule" style="color:#cbd5e1; text-decoration:none; transition:color 0.15s ease;">${esc(s.title)} <span style="color:#38bdf8; font-size:10.5px; opacity:0.8;">↗</span></a>
                         </li>
-                      `).join('')}
+                      `;
+                      }).join('')}
                     </ul>
                   </div>
 
@@ -3654,6 +3678,31 @@
       }
 
       if (activeTab === 'formulas') {
+        const formatFormulaEquation = (raw) => {
+          let s = String(raw || '');
+          s = s.replace(/\\text\{([^}]*)\}/g, '$1');
+          s = s.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1) / ($2)');
+          s = s.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1) / ($2)');
+          s = s.replace(/\\times/g, '×')
+               .replace(/\\cdot/g, '·')
+               .replace(/\\approx/g, '≈')
+               .replace(/\\geq|\\ge/g, '≥')
+               .replace(/\\leq|\\le/g, '≤')
+               .replace(/\\pm/g, '±')
+               .replace(/\\Delta/g, 'Δ')
+               .replace(/\\alpha/g, 'α')
+               .replace(/\\beta/g, 'β')
+               .replace(/\\left|\\right/g, '')
+               .replace(/\\quad|\\,/g, ' ')
+               .replace(/\\%/g, '%')
+               .replace(/\\\|/g, '|');
+          s = esc(s);
+          s = s.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>')
+               .replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>')
+               .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
+               .replace(/\^([0-9+\-]+)/g, '<sup>$1</sup>');
+          return s;
+        };
         const filtered = CC_DATA.formulas.filter(f => 
           !q || f.title.toLowerCase().includes(q) || f.interpretation.toLowerCase().includes(q) || f.examTrap.toLowerCase().includes(q)
         );
@@ -3666,7 +3715,7 @@
                   <span class="cc-formula-units">Units: ${esc(f.units)}</span>
                 </div>
                 <div class="cc-formula-equation">
-                  <code>${esc(f.equation)}</code>
+                  <code>${formatFormulaEquation(f.equation)}</code>
                 </div>
                 <div class="cc-formula-meta">
                   <div class="cc-meta-row">

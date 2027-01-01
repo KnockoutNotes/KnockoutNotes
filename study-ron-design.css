@@ -368,8 +368,13 @@ body[data-content-page="study"] .st-page.container {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+@media (max-width: 960px) {
+  .ron-header-top-row {
+    flex-wrap: wrap;
+  }
 }
 
 .ron-header-left {
@@ -418,9 +423,9 @@ body[data-content-page="study"] .st-page.container {
 
 .ron-inline-search-wrap {
   position: relative;
-  flex: 1;
-  max-width: 480px;
-  min-width: 240px;
+  flex: 1 1 200px;
+  max-width: 380px;
+  min-width: 180px;
 }
 
 .ron-inline-search-clear-btn {
@@ -448,13 +453,23 @@ body[data-content-page="study"] .st-page.container {
   background: var(--ron-input-bg);
   border: 1.5px solid var(--ron-input-border);
   border-radius: 9999px;
-  padding: 9px 20px;
+  padding: 9px 36px 9px 20px;
   font-size: 13.5px;
   color: var(--ron-input-color);
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04), 0 2px 6px rgba(0, 0, 0, 0.02);
   outline: none;
   box-sizing: border-box;
   transition: all 0.2s ease;
+}
+
+.ron-inline-search-input::-webkit-search-cancel-button,
+.ron-inline-search-input::-webkit-search-decoration,
+.ron-chapters-filter-input::-webkit-search-cancel-button,
+.ron-chapters-filter-input::-webkit-search-decoration,
+#ronSheetSearchInput::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 .ron-inline-search-input:focus {
@@ -1882,10 +1897,16 @@ body.dark .ron-domain-tab.active .ron-domain-tab-count {
 /* Clinical Table */
 .ron-table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
   margin: 20px 0 16px 0;
   border-radius: 16px;
   border: 1px solid #e2e8f0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.ron-flowchart-stage {
+  padding-bottom: 96px;
 }
 
 .ron-clinical-table {
@@ -3649,7 +3670,7 @@ body.dark .ron-topic-item-name {
 /* ── Floating Back to Top Capsule ── */
 .ron-back-to-top {
   position: fixed;
-  bottom: 24px;
+  bottom: 152px;
   right: 24px;
   z-index: 1000;
   display: inline-flex;
@@ -3947,6 +3968,8 @@ body.dark .ron-chapters-head-title h2 {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   flex-shrink: 0;
+  position: relative;
+  z-index: 2;
 }
 
 body.dark .ron-chapters-domain-bar {
@@ -4008,6 +4031,7 @@ body.dark .ron-chapters-domain-tab.active {
   padding: 12px 20px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
   flex-shrink: 0;
+  z-index: 1;
 }
 
 body.dark .ron-chapters-search-wrap {
@@ -4246,9 +4270,9 @@ body.dark .ron-chapter-link-card:hover .ron-chapter-link-arrow {
   right: 0;
   height: 48px;
   z-index: 1050;
-  background: rgba(15, 23, 42, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(15, 23, 42, 0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
   transform: translateY(-115%);

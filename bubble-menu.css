@@ -51,8 +51,8 @@ body:not([data-content-page="home"]).kn-nav-autohidden .bubble-menu {
 .kn-desktop-nav-capsule {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 5px 12px 5px 10px;
+  gap: 8px;
+  padding: 5px 10px 5px 10px;
   border-radius: 9999px;
   background: rgba(15, 18, 28, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -63,7 +63,7 @@ body:not([data-content-page="home"]).kn-nav-autohidden .bubble-menu {
   -webkit-backdrop-filter: blur(28px) saturate(190%);
   pointer-events: auto;
   transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-  max-width: 1240px;
+  max-width: min(98vw, 1260px);
   box-sizing: border-box;
 }
 
@@ -304,6 +304,21 @@ body:not(.dark) .kn-desktop-search-btn kbd {
   width: 32px;
   height: 32px;
   font-size: 13px;
+}
+
+/* Compact desktop sizing adjustments (<= 1360px) so Sign In & theme toggle fit inside 1280px */
+@media (max-width: 1360px) and (min-width: 1024px) {
+  .kn-desktop-nav-capsule {
+    gap: 5px;
+    padding: 4px 8px;
+  }
+  .kn-desktop-link {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .kn-desktop-brand-name {
+    font-size: 13px;
+  }
 }
 
 /* Tablet sizing adjustments (768px - 1023px) */

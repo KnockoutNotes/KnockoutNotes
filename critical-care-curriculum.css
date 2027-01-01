@@ -318,15 +318,19 @@
 /* 88 Source Topics Table */
 .cc-topics-table-wrap {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
   background: rgba(11, 18, 36, 0.75);
   border: 1px solid rgba(56, 189, 248, 0.25);
   border-radius: var(--radius-md, 12px);
+  box-sizing: border-box;
 }
 
 .cc-topics-table {
   width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
   font-size: 13px;
   text-align: left;

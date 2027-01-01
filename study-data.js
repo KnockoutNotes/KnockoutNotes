@@ -257,6 +257,48 @@ window.KN_STUDY = {
       "label": "Cardiac Drugs",
       "icon": "🫀",
       "desc": "Heart Failure, Anti-Anginal, Nitrates & Antiplatelet Drugs — Ivabradine, Furosemide, GTN, ISDN, Nicorandil, Digoxin, Antiplatelets & ARNI"
+    },
+    {
+      "id": "case_cardiac",
+      "label": "Cardiac Case Discussions",
+      "icon": "🫀",
+      "desc": "Perioperative cardiac, valvular, IHD, and congenital heart disease cases"
+    },
+    {
+      "id": "case_neuro",
+      "label": "Neuroanaesthesia Cases",
+      "icon": "🧠",
+      "desc": "Intracranial, spine, neurotrauma, and awake craniotomy case discussions"
+    },
+    {
+      "id": "case_obstetric",
+      "label": "Obstetric Case Discussions",
+      "icon": "🤰",
+      "desc": "High-risk obstetric, preeclampsia, PPH, and caesarean anaesthesia cases"
+    },
+    {
+      "id": "case_resp",
+      "label": "Respiratory Case Discussions",
+      "icon": "🫁",
+      "desc": "Thoracic, one-lung ventilation, bronchiectasis, and restrictive lung cases"
+    },
+    {
+      "id": "case_pediatric",
+      "label": "Paediatric Case Discussions",
+      "icon": "👶",
+      "desc": "Congenital and paediatric perioperative case management"
+    },
+    {
+      "id": "case_trauma_ortho_special",
+      "label": "Trauma, Ortho & Special Cases",
+      "icon": "🦴",
+      "desc": "Polytrauma, difficult airway, burns, and orthopaedic case discussions"
+    },
+    {
+      "id": "case_general_subspecialty",
+      "label": "General & Subspecialty Cases",
+      "icon": "🩺",
+      "desc": "Endocrine, renal, hepatic, ophthalmic, and bariatric case discussions"
     }
   ],
   "topics": [
@@ -1875,7 +1917,7 @@ window.KN_STUDY = {
                 "3 to 5 small boxes",
                 "120 to 200 ms",
                 "120–200 ms (0.12–0.20 s)",
-                "less than 120 ms = WPW / junctional; greater than200 ms = First-degree AV block"
+                "less than 120 ms = WPW / junctional; greater than 200 ms = First-degree AV block"
               ],
               [
                 "QRS Duration",
@@ -1898,6 +1940,10 @@ window.KN_STUDY = {
           "pitfall": "Beware of paper speed calibration errors! If the ECG machine is accidentally set to 50 mm/s (often used in pediatric or EP studies), every complex will appear twice as wide and the calculated rate will be halved if interpreted assuming 25 mm/s.",
           "example": "A 62-year-old male presents with palpitations. Paper speed is standard 25 mm/s. The R-R interval is exactly 3 large squares. Heart rate = 300 / 3 = 100 bpm. PR interval is 4 small boxes (160 ms, normal). QRS width is 2 small boxes (80 ms, normal). QT interval is 9 small boxes (360 ms). Bazett's QTc = 360 / √(0.60) = 465 ms (normal in males <470 ms)."
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -1977,6 +2023,10 @@ window.KN_STUDY = {
           "pitfall": "Do not diagnose LAD solely on Lead I (+) and aVF (-)! Lead II must be checked: if Lead II is positive (biphasic or predominantly upright), the electrical axis lies between 0° and -30°, which is a physiologically normal horizontal axis (common in obesity and pregnancy). Pathological LAD requires Lead II to be predominantly negative.",
           "example": "Patient ECG shows positive QRS in Lead I (tall R, tiny s), negative QRS in aVF (deep S > r), and negative QRS in Lead II (predominantly negative S wave). This confirms Left Axis Deviation (-30° to -90°). Look for Left Anterior Fascicular Block (LAFB, qR in I/aVL, rS in II/III/aVF) or prior inferior MI."
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -2056,6 +2106,10 @@ window.KN_STUDY = {
           "pitfall": "Voltage criteria alone have high specificity (>90%) but low sensitivity (~30–50%). In young, thin athletes, high voltage is normal and does NOT equate to pathological hypertrophy unless accompanied by repolarisation strain or left atrial enlargement.",
           "example": "ECG shows S wave in V1 = 22 mm, R wave in V5 = 20 mm. Sokolow-Lyon sum = 22 + 20 = 42 mm (>35 mm), confirming LVH. Precordial leads also show asymmetric ST depression with T-wave inversion in V5-V6 consistent with left ventricular strain."
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -2142,6 +2196,10 @@ window.KN_STUDY = {
           "pitfall": "Do not confuse RVH with posterior wall STEMI or WPW (Type A) which also produce a tall R wave in V1. In posterior MI, ST depressions and tall upright T waves are reciprocal to acute posterior injury.",
           "example": "A 55-year-old female with severe pulmonary arterial hypertension has tall R wave in V1 (R = 14 mm, S = 3 mm, R/S = 4.67), persistent S wave in V6 (9 mm), and Right Axis Deviation (+120°). Diagnosis: Severe RVH with right ventricular strain."
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -2221,6 +2279,10 @@ window.KN_STUDY = {
           "pitfall": "Do not rely on the old teaching that 'any new LBBB equals STEMI' without checking Sgarbossa or modified Smith-Sgarbossa criteria. More than 50% of patients with new LBBB have non-occlusive causes.",
           "example": "Patient presents with chest pain and new LBBB. Lead V5 shows concordant ST elevation of 2.5 mm with an upright QRS complex (Sgarbossa Criterion A, 5 points). This is 100% specific for acute STEMI and requires emergency primary PCI activation."
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -2300,6 +2362,10 @@ window.KN_STUDY = {
           "pitfall": "Do not wait for traditional ST elevation in de Winter pattern (upsloping ST depression + tall peaked T waves in precordial leads + 1 mm STE in aVR). This is an acute LAD occlusion STEMI equivalent requiring immediate cath lab activation.",
           "example": "Chest pain patient is pain-free upon ED arrival. ECG shows deeply inverted, symmetrical T waves in V2 and V3 with normal R wave progression and isoelectric ST segments. Diagnosis: Wellens Syndrome Type B. Emergency coronary angiography reveals 95% proximal LAD stenosis."
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -2365,6 +2431,10 @@ window.KN_STUDY = {
           "pitfall": "Never give Atropine blindly in Mobitz Type II or Complete Heart Block with wide QRS! Atropine accelerates sinus nodal firing, which further challenges the diseased infranodal conduction system, potentially precipitating ventricular asystole. Transcutaneous pacing is first-line.",
           "example": "Continuous telemetry shows progressive PR interval prolongation over 4 beats (160 ms → 240 ms → 320 ms) followed by a non-conducted P wave with dropped QRS. Rhythm resets on next beat. Diagnosis: 2nd Degree Mobitz Type I (Wenckebach). Nodal, benign, observe."
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -2459,6 +2529,10 @@ window.KN_STUDY = {
           "pitfall": "Never assume a wide complex tachycardia is SVT with aberrancy simply because the patient is awake, alert, and normotensive. More than 80% of patients in VT are initially hemodynamically stable!",
           "example": "Regular wide complex tachycardia at 190 bpm. Lead aVR shows an initial dominant R wave (>40 ms). Vereckei algorithm step 1 confirms Ventricular Tachycardia. Adenosine is avoided; synchronized electrical cardioversion is prepared."
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -2533,6 +2607,10 @@ window.KN_STUDY = {
             ]
           }
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -2605,6 +2683,10 @@ window.KN_STUDY = {
           "pitfall": "Do not rely solely on normal ECG to rule out severe hyperkalemia. Up to 50% of patients with K+ >6.5 mmol/L may not manifest classic ECG changes until sudden precipitous hemodynamic collapse into sine-wave or VF.",
           "example": "End-stage renal disease patient on hemodialysis presents with K+ of 7.8 mmol/L. ECG shows absent P waves, wide slurred QRS complexes (180 ms), and tall peaked T waves. 10% Calcium Gluconate 10 mL IV is given immediately over 3 minutes to stabilize the myocardial membrane, followed by regular insulin 10 units in 50 mL 50% Dextrose."
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -2671,6 +2753,10 @@ window.KN_STUDY = {
           "pitfall": "Never infuse potassium chloride into a peripheral IV faster than 10 mEq/hour or at concentrations >40 mEq/L due to severe pain and chemical thrombophlebitis. Central line access is mandatory for faster replacement.",
           "example": "Postoperative patient with ileus and NG suction has K+ 2.4 mmol/L. ECG reveals ST depression of 1 mm, flat T waves, and prominent U waves in V2-V3 with apparent long QT (QU = 540 ms). Frequent PVCs observed. 2g IV Magnesium Sulfate is administered concurrently with IV KCl 20 mEq via central line."
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -2769,6 +2855,10 @@ window.KN_STUDY = {
           "pitfall": "Never assume that acute STEMI cannot be diagnosed in a paced rhythm. Concordant ST elevation ≥1 mm in leads with positive QRS (Sgarbossa Criterion A, 5 points) or discordant ST elevation to S-wave amplitude ratio ≥25% (Modified Smith-Sgarbossa) is >95% specific for acute coronary occlusion!",
           "example": "A 74-year-old pacemaker-dependent male with a dual-chamber DDD pacemaker undergoes TURP with monopolar electrocautery. During cautery activation, the monitor displays complete cessation of pacing spikes with 4.5-second ventricular asystolic pauses due to cautery electromagnetic interference (EMI) being oversensed as intrinsic cardiac activity. Placing a ring magnet directly over the generator instantly switches the device to DOO asynchronous pacing at a fixed rate of 90 bpm, completely eliminating inhibition and restoring arterial pressure."
         }
+      ],
+      "references": [
+        "Goldberger's Clinical Electrocardiography: A Simplified Approach, 10th ed.",
+        "AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the ECG."
       ]
     },
     {
@@ -2824,7 +2914,7 @@ window.KN_STUDY = {
                 "22 to 26 mmol/L (mEq/L)",
                 "23 to 27 mmol/L (≈1–2 higher)",
                 "Calculated metabolic component",
-                "Primary renal buffer; less than 22 = metabolic acidosis; greater than26 = metabolic alkalosis"
+                "Primary renal buffer; less than 22 = metabolic acidosis; greater than 26 = metabolic alkalosis"
               ],
               [
                 "Base Excess (BE)",
@@ -2854,6 +2944,10 @@ window.KN_STUDY = {
           "pitfall": "Never interpret ABG without checking concurrent serum albumin. In septic and critically ill ICU patients with hypoalbuminemia (e.g. Albumin 2.0 g/dL), baseline anion gap is reduced by 5 mmol/L, masking a severe occult HAGMA!",
           "example": "Patient ABG: pH 7.28, PaCO2 28 mmHg, HCO3- 13 mEq/L, Na+ 140, Cl- 101, Albumin 4.0 g/dL. Step 1: pH 7.28 (acidemia). Step 2: HCO3- is low (primary metabolic acidosis). Step 3: Winter's formula: Expected PaCO2 = 1.5×13 + 8 ± 2 = 25.5 to 29.5 mmHg. Actual PaCO2 is 28 mmHg (adequate compensation). Step 4: AG = 140 - (101 + 13) = 26 (HAGMA). Step 5: Delta ratio = (26 - 12) / (24 - 13) = 14 / 11 = 1.27 (pure HAGMA, likely DKA or lactic acidosis)."
         }
+      ],
+      "references": [
+        "Miller's Anesthesia, 10th ed., Chapter on Acid-Base Balance & Blood Gas Analysis.",
+        "Marino's The ICU Book, 4th/5th ed., Acid-Base Disorders & Electrolyte Physiology."
       ]
     },
     {
@@ -2917,6 +3011,10 @@ window.KN_STUDY = {
           "pitfall": "Do not give routine IV Sodium Bicarbonate in lactic acidosis or DKA unless pH is critically <7.0–7.1. NaHCO3 increases intracellular acidosis via rapid CO2 diffusion across cell membranes and shifts oxyhemoglobin curve to the left.",
           "example": "ABG: pH 7.20, PaCO2 36 mmHg, HCO3- 14 mEq/L. Winter's formula expects PaCO2 = 1.5×14 + 8 ± 2 = 27 to 31 mmHg. Actual PaCO2 is 36 mmHg (>31), indicating failure of respiratory compensation — concomitant Respiratory Acidosis (e.g. respiratory muscle fatigue or CNS depression) requiring urgent ventilatory support."
         }
+      ],
+      "references": [
+        "Miller's Anesthesia, 10th ed., Chapter on Acid-Base Balance & Blood Gas Analysis.",
+        "Marino's The ICU Book, 4th/5th ed., Acid-Base Disorders & Electrolyte Physiology."
       ]
     },
     {
@@ -2987,6 +3085,10 @@ window.KN_STUDY = {
           "pitfall": "Never aggressively hyperventilate a chronically hypercapnic patient (e.g. COPD baseline PaCO2 60) down to a normal PaCO2 of 40 mmHg in the ICU or post-op. Rapid normalization of PaCO2 against high retained bicarbonate causes severe post-hypercapnic metabolic alkalosis, seizures, arrhythmias, and weaning failure.",
           "example": "COPD patient has ABG: pH 7.36, PaCO2 65 mmHg, HCO3- 36 mEq/L. PaCO2 is 25 mmHg above normal (40). In chronic respiratory acidosis, expected HCO3- = 24 + 3.5×(2.5) = 32.75 mEq/L. Bicarbonate is ~36 mEq/L, confirming chronic compensated respiratory acidosis with baseline renal retention."
         }
+      ],
+      "references": [
+        "Miller's Anesthesia, 10th ed., Chapter on Acid-Base Balance & Blood Gas Analysis.",
+        "Marino's The ICU Book, 4th/5th ed., Acid-Base Disorders & Electrolyte Physiology."
       ]
     },
     {
@@ -3001,7 +3103,7 @@ window.KN_STUDY = {
         "Paradoxical Aciduria",
         "Bohr Effect"
       ],
-      "tagline": "Generation vs maintenance, urinary chloride less than 20 vs greater than20, hypocalcaemic tetany, and Bohr effect left-shift",
+      "tagline": "Generation vs maintenance, urinary chloride less than 20 vs greater than 20, hypocalcaemic tetany, and Bohr effect left-shift",
       "source": "Stoelting's Pharmacology & Physiology, 6th ed., Ch. 30; Miller's Anesthesia, 10th ed., Ch. 42.",
       "sections": [
         {
@@ -3044,6 +3146,10 @@ window.KN_STUDY = {
           "pitfall": "Do not attempt to correct saline-responsive metabolic alkalosis with acid infusions. Infusing 0.9% Normal Saline with Potassium Chloride provides the necessary chloride and potassium to allow renal tubular bicarbonate excretion.",
           "example": "Patient with severe pyloric stenosis has persistent vomiting. ABG: pH 7.55, PaCO2 48 mmHg, HCO3- 40 mEq/L, Urine Chloride <10 mEq/L. Diagnosis: Severe Saline-Responsive Metabolic Alkalosis (hypochloremic, hypokalemic). Resuscitation with 0.9% Normal Saline + KCl restores extracellular volume and renal chloride delivery, closing the alkalosis."
         }
+      ],
+      "references": [
+        "Miller's Anesthesia, 10th ed., Chapter on Acid-Base Balance & Blood Gas Analysis.",
+        "Marino's The ICU Book, 4th/5th ed., Acid-Base Disorders & Electrolyte Physiology."
       ]
     },
     {
@@ -3075,7 +3181,7 @@ window.KN_STUDY = {
               [
                 "Definition",
                 "Acute reduction in pCO2 (<35 mmHg)",
-                "Sustained reduction in pCO2 (less than 35 mmHg) greater than2–3 days",
+                "Sustained reduction in pCO2 (less than 35 mmHg) greater than 2–3 days",
                 "Alveolar hyperventilation exceeding metabolic CO2 production",
                 "Hyperventilation driven by hypoxia, central stimulation, or mechanical ventilation"
               ],
@@ -3115,6 +3221,10 @@ window.KN_STUDY = {
           "pitfall": "Beware of extreme hypocapnia (PaCO2 <25 mmHg) during neuro-anesthesia. While mild hyperventilation (PaCO2 30–35) reduces ICP, excessive hyperventilation causes intense cerebral vasoconstriction and regional cerebral ischemia.",
           "example": "Patient on mechanical ventilator has PaCO2 25 mmHg, pH 7.56, HCO3- 22 mEq/L. Diagnosis: Acute Iatrogenic Respiratory Alkalosis. Minute ventilation is excessively high. Reducing tidal volume or respiratory rate normalizes PaCO2 and restores cerebral perfusion."
         }
+      ],
+      "references": [
+        "Miller's Anesthesia, 10th ed., Chapter on Acid-Base Balance & Blood Gas Analysis.",
+        "Marino's The ICU Book, 4th/5th ed., Acid-Base Disorders & Electrolyte Physiology."
       ]
     },
     {
@@ -3175,6 +3285,10 @@ window.KN_STUDY = {
           "pitfall": "Do not assume a normal anion gap rules out HAGMA in the presence of severe hypoalbuminemia. Each 1 g/dL decline in serum albumin reduces the baseline anion gap by 2.5 mEq/L.",
           "example": "Patient with DKA and severe vomiting: Na+ 140, Cl- 90, HCO3- 18, Albumin 4.0. AG = 140 - (90 + 18) = 32 (elevated by 20 above 12). Delta AG = 32 - 12 = 20. Delta HCO3- = 24 - 18 = 6. Delta ratio = 20 / 6 = 3.3 (>2.0). Interpretation: Mixed HAGMA (DKA) + Metabolic Alkalosis (vomiting loss of gastric HCl)."
         }
+      ],
+      "references": [
+        "Miller's Anesthesia, 10th ed., Chapter on Acid-Base Balance & Blood Gas Analysis.",
+        "Marino's The ICU Book, 4th/5th ed., Acid-Base Disorders & Electrolyte Physiology."
       ]
     },
     {
@@ -3237,6 +3351,10 @@ window.KN_STUDY = {
           "pitfall": "Never infuse massive volumes of 0.9% Normal Saline (154 mEq/L Cl-) in major surgery. The supraphysiologic chloride induces hyperchloremic metabolic acidosis, renal afferent arteriolar vasoconstriction, and decreased GFR.",
           "example": "A 45-year-old post-op patient received 6 liters of 0.9% Normal Saline during exploratory laparotomy. Post-op ABG: pH 7.28, PaCO2 34, HCO3- 16, Na+ 142, Cl- 116. AG = 142 - (116 + 16) = 10 (Normal AG). Diagnosis: Iatrogenic Hyperchloremic Normal Anion Gap Metabolic Acidosis (NAGMA). Fluid switched to balanced crystalloid (Plasma-Lyte)."
         }
+      ],
+      "references": [
+        "Miller's Anesthesia, 10th ed., Chapter on Acid-Base Balance & Blood Gas Analysis.",
+        "Marino's The ICU Book, 4th/5th ed., Acid-Base Disorders & Electrolyte Physiology."
       ]
     },
     {
@@ -5136,7 +5254,7 @@ window.KN_STUDY = {
             ],
             "caption": "ATS/ERS 2022 Systematic 5-Step PFT Interpretation Algorithm."
           },
-          "b": "Summary Protocol:\n1. Verify acceptability, repeatability (within 150 mL), and no coughing.\n2. Check FEV1/FVC against LLN (<0.70).\n3. If low, grade severity by FEV1% and test bronchodilator reversibility (Δ ≥12% & 200 mL).\n4. Check TLC: less than 80% confirms restriction; greater than120% confirms hyperinflation.\n5. Check DLCO to pinpoint parenchymal destruction vs chest wall/vascular pathology."
+          "b": "Summary Protocol:\n1. Verify acceptability, repeatability (within 150 mL), and no coughing.\n2. Check FEV1/FVC against LLN (<0.70).\n3. If low, grade severity by FEV1% and test bronchodilator reversibility (Δ ≥12% & 200 mL).\n4. Check TLC: less than 80% confirms restriction; greater than 120% confirms hyperinflation.\n5. Check DLCO to pinpoint parenchymal destruction vs chest wall/vascular pathology."
         }
       ],
       "example": "CLINICAL CASE: A 64-year-old heavy smoker with a 40 pack-year history presents for preoperative evaluation prior to elective knee arthroplasty. He complains of progressive dyspnea on walking uphill.\n\nPFT Results:\n• Pre-BD: FVC = 3.20 L (78% pred), FEV1 = 1.60 L (52% pred), FEV1/FVC = 0.50 (LLN = 0.68).\n• Post-BD: FEV1 = 1.86 L (+260 mL, +16.3% increase), FEV1/FVC = 0.54.\n• Plethysmography: TLC = 6.80 L (118% pred), RV = 3.40 L (162% pred), RV/TLC = 50%.\n• Gas Transfer: DLCO = 52% predicted (Hb-corrected), KCO = 58% predicted.\n\nSystematic 5-Step Interpretation:\n1. FEV1/FVC (0.50) is markedly below LLN (0.68) → Airflow Obstruction confirmed.\n2. FEV1 is 52% of predicted → Moderately Severe obstruction (GOLD Stage 2/3).\n3. Post-BD test shows +260 mL and +16.3% increase → Significant bronchodilator reversibility present (Asthma-COPD overlap component).\n4. TLC is 118% (normal/high) and RV is 162% with RV/TLC 50% → Severe air trapping and hyperinflation. The reduced FVC (78%) was pseudorestriction due to gas trapping, NOT true restriction!\n5. DLCO is 52% (severely reduced) → Alveolar-capillary destruction pathognomonic for Emphysema.\n\nFinal Diagnosis: Moderate-to-severe Chronic Obstructive Pulmonary Disease with emphysema, significant air trapping, and partially reversible bronchospasm. Anaesthetic plan: optimize bronchodilators, anticipate auto-PEEP during mechanical ventilation, maintain prolonged expiratory time, and consider neuraxial regional anaesthesia.",
@@ -5168,7 +5286,8 @@ window.KN_STUDY = {
         "Miller's Anesthesia, 10th ed. (Gropper MA, ed.), Ch. 45: Anesthesia for Thoracic Surgery. Elsevier, 2025/2026.",
         "West JB, Luks AM. West's Respiratory Physiology: The Essentials, 12th ed. Wolters Kluwer, 2022.",
         "Culver BH, et al. Recommendations for a Standardized Pulmonary Function Report: An Official American Thoracic Society Technical Statement. Am J Respir Crit Care Med 2017;196(11):1463–1472."
-      ]
+      ],
+      "short": "How to Read a Pulmonary Function Test (PFT)"
     },
     {
       "id": "pft-obstructive",
@@ -5304,7 +5423,8 @@ window.KN_STUDY = {
         "Global Initiative for Asthma (GINA). Global Strategy for Asthma Management and Prevention, 2024.",
         "Miller's Anesthesia, 10th ed. (Gropper MA, ed.), Ch. 45: Anesthesia for Thoracic Surgery. Elsevier, 2025/2026.",
         "Stoelting's Pharmacology & Physiology in Anesthetic Practice, 5th ed. Wolters Kluwer, 2015."
-      ]
+      ],
+      "short": "Obstructive Lung Diseases (COPD, Asthma & Bronchiectasis)"
     },
     {
       "id": "pft-restrictive",
@@ -5429,7 +5549,8 @@ window.KN_STUDY = {
         "Stanojevic S, et al. ERS/ATS technical standard on interpretive strategies for routine lung function tests. Eur Respir J 2022;60:2101499.",
         "Miller's Anesthesia, 10th ed. (Gropper MA, ed.), Ch. 45: Anesthesia for Thoracic Surgery. Elsevier, 2025/2026.",
         "West JB, Luks AM. West's Pulmonary Pathophysiology: The Essentials, 10th ed. Wolters Kluwer, 2021."
-      ]
+      ],
+      "short": "Restrictive Lung Diseases & Diffusing Capacity (DLCO)"
     },
     {
       "id": "pft-flow-volume-loops",
@@ -5540,7 +5661,8 @@ window.KN_STUDY = {
         "Miller's Anesthesia, 10th ed. (Gropper MA, ed.), Ch. 44: Airway Management in the Adult. Elsevier, 2025/2026.",
         "British Journal of Anaesthesia. Airway management in patients with central airway obstruction: an updated consensus statement. BJA 2022;129(4):e98–e107.",
         "Stanojevic S, et al. ERS/ATS technical standard on interpretive strategies for routine lung function tests. Eur Respir J 2022;60:2101499."
-      ]
+      ],
+      "short": "Flow-Volume Loops & Airway Lesions"
     },
     {
       "id": "pft-postop-fev1-dlco",
@@ -5649,7 +5771,8 @@ window.KN_STUDY = {
         "Roy PM, et al. ACCP Guidelines for Physiologic Evaluation of Patient Being Considered for Lung Resection. Chest 2013;143:e166S–e190S.",
         "Miller's Anesthesia, 10th ed. (Gropper MA, ed.), Ch. 45: Anesthesia for Thoracic Surgery. Elsevier, 2025/2026.",
         "Slinger P, et al. Principles and Practice of Anesthesia for Thoracic Surgery. Springer, 2019."
-      ]
+      ],
+      "short": "Post-Operative Predicted FEV1 & DLCO (ppoFEV1 & ppoDLCO)"
     },
     {
       "id": "antibiotic-pk-pd",
@@ -5737,7 +5860,8 @@ window.KN_STUDY = {
         "Marino's The ICU Book, 4th ed. (Marino PL), Ch. 44: Antimicrobial Therapy. Wolters Kluwer, 2014.",
         "Abdul-Aziz MH, et al. Defining antibiotic PK/PD targets in critically ill patients: Position paper by EXXERT / ESICM. Intensive Care Med 2020;46:1127–1153.",
         "Dulhunty JM, et al. Continuous vs Intermittent Infusion of Beta-Lactam Antibiotics in Critically Ill Patients (BLING-III). JAMA 2024;332:387–396."
-      ]
+      ],
+      "short": "Antimicrobial PK/PD & Dosing in Critically Ill Patients"
     },
     {
       "id": "carbapenems-betalactams",
@@ -5821,7 +5945,8 @@ window.KN_STUDY = {
         "The Washington Manual of Critical Care, 3rd ed., Ch. 28. Wolters Kluwer, 2024.",
         "Falcone M, et al. Ceftazidime-avibactam plus aztreonam for severe infections caused by MBL-producing Enterobacterales: Results from an international registry. Clin Infect Dis 2021;72:1871–1878.",
         "Bassetti M, et al. Efficacy and safety of cefiderocol or best available therapy for the treatment of serious infections caused by carbapenem-resistant Gram-negative bacteria (CREDIBLE-CR). Lancet Infect Dis 2021;21:226–240."
-      ]
+      ],
+      "short": "Carbapenems, Novel BL-BLI Combinations & Siderophore Cephalosporins"
     },
     {
       "id": "glycopeptides-lipopeptides",
@@ -5861,7 +5986,8 @@ window.KN_STUDY = {
         "The Washington Manual of Critical Care, 3rd ed., Ch. 28. Wolters Kluwer, 2024.",
         "Bamberger DM. Daptomycin, a lipopeptide antibiotic. Clin Med Insights Ther 2012;4:CMT.S6605.",
         "Taylor JJ, et al. Linezolid and Serotonin Toxicity: A Systematic Review of Case Reports. Pharmacotherapy 2006;26:1183–1191."
-      ]
+      ],
+      "short": "MRSA & Resistant Gram-Positive Therapy: Vancomycin, Daptomycin & Linezolid"
     },
     {
       "id": "polymyxins-aminoglycosides",
@@ -5944,7 +6070,8 @@ window.KN_STUDY = {
         "The Washington Manual of Critical Care, 3rd ed., Ch. 28. Wolters Kluwer, 2024.",
         "Roberts JA, et al. Individualised antibiotic dosing for patients who are critically ill: challenges and potential solutions. Lancet Infect Dis 2014;14:498–509.",
         "Nang SC, et al. Polymyxins: Pharmacokinetics, Pharmacodynamics, and Antibacterial Resistance. Cold Spring Harb Perspect Med 2021;11:a037085."
-      ]
+      ],
+      "short": "Polymyxins (Colistin vs Polymyxin B) & Aminoglycosides in MDR Sepsis"
     },
     {
       "id": "antifungals-icu",
@@ -5984,7 +6111,8 @@ window.KN_STUDY = {
         "The Washington Manual of Critical Care, 3rd ed., Ch. 30: Fungal Infections. Wolters Kluwer, 2024.",
         "Cornely OA, et al. Global guideline for the diagnosis and management of mucormycosis: An initiative of ECMM in cooperation with Mycoses Study Group. Lancet Infect Dis 2019;19:e405–e421.",
         "Koehler P, et al. Defining and managing COVID-19-associated pulmonary aspergillosis (CAPA): The 2020 ECMM/ISHAM consensus criteria. Lancet Infect Dis 2021;21:e149–e162."
-      ]
+      ],
+      "short": "Critical Care Antifungals: Invasive Candidiasis, Aspergillosis & Mucormycosis"
     },
     {
       "id": "empiric-sepsis-mdr-bundles",
@@ -6058,7 +6186,8 @@ window.KN_STUDY = {
         "The Washington Manual of Critical Care, 3rd ed., Ch. 27 & 28. Wolters Kluwer, 2024.",
         "Kalil AC, et al. Management of Adults With Hospital-acquired and Ventilator-associated Pneumonia: 2016 Clinical Practice Guidelines by IDSA and ATS. Clin Infect Dis 2016;63:e61–e111.",
         "de Jong E, et al. Efficacy and safety of procalcitonin guidance in reducing the duration of antibiotic treatment in critically ill patients (SAPS): A randomised, controlled trial. Lancet Infect Dis 2016;16:819–827."
-      ]
+      ],
+      "short": "Surviving Sepsis 1-Hour Bundle, De-escalation & Site-Specific Regimens"
     },
     {
       "id": "toxidromes-general-approach",
@@ -6143,7 +6272,8 @@ window.KN_STUDY = {
         "Goldfrank's Toxicologic Emergencies, 11th ed. (Nelson LS, et al., eds.). McGraw Hill, 2019.",
         "Ghannoum M, et al. Extracorporeal treatment for poisoning: Guidelines from the EXTRIP workgroup. Nat Rev Nephrol 2014;10:654–668.",
         "Mowry JB, et al. Annual Report of the American Association of Poison Control Centers' National Poison Data System (NPDS). Clin Toxicol 2023;61:823–945."
-      ]
+      ],
+      "short": "ICU Poisoning Resuscitation, Toxidromes & Extracorporeal Elimination"
     },
     {
       "id": "organophosphates-carbamates",
@@ -6187,7 +6317,8 @@ window.KN_STUDY = {
         "Eddleston M, et al. Management of acute organophosphorus pesticide poisoning. Lancet 2008;371:597–607.",
         "Roberts DM, Aaron CK. Managing acute organophosphorus pesticide poisoning. BMJ 2007;334:629–634.",
         "Buckley NA, et al. Oximes for acute organophosphate pesticide poisoning. Cochrane Database Syst Rev 2011;2:CD005085."
-      ]
+      ],
+      "short": "Organophosphate & Carbamate Poisoning in Critical Care"
     },
     {
       "id": "paracetamol-salicylate",
@@ -6255,7 +6386,8 @@ window.KN_STUDY = {
         "Dart RC, et al. Management of Acetaminophen Poisoning. N Engl J Med 2008;359:285–292.",
         "Bernal W, et al. Acute liver failure. Lancet 2010;376:190–201.",
         "Chiew AL, et al. Updated guidelines for the management of paracetamol poisoning in Australia and New Zealand. Med J Aust 2020;212:175–183."
-      ]
+      ],
+      "short": "Paracetamol (Acetaminophen) & Salicylate (Aspirin) Overdose"
     },
     {
       "id": "cardiovascular-drug-poisoning",
@@ -6335,7 +6467,8 @@ window.KN_STUDY = {
         "The Washington Manual of Critical Care, 3rd ed., Ch. 87. Wolters Kluwer, 2024.",
         "Cole JB, et al. High dose insulin for calcium-channel blocker and beta-blocker overdose. Am J Emerg Med 2018;36:1881–1886.",
         "Gosselin S, et al. Evidence-based recommendations on the use of intravenous lipid emulsion to treat poisoning: The American College of Medical Toxicology (ACMT) position statement. J Med Toxicol 2016;12:113–128."
-      ]
+      ],
+      "short": "Calcium Channel Blocker (CCB) & Beta-Blocker Poisoning"
     },
     {
       "id": "toxic-alcohols-tca-cyanide",
@@ -6375,7 +6508,8 @@ window.KN_STUDY = {
         "Goldfrank's Toxicologic Emergencies, 11th ed. McGraw Hill, 2019.",
         "Kraut JA, Kurtz I. Toxic alcohol ingestions: Clinical features, diagnosis, and management. Clin J Am Soc Nephrol 2008;3:208–225.",
         "Body R, et al. Guidelines for the management of tricyclic antidepressant poisoning. Emerg Med J 2011;28:347–368."
-      ]
+      ],
+      "short": "Toxic Alcohols (Methanol, Ethylene Glycol), TCAs & Cyanide in ICU"
     },
     {
       "id": "celphos-snake-envenomation",
@@ -6450,7 +6584,8 @@ window.KN_STUDY = {
         "The Washington Manual of Critical Care, 3rd ed., Ch. 87. Wolters Kluwer, 2024.",
         "Baviskar AS, et al. Aluminium phosphide poisoning: An ICU emergency. Indian J Crit Care Med 2016;20:534–538.",
         "Simpson ID, Norris RL. Snakes of medical importance in India: Is the concept of the 'Big 4' still relevant and useful? Wilderness Environ Med 2007;18:2–9."
-      ]
+      ],
+      "short": "Aluminium Phosphide (Celphos) & Snake Envenomation in ICU"
     },
     {
       "id": "hemodynamics-shock-approach",
@@ -7415,6 +7550,11 @@ window.KN_STUDY = {
             "type": "pearl",
             "title": "CLINICAL PEARL — Closed ICU Model Mortality Benefit",
             "text": "Implementation of a 'Closed ICU' model with mandatory Intensivist-led daily multidisciplinary rounds consistently demonstrates an absolute mortality reduction of **15% to 20%**, driven by standardized lung-protective ventilation, protocolized sedation holidays, and timely antimicrobial de-escalation."
+          },
+          "image": {
+            "src": "assets/critical-care/icu_scoring_1_of_5.jpg",
+            "alt": "ICU Scoring Systems Overview (Part 1 of 5)",
+            "caption": "ICU Severity Scoring Systems — SOFA, APACHE II & SAPS overview (1/5)."
           }
         },
         {
@@ -7459,6 +7599,11 @@ window.KN_STUDY = {
               ]
             ],
             "caption": "Comparison of standard ICU severity scores and their clinical indications."
+          },
+          "image": {
+            "src": "assets/critical-care/icu_scoring_2_of_5.jpg",
+            "alt": "ICU Scoring Systems (Part 2 of 5)",
+            "caption": "ICU Severity Scoring Systems — Organ dysfunction criteria (2/5)."
           }
         },
         {
@@ -7680,6 +7825,11 @@ window.KN_STUDY = {
             "type": "pearl",
             "title": "CLINICAL PEARL — Real-Time Fiberoptic Bronchoscopic Guidance",
             "text": "Bedside fiberoptic bronchoscopy during PDT is the absolute standard of safety: It visualizes needle entry in the midline between the **2nd and 3rd tracheal rings**, ensures zero transfixion of the posterior membranous tracheal wall, and confirms clean intratracheal guidewire placement."
+          },
+          "image": {
+            "src": "assets/notes/airway/airway_01_pct-cric-intro.png",
+            "alt": "PCT & Cricothyroidotomy Anatomy Overview",
+            "caption": "Percutaneous Dilatational Tracheostomy & Cricothyroidotomy Anatomical Overview."
           }
         },
         {
@@ -7713,6 +7863,11 @@ window.KN_STUDY = {
               ]
             ],
             "caption": "Comparison of bedside percutaneous tracheostomy methods."
+          },
+          "image": {
+            "src": "assets/notes/airway/airway_03_pct-procedure.png",
+            "alt": "PCT Procedure Steps",
+            "caption": "Step-by-step Seldinger technique for Percutaneous Dilatational Tracheostomy."
           }
         },
         {
@@ -7954,6 +8109,11 @@ window.KN_STUDY = {
               ]
             ],
             "caption": "Comparison of fundamental mechanical ventilation modes and their characteristics."
+          },
+          "image": {
+            "src": "assets/critical-care/ventilation/ventilation_01_modes-overview.png",
+            "alt": "Mechanical Ventilation Modes Overview",
+            "caption": "Overview of Invasive Mechanical Ventilation Modes & Control Variables."
           }
         },
         {
@@ -7963,6 +8123,11 @@ window.KN_STUDY = {
             "type": "pearl",
             "title": "WAVEFORM PEARL — The 'Scooped' Pressure Waveform (Flow Starvation)",
             "text": "In Volume Control ventilation, if the patient's inspiratory flow demand exceeds the ventilator's set flow rate (e.g., set at 40 L/min while patient demands 80 L/min), the pressure-time waveform dips downward ('scooping'). This causes severe patient distress and increased work of breathing. Remedy: Increase inspiratory flow rate to **70–80 L/min** or switch to Pressure Control."
+          },
+          "image": {
+            "src": "assets/critical-care/ventilation/ventilation_02_vcv.png",
+            "alt": "Volume Control Ventilation (VCV) Waveforms",
+            "caption": "VCV Waveforms: Constant flow, peak vs plateau pressure gradient."
           }
         },
         {
@@ -8002,6 +8167,11 @@ window.KN_STUDY = {
               ]
             ],
             "caption": "Diagnostic features and bedside solutions for major patient-ventilator asynchronies."
+          },
+          "image": {
+            "src": "assets/critical-care/ventilation/ventilation_03_pcv.png",
+            "alt": "Pressure Control Ventilation (PCV) Waveforms",
+            "caption": "PCV Waveforms: Decelerating flow, constant inspiratory pressure."
           }
         },
         {
@@ -8270,7 +8440,7 @@ window.KN_STUDY = {
                 "++ to +++",
                 "+",
                 "DA1 (low dose)",
-                "Dose-dependent: DA1 (less than 3), β1 (3–10), α1 (greater than10 mcg/kg/min)",
+                "Dose-dependent: DA1 (less than 3), β1 (3–10), α1 (greater than 10 mcg/kg/min)",
                 "2.0–20.0 mcg/kg/min (high arrhythmia rate)"
               ]
             ],
@@ -8678,6 +8848,9 @@ window.KN_STUDY = {
           "h": "Systemic Complications, NORSE/FIRES & Multidisciplinary ICU Support",
           "b": "Prolonged epileptic activity triggers profound systemic multiorgan failure requiring vigilant neurocritical care:\n\n1. Systemic Complications of Convulsive Status:\n• Severe Lactic Acidosis: Systemic lactate frequently exceeds 10–15 mmol/L from intense muscular contractions; usually resolves spontaneously within 60 minutes once motor seizures stop without requiring sodium bicarbonate.\n• Rhabdomyolysis & Hyperkalemia: Massive release of myoglobin causing acute tubular necrosis; maintain aggressive IV crystalloid hydration (target urine output 150–200 mL/h) and check serum creatine kinase (CK).\n• Hyperthermia: Core temperatures often exceed 39–40°C from excessive muscular thermogenesis; mandate active surface or intravascular cooling to avoid secondary ischemic brain injury.\n• Neurogenic Pulmonary Edema (NPE): Massive sympathetic discharge producing acute hydrostatic pulmonary hypertension and capillary leak; differentiated from cardiogenic shock by preserved LV systolic function.\n\n2. New-Onset Refractory Status Epilepticus (NORSE) & FIRES:\n• Clinical Definition: NORSE represents de novo refractory status epilepticus in a patient without prior epilepsy or clear acute structural, toxic, or metabolic cause. FIRES (Febrile Infection-Related Epilepsy Syndrome) is a subset preceded by a febrile illness 24 hours to 2 weeks prior.\n• Etiology: Autoimmune or paraneoplastic encephalitis in > 50% (anti-NMDAR, anti-LGI1, anti-CASPR2, anti-GABA-B, or seronegative autoimmune encephalitis).\n• Early Immunotherapy Protocol: Initiate early empiric high-dose IV Methylprednisolone (1 g daily for 5 days) + IVIG (2 g/kg total dose over 5 days) OR Therapeutic Plasma Exchange (PLEX, 5 cycles). If refractory, second-line immunotherapy with Anakinra (IL-1 receptor antagonist) or Tocilizumab (IL-6 receptor antagonist) demonstrates significant clinical efficacy.\n• Ketogenic Diet: Early initiation of enteral 4:1 fat-to-carbohydrate ketogenic ratio alters brain neuroenergetics and enhances GABA synthesis, serving as a vital rescue therapy for SRSE."
         }
+      ],
+      "references": [
+        "The Washington Manual of Critical Care (3rd & 4th ed.), Ch. Status Epilepticus; Neurocritical Care Society (NCS) Guidelines for the Evaluation and Management of Status Epilepticus; American Epilepsy Society (AES) Guideline; UpToDate (2025)."
       ]
     },
     {
@@ -8712,6 +8885,9 @@ window.KN_STUDY = {
           "h": "Malignant MCA Infarction, Cerebral Edema & Decompressive Hemicraniectomy",
           "b": "Malignant MCA syndrome occurs in approx 10% of all supratentorial ischemic strokes, producing life-threatening mass effect and transtentorial herniation:\n\n1. Pathophysiology & Clinical Predictors:\n• Cytotoxic Edema: Massive ischemic cytotoxic swelling peaks between day 2 and day 5 post-stroke.\n• Clinical Red Flags: Initial NIHSS > 15 (non-dominant hemisphere) or > 20 (dominant hemisphere), rapid neurological deterioration, early nausea/vomiting, forced eye deviation, pupillary asymmetry, drowsiness within 24 hours.\n• Neuroimaging Predictors: Hypodensity involving > 50% of the MCA territory on NCCT, initial DWI infarct volume > 145 cm3, midline shift > 5 mm at the septum pellucidum or pineal gland.\n\n2. Surgical Decompressive Hemicraniectomy:\n• Evidence Base: Pooled European trials (DECIMAL, DESTINY, HAMLET) and DESTINY-II demonstrated dramatic mortality reduction (from 71% to 22%, NNT = 2) and significant improvement in functional independence.\n• Timing: Must be performed EARLY—ideally within 24–48 hours of stroke onset, BEFORE signs of uncal herniation or irreversible brainstem compression appear.\n• Surgical Technique: Large fronto-temporo-parietal bone flap with minimum diameter of >= 12 cm (ideally 14–15 cm) combined with duraplasty. Inadequate small flaps cause venous infarction and brain herniation through bone edges.\n\n3. Medical Neurocritical Bridging Strategies:\n• Osmotherapy: 3% Hypertonic Saline (250 mL IV bolus over 15 min; target serum sodium 145–155 mEq/L) OR 20% Mannitol (0.5–1.0 g/kg IV bolus over 20 min). Osmotherapy serves purely as a temporary bridge to definitive surgical decompression.\n• Head Elevation: 30 degrees with neck in neutral alignment to maximize jugular venous drainage.\n• Strict Avoidance: Hypotonic fluids (e.g. D5W, 0.45% NaCl are strictly contraindicated), hyperthermia (treat aggressively with antipyretics/targeted temperature management), and hypercapnia (target PaCO2 35–40 mmHg)."
         }
+      ],
+      "references": [
+        "The Washington Manual of Critical Care (3rd & 4th ed.), Ch. Acute Ischemic Stroke; AHA/ASA Guidelines for the Early Management of Patients with Acute Ischemic Stroke; Neurocritical Care Society Consensus; UpToDate (2025)."
       ]
     },
     {
@@ -8746,6 +8922,9 @@ window.KN_STUDY = {
           "h": "Critical Illness Polyneuropathy (CIP) vs Critical Illness Myopathy (CIM)",
           "b": "CIP and CIM are the primary causes of Intensive Care Unit-Acquired Weakness (ICUAW), affecting 30–50% of patients with prolonged mechanical ventilation, severe sepsis, or multiorgan dysfunction syndrome (MODS):\n\n1. Pathophysiological Mechanisms & Risk Factors:\n• Shared Triggers: Severe sepsis, systemic inflammatory response syndrome (SIRS), multi-organ failure, prolonged immobilization, hyperglycemia, and exposure to neuromuscular blocking drugs (NMBDs) combined with high-dose corticosteroids.\n• CIP: Primary distal axonal sensorimotor polyneuropathy triggered by microvascular ischemia, endoneurial edema, and mitochondrial energetic failure.\n• CIM: Primary non-necrotizing acute myopathy characterized by selective degradation and loss of thick myosin filaments (myosin-loss myopathy) driven by calpain and ubiquitin-proteasome pathway hyperactivation.\n\n2. Clinical & Diagnostic Differential Features:\n• Motor Distribution: Both cause symmetrical flaccid quadriparesis and delayed ventilator weaning. CIM predominantly affects proximal limb muscles and neck flexors; CIP causes profound distal muscle weakness with foot drop.\n• Sensory Examination: CIP features distal sensory loss to pinprick and vibration (difficult to test in sedated patients). CIM features preserved sensory function.\n• Tendon Reflexes: Markedly reduced or absent in both.\n• Serum Creatine Kinase (CK): Elevated in acute CIM (often 500–5000 IU/L in early stages); normal or minimally elevated in CIP.\n• Electrophysiological Studies (EMG / NCS): CIP shows reduced Sensory Nerve Action Potentials (SNAP) and Compound Muscle Action Potentials (CMAP) with normal conduction velocities. CIM shows normal SNAPs, reduced CMAP amplitude with prolonged duration, and inexcitability to direct muscle stimulation (ratio of nerve-to-muscle stimulation > 1 supports CIM).\n\n3. Prevention, Supportive Care & Ventilator Liberation:\n• ICU Liberation Strategy: Strict adherence to sedation minimization (daily spontaneous awakening trials, SAT), early active mobilization in bed and out of bed, and protocols avoiding concomitant NMBDs and high-dose steroids.\n• Glycemic Control: Maintain target blood glucose 140–180 mg/dL; avoids microvascular endoneurial dysfunction.\n• Prognosis: CIM generally exhibits faster recovery (weeks to months) due to muscle fiber regeneration once systemic inflammation abates. CIP recovers much more slowly (months to years) dependent on axonal sprouting, frequently leaving permanent distal deficits."
         }
+      ],
+      "references": [
+        "The Washington Manual of Critical Care (3rd & 4th ed.), Ch. Neuromuscular Weakness; Neurocritical Care Society Guidelines; EFNS/PNS Guidelines on GBS; UpToDate (2025)."
       ]
     },
     {
@@ -8780,6 +8959,9 @@ window.KN_STUDY = {
           "h": "Diagnostic Algorithmic Pathway & Continuous Monitoring in ICU",
           "b": "A structured step-by-step pathway prevents missed diagnoses in undifferentiated coma:\n\n1. Initial 15-Minute Resuscitation & Diagnostic Steps:\n• Airway Protection: Early endotracheal intubation if GCS <= 8, FOUR score <= 8, or patient unable to maintain patent airway and clear secretions.\n• Bedside Vitals & Laboratory Bundle: POC glucose, ABG with co-oximetry (carboxyhemoglobin/methemoglobin), complete metabolic panel (sodium, calcium, magnesium, phosphate), liver and renal function, serum lactate, coagulation profile, and urine/blood toxicology screen.\n\n2. Emergency Neuroimaging Protocol:\n• Non-Contrast CT (NCCT) Head: Mandatory emergency study to rule out intracranial hemorrhage, hydrocephalus, large territorial infarction, or mass effect with herniation.\n• CT Angiography (CTA): Perform in tandem with NCCT to evaluate basilar artery occlusion (top-of-the-basilar syndrome causes sudden unarousable coma with pupillary abnormalities, mimicking metabolic encephalopathy).\n\n3. Secondary Diagnostic Interventions:\n• Lumbar Puncture (LP): Indicated for suspected CNS infection (meningitis/encephalitis), subarachnoid hemorrhage with negative CT, or autoimmune encephalitis. Ensure absence of mass effect or obstructive hydrocephalus on CT prior to LP.\n• Continuous Video-EEG (cEEG): Mandatory within 1–2 hours in patients with persistent unexplained coma. Non-Convulsive Status Epilepticus (NCSE) is identified in 10–40% of comatose neuro-ICU patients and represents a completely treatable cause of persistent coma."
         }
+      ],
+      "references": [
+        "The Washington Manual of Critical Care (3rd & 4th ed.), Ch. Coma and Altered Mental Status; Neurocritical Care Society Guidelines; American College of Emergency Physicians (ACEP); UpToDate (2025)."
       ]
     },
     {
@@ -8814,6 +8996,9 @@ window.KN_STUDY = {
           "h": "Neurocritical Complications: Raised ICP, Brain Abscess & Septic Sinus Thrombosis",
           "b": "Severe intracranial infections frequently trigger catastrophic secondary neurovascular complications:\n\n1. Intracranial Hypertension & Hydrocephalus in Meningitis:\n• Pathogenesis: Triad of cytotoxic edema (bacterial toxins), vasogenic edema (BBB breakdown), and interstitial edema (purulent exudate obstructing arachnoid granulations leading to communicating hydrocephalus).\n• Bedside ICP Management: Elevate head of bed 30 degrees, maintain neck in neutral position, provide sedation and analgesia, administer 3% hypertonic saline (250 mL bolus) to maintain serum sodium 145–150 mEq/L.\n• External Ventricular Drain (EVD): Indicated for acute hydrocephalus with ventriculomegaly or severe refractory intracranial hypertension; facilitates therapeutic CSF drainage and continuous ICP monitoring.\n\n2. Brain Abscess Management in ICU:\n• Pathophysiology: Progression from localized cerebritis (day 1–13) to mature collagen-vascular encapsulated abscess (after day 14). Most commonly polymicrobial (Streptococcus anginosus group, anaerobes, Staphylococci).\n• Neurosurgical vs Medical Strategy: Stereotactic burr-hole aspiration is indicated for abscess diameter > 2.5 cm, significant mass effect, or diagnostic uncertainty. Non-surgical medical management (prolonged IV antibiotics for 6–8 weeks) is reserved for small (< 2 cm), multiple, or deep surgically inaccessible lesions in neurologically stable patients.\n\n3. Septic Intracranial Venous Sinus Thrombosis:\n• Pathophysiology: Spread of infection from paranasal sinuses or mastoids into cavernous, transverse, or superior sagittal sinuses.\n• Anticoagulation Protocol: Full-dose therapeutic anticoagulation with IV Unfractionated Heparin (or LMWH) is indicated despite localized petechial hemorrhage on neuroimaging to prevent propagation of septic thrombus, venous infarction, and pulmonary embolism."
         }
+      ],
+      "references": [
+        "The Washington Manual of Critical Care (3rd & 4th ed.), Ch. Central Nervous System Infections; Infectious Diseases Society of America (IDSA) Guidelines on Bacterial Meningitis and Encephalitis; ESCMID Guidelines; UpToDate (2025)."
       ]
     },
     {
@@ -8848,6 +9033,9 @@ window.KN_STUDY = {
           "h": "Multi-Organ Donor Optimization Resuscitation Bundle ('Rule of 100s')",
           "b": "Brain death induces profound neuro-endocrine collapse: an initial intense sympathetic storm (severe hypertension and tachycardia) is followed by complete autonomic exhaustion with massive vasoplegia, pan-hypopituitarism, and organ hypoperfusion:\n\n1. The 'Rule of 100s' Resuscitation Targets:\n• Systolic Blood Pressure >= 100 mmHg (or Mean Arterial Pressure 65–85 mmHg).\n• Urine Output: 100 to 200 mL/h (avoid hypovolemia or excessive fluid overloading).\n• Arterial PaO2 >= 100 mmHg on FiO2 <= 0.40 (protective lung ventilation: Tidal volume 6–8 mL/kg PBW, PEEP 8–10 cmH2O).\n• Hemoglobin >= 10 g/dL (optimizes systemic oxygen carrying capacity).\n• Blood Glucose: 100 to 180 mg/dL.\n\n2. Hormonal Resuscitation Bundle (Administer Early):\n• High-Dose Methylprednisolone: 15 mg/kg IV bolus immediately following brain death declaration (attenuates systemic pro-inflammatory cytokine storm, reduces endothelial leak, and increases lung donor recovery rates).\n• Continuous Vasopressin: Continuous infusion at 0.04 to 0.1 units/min. Serves as first-line vasopressor to restore vascular tone and definitively treats Central Diabetes Insipidus (DI), reducing catecholamine requirements.\n• Thyroid Hormone Replacement: IV Levothyroxine (T4) 20 mcg bolus followed by 10 mcg/h continuous infusion; OR Triiodothyronine (T3) 4 mcg bolus followed by 3 mcg/h infusion. Reverses neurogenic myocardial stunning and restores cellular ATP production.\n• Insulin Infusion: Titrated to maintain euglycemia (140–180 mg/dL).\n\n3. Fluid & Electrolyte Management:\n• Central Diabetes Insipidus (DI): Characterized by urine output > 4 mL/kg/h (> 300 mL/h), urine specific gravity < 1.005, and hypernatremia. Treat with Vasopressin infusion or DDAVP (1–2 mcg IV) and replace free water deficit using 5% Dextrose in water (D5W) or enteral sterile water to keep serum sodium < 155 mEq/L."
         }
+      ],
+      "references": [
+        "The Washington Manual of Critical Care (3rd & 4th ed.), Ch. Brain Death and Organ Donation; American Academy of Neurology (AAN), AAP, CNS, SCCM Consensus Guidelines for Determination of Brain Death (Neurology 2023); UNOS Guidelines; UpToDate (2025)."
       ]
     },
     {
@@ -10552,7 +10740,7 @@ window.KN_STUDY = {
                 "Present",
                 "Bilateral diffuse B-lines (> 3/space)",
                 "Smooth pleural line",
-                "Acute Cardiogenic Pulmonary Edema (100% spec)"
+                "Acute Cardiogenic Pulmonary Edema (95% spec, 97% sens; Chest 2008)"
               ],
               [
                 "A-Profile + DVT",
@@ -10588,7 +10776,7 @@ window.KN_STUDY = {
         },
         {
           "h": "The RUSH Protocol for Undifferentiated Shock: 'Pump, Tank, Pipes'",
-          "b": "• Rapid Ultrasound in Shock (RUSH Protocol):\n  - Structured, rapid 3-step evaluation of shock etiology within minutes of patient arrival:\n\n1. **The PUMP (Cardiac Evaluation)**:\n• Views: Parasternal Long Axis (PLAX), Parasternal Short Axis (PSAX), Apical 4-Chamber (A4C), Subxiphoid.\n• Contractility: Hyperdynamic LV with kissing walls (hypovolemic or distributive shock) vs Severely dilated/hypokinetic LV (cardiogenic shock).\n• Pericardium: Anechoic fluid stripe with right ventricular diastolic collapse (cardiac tamponade).\n• Right Ventricle: Severely enlarged RV (RV/LV diameter > 1.0) with McConnel's sign (akinetic free wall with sparing of hyperdynamic apex) indicates massive pulmonary embolism.\n\n2. **The TANK (Volume Status & Intravascular Capacity)**:\n• Inferior Vena Cava (IVC):\n  - Diameter **less than 1.5 cm with greater than 50% inspiratory collapse** = Low CVP (< 5 mmHg, volume responsive hypovolemia).\n  - Diameter **> 2.1 cm with less than 50% collapse** = High CVP (greater than 10–15 mmHg, systemic venous congestion).\n• Thoracic Cavity: Bilateral BLUE lung protocol (rule out pneumothorax, pulmonary edema, hemothorax).\n• Abdominal Cavity (FAST): Screen Morrison's pouch, splenorenal space, and pelvis for occult hemoperitoneum.\n\n3. **The PIPES (Vascular System)**:\n• Aorta: Screen abdominal aorta from diaphragm to bifurcation; diameter **> 3.0 cm** indicates Abdominal Aortic Aneurysm (AAA); screen for intimal dissection flap.\n• Venous System: Compressibility ultrasound of bilateral common femoral and popliteal veins (failure to collapse = Deep Vein Thrombosis / DVT).",
+          "b": "• Rapid Ultrasound in Shock (RUSH Protocol):\n  - Structured, rapid 3-step evaluation of shock etiology within minutes of patient arrival:\n\n1. **The PUMP (Cardiac Evaluation)**:\n• Views: Parasternal Long Axis (PLAX), Parasternal Short Axis (PSAX), Apical 4-Chamber (A4C), Subxiphoid.\n• Contractility: Hyperdynamic LV with kissing walls (hypovolemic or distributive shock) vs Severely dilated/hypokinetic LV (cardiogenic shock).\n• Pericardium: Anechoic fluid stripe with right ventricular diastolic collapse (cardiac tamponade).\n• Right Ventricle: Severely enlarged RV (RV/LV diameter > 1.0) with McConnell's sign (akinetic free wall with sparing of hyperdynamic apex) indicates massive pulmonary embolism.\n\n2. **The TANK (Volume Status & Intravascular Capacity)**:\n• Inferior Vena Cava (IVC):\n  - Diameter **≤ 2.1 cm with > 50% inspiratory collapse** = Low CVP (0–5 mmHg, preload-responsive; < 1.5 cm indicates severe intravascular depletion).\n  - Diameter **> 2.1 cm with less than 50% collapse** = High CVP (greater than 10–15 mmHg, systemic venous congestion).\n• Thoracic Cavity: Bilateral BLUE lung protocol (rule out pneumothorax, pulmonary edema, hemothorax).\n• Abdominal Cavity (FAST): Screen Morrison's pouch, splenorenal space, and pelvis for occult hemoperitoneum.\n\n3. **The PIPES (Vascular System)**:\n• Aorta: Screen abdominal aorta from diaphragm to bifurcation; diameter **> 3.0 cm** indicates Abdominal Aortic Aneurysm (AAA); screen for intimal dissection flap.\n• Venous System: Compressibility ultrasound of bilateral common femoral and popliteal veins (failure to collapse = Deep Vein Thrombosis / DVT).",
           "callout": {
             "type": "pearl",
             "title": "CLINICAL PEARL — The 60/60 Sign in Pulmonary Embolism",
@@ -10642,6 +10830,15 @@ window.KN_STUDY = {
         {
           "h": "Clinical Application of VExUS in Fluid De-Resuscitation",
           "b": "• The Four Phases of Fluid Therapy (The 'ROSE' Conceptual Model):\n  1. **R — Resuscitation**: Early shock; rapid fluid boluses (Hour 1–3).\n  2. **O — Optimization**: Hemodynamic stabilization; fluid given only for proven volume responsiveness.\n  3. **S — Stabilization**: Zero fluid boluses; maintenance only.\n  4. **E — Evacuation / De-Resuscitation**: Active removal of accumulated fluid overload (negative fluid balance).\n\n• VExUS-Guided Fluid De-escalation Protocol:\n  - In a critically ill patient with AKI and rising creatinine: If VExUS score is **Grade 3**, the renal dysfunction is driven by **Congestive Nephropathy (Elevated Renal Venous Pressure)**, NOT prerenal dehydration!\n  - Giving further IV fluids in VExUS Grade 3 accelerates renal failure and doubles 30-day mortality.\n  - Action: Immediately initiate aggressive loop diuretic therapy (continuous furosemide infusion) or ultrafiltration on CRRT.\n  - Decongestion Success: As venous congestion is relieved, the VExUS Doppler pattern normalizes (monophasic → biphasic → continuous renal flow; reversal of S-wave disappears), and renal perfusion pressure (MAP - CVP) is restored, leading to recovery of urine output and falling serum creatinine."
+        },
+        {
+          "h": "VExUS Pitfalls, ECG Gating & Dynamic Fluid Responsiveness (DM Level)",
+          "b": "• **Mandatory ECG Gating for Hepatic Vein Doppler**:\n  - Always display a **concurrent ECG lead** when acquiring pulsed-wave Doppler of the hepatic vein.\n  - Without ECG gating, an isolated reversed S-wave can be misidentified as a normal D-wave or confused with tricuspid regurgitation jets.\n\n• **Clinical Conditions That Confound / Invalidate VExUS**:\n  1. **Cirrhosis & Portal Hypertension**: Portal vein pulsatility may be dampened (false negative) or altered by intrahepatic shunting regardless of CVP.\n  2. **Severe Tricuspid Regurgitation (TR)**: Causes systolic reversal in the hepatic vein **even without systemic volume overload**.\n  3. **Chronic Kidney Disease (CKD / ESRD)**: Baseline reduced renal compliance produces discontinuous intrarenal venous flow at normal filling pressures.\n  4. **Positive Pressure Ventilation / High PEEP**: Increases intrathoracic pressure, dilates IVC, and alters hepatic/portal venous return independently of circulating blood volume.\n\n• **Dynamic IVC & LVOT VTI Fluid Responsiveness Cutoffs**:\n  - **Controlled Mechanical Ventilation (no spontaneous effort)**: **dIVC = (Dmax − Dmin) / Dmin > 18%** (Barbier) or **(Dmax − Dmin) / Dmean > 12%** (Feissel) predicts fluid responsiveness.\n  - **Spontaneously Breathing**: **cIVC = (Dmax − Dmin) / Dmax > 40–50%** suggests low right atrial pressure.\n  - **LVOT VTI Variation**: Respiratory variation **> 12%** (or **≥ 10–15% increase** after Passive Leg Raise) is the gold-standard bedside echocardiographic predictor of stroke volume responsiveness.",
+          "callout": {
+            "type": "pitfall",
+            "title": "DM EXAM TRAP — VExUS Without ECG Gating",
+            "text": "Never grade a hepatic vein Doppler trace as 'S-wave reversal' (VExUS severe) without simultaneous ECG gating to time systole (QRS–T) vs diastole (after T wave)."
+          }
         }
       ],
       "example": "CLINICAL CASE: A 68-year-old male with septic shock secondary to peritonitis is on Day 4 of ICU admission. Over 4 days, cumulative fluid balance is +11.5 Liters. Serum creatinine has risen from baseline 1.0 to 3.4 mg/dL with oliguria (12 mL/h). MAP is 68 mmHg on noradrenaline 0.08 mcg/kg/min. The admitting team debates giving another 500 mL crystalloid bolus for 'prerenal azotemia'.\n\nMultiorgan Critical Care POCUS Audit:\n1. BLUE Protocol: Diffuse bilateral B-lines in all anterior zones (B-profile = pulmonary congestion).\n2. RUSH Protocol: Hyperdynamic LV with kissing walls excluded; LV EF is 45% with moderately enlarged RV.\n3. VExUS Protocol:\n   - IVC: 2.6 cm diameter with 0% inspiratory collapse.\n   - Hepatic Vein: Severe Systolic flow reversal (retrograde S-wave).\n   - Portal Vein: Severe pulsatility fraction of 68% (normal < 30%).\n   - Intrarenal Venous Doppler: Discontinuous monophasic diastolic-only flow (zero systolic outflow from the kidney).\n4. VExUS Grade: **Grade 3 Severe Venous Congestion (Congestive Nephropathy)**.\n5. Interventions: The planned fluid bolus is immediately canceled. Continuous IV Furosemide infusion started at 10 mg/h with low-dose metolazone.\n6. Response: Over 24 hours, net fluid balance is -3.8 Liters. Repeat VExUS Doppler demonstrates recovery of antegrade hepatic S-wave, portal pulsatility drops to 24%, and renal venous flow becomes continuous. Renal perfusion pressure increases; urine output surges to 95 mL/h, and serum creatinine falls to 1.8 mg/dL over 48 hours without requiring dialysis.",
@@ -10987,6 +11184,11 @@ window.KN_STUDY = {
             "type": "pearl",
             "title": "CLINICAL PEARL — Intrinsic PEEP as the True P-low",
             "text": "In APRV, the set **P-low is ALWAYS 0 cmH2O**. The patient never actually experiences 0 cmH2O alveolar pressure because the release time (T-low) is so brief (0.3–0.6 seconds) that expiration is terminated long before the lungs empty, generating a controlled, protective **intrinsic PEEP (auto-PEEP)** of 8 to 14 cmH2O."
+          },
+          "image": {
+            "src": "assets/critical-care/ventilation/ventilation_09_aprv.png",
+            "alt": "Airway Pressure Release Ventilation (APRV)",
+            "caption": "APRV Parameters: P_high, T_high, P_low & T_low (50–75% PEFR termination)."
           }
         },
         {
@@ -11022,7 +11224,7 @@ window.KN_STUDY = {
                 "T-low",
                 "0.4–0.6 seconds",
                 "Terminate release at 75% of PEFR",
-                "Shorten if lung derecruiting (less than 50% PEFR); lengthen if severe CO2 retention (greater than80% PEFR)"
+                "Shorten if lung derecruiting (less than 50% PEFR); lengthen if severe CO2 retention (greater than 80% PEFR)"
               ]
             ],
             "caption": "Standard APRV initiation and hemodynamic/blood gas titration matrix."
@@ -11467,7 +11669,7 @@ window.KN_STUDY = {
           }
         },
         {
-          "h": "Severe & Fulminant *Clostridioides difficile* Colitis in ICU",
+          "h": "Severe & Fulminant Clostridioides difficile Colitis in ICU",
           "b": "• Severity Stratification:\n  - Severe *C. diff*: WBC **≥ 15,000 cells/mcL** OR Serum Creatinine **> 1.5 mg/dL**.\n  - Fulminant *C. diff*: Hypotension / septic shock, ileus, or toxic megacolon (transverse colon dilation **> 6 cm** on CT or abdominal radiography).\n\n• Antimicrobial Protocols:\n  - Standard Severe: **Oral Vancomycin 125 mg Q6H** for 10 days OR **Fidaxomicin 200 mg BID**.\n  - Fulminant Regimen:\n    1. **Oral or Nasogastric Vancomycin 500 mg Q6H** PLUS\n    2. **Intravenous Metronidazole 500 mg Q8H** (IV route achieves high colonic mucosal concentrations despite ileus) PLUS\n    3. If complete adynamic ileus: Add **Vancomycin Retention Enema (500 mg in 100 mL saline rectally Q6H)** via Foley catheter with cuff inflated.\n\n• Surgical Indications:\n  - Failure of medical therapy within **48 hours**, toxic megacolon, peritonitis, or serum lactate **≥ 5.0 mmol/L**.\n  - Procedure: Subtotal colectomy with end ileostomy OR diverting loop ileostomy with colonic vancomycin lavage.",
           "table": {
             "headers": [
@@ -13003,6 +13205,9 @@ window.KN_STUDY = {
           "h": "Analgesic Assessment & Titration in the Non-Communicative, Ventilated Patient",
           "b": "Pain in the intensive care unit is under-recognized and under-treated. Self-report is impossible in sedated, paralyzed, or delirious patients; validated behavioral scales are mandatory:\n\n1. Validated Behavioral Pain Scales (CPOT & BPS):\n• Critical-Care Pain Observation Tool (CPOT, Score 0–8):\n  • Facial Expression (0 = relaxed; 1 = tense, furrowed brow; 2 = grimacing, tearful).\n  • Body Movements (0 = no movement; 1 = slow, cautious movement; 2 = thrashing, pulling lines).\n  • Muscle Tension / Tone (0 = relaxed; 1 = resistance to passive flexion; 2 = rigid, strong resistance).\n  • Ventilator Compliance (0 = tolerating ventilator; 1 = coughing, alarms activate; 2 = fighting ventilator, dyssynchrony) OR Vocalization in extubated patients (0 = normal tone; 1 = sighing, moaning; 2 = screaming, sobbing).\n  • Threshold: CPOT >= 3 indicates significant pain requiring analgesic intervention.\n• Behavioral Pain Scale (BPS, Score 3–12):\n  • Facial Expression (1–4), Upper Limb Movements (1–4), Compliance with Ventilation (1–4). Score >= 6 indicates significant pain.\n\n2. 'Analgesia-First' (Analgosedation) Protocol:\n• Core Principle: Always evaluate and treat pain with analgesics BEFORE initiating or titrating sedative agents.\n• Clinical Benefits: Titrating opioids to achieve CPOT < 3 significantly reduces mechanical ventilation duration by 24–48 hours, decreases delirium incidence, and shortens ICU length of stay compared to sedative-first protocols."
         }
+      ],
+      "references": [
+        "The Washington Manual of Critical Care (3rd & 4th ed.), Ch. Pain, Agitation, and Delirium; SCCM PADIS Clinical Practice Guidelines; American Burn Association Practice Guidelines; UpToDate (2025)."
       ]
     },
     {
@@ -16488,6 +16693,328 @@ window.KN_STUDY = {
         "Objective Anaesthesia Review, 6th ed., Ch. 30, Jaypee Brothers, 2024.",
         "Miller's Anesthesia, 10th ed., Ch. 70, Elsevier, 2025/2026.",
         "Scoliosis Research Society (SRS) and North American Spine Society (NASS) Practice Guidelines."
+      ]
+    },
+    {
+      "id": "cc-echo-focus-advanced-cce",
+      "cat": "cc_advances",
+      "name": "Critical Care Echocardiography: FOCUS & Advanced CCE",
+      "short": "Critical Care Echo (FOCUS/CCE)",
+      "tags": [
+        "FOCUS",
+        "PLAX",
+        "PSAX",
+        "A4C",
+        "Subcostal",
+        "TAPSE",
+        "LVOT VTI",
+        "Tamponade",
+        "McConnell Sign"
+      ],
+      "tagline": "5 standard bedside views, LV/RV systolic-diastolic quantification, LVOT VTI cardiac output, pulmonary embolism & tamponade physiology",
+      "source": "ESICM Consensus on Critical Care Echocardiography; ASE Guidelines for Echocardiographic Assessment of the Right Heart; Washington Manual of Critical Care.",
+      "sections": [
+        {
+          "h": "The 5 Standard Bedside Echocardiographic Windows (FOCUS)",
+          "b": "• **1. Parasternal Long Axis (PLAX)**:\n  - Probe: 3rd–4th left ICS, marker toward right shoulder (10 o'clock).\n  - Assesses: LV cavity size/contractility, **EPSS (< 7 mm normal; > 10 mm reduced LVEF)**, LA/Ao/RV ratio ('rule of thirds'), mitral/aortic valves, and pericardial vs pleural effusion (descending aorta landmark).\n• **2. Parasternal Short Axis (PSAX)**:\n  - Rotate 90° clockwise from PLAX (marker to left shoulder, 2 o'clock).\n  - Assesses: Regional wall motion (papillary muscle level), LV ejection visually, and **septal flattening ('D-sign')** — systolic flattening = RV pressure overload; diastolic flattening = RV volume overload.\n• **3. Apical 4-Chamber (A4C)**:\n  - Probe at cardiac apex, marker toward left axilla (3 o'clock).\n  - Assesses: **RV/LV basal ratio (> 1.0 = severe RV dilatation)**, **TAPSE (< 17 mm = RV systolic dysfunction)**, RV S' velocity (< 9.5 cm/s), McConnell's sign, and E/e' ratio (**> 14 = elevated LV filling pressure**).\n• **4. Subcostal 4-Chamber**:\n  - Often the **only obtainable window** in COPD, high PEEP, or CPR; marker to patient's left (3 o'clock).\n  - Best view to inspect pericardial effusion and global arrest rhythm (PEA vs pseudo-PEA).\n• **5. Subcostal IVC**:\n  - Rotate 90° counterclockwise (marker cephalad, 12 o'clock). Measure 2 cm caudal to cavoatrial junction.",
+          "table": {
+            "headers": [
+              "Parameter",
+              "Normal Value",
+              "Abnormal / Critical Cutoff",
+              "Clinical Implication"
+            ],
+            "rows": [
+              [
+                "EPSS (M-mode, PLAX)",
+                "< 7 mm",
+                "> 10 mm",
+                "Reduced LVEF (< 30% strongly suggested if > 10 mm)"
+              ],
+              [
+                "TAPSE (M-mode, A4C)",
+                "≥ 17 mm",
+                "< 17 mm",
+                "RV systolic dysfunction (correlates with RVEF)"
+              ],
+              [
+                "RV/LV Basal Ratio (A4C)",
+                "< 0.6",
+                "> 1.0",
+                "Acute cor pulmonale / massive PE"
+              ],
+              [
+                "LVOT VTI (Apical 5C)",
+                "18–22 cm",
+                "< 14–16 cm",
+                "Low stroke volume state (SV = CSA × VTI)"
+              ],
+              [
+                "E/e' Ratio (A4C TDI)",
+                "< 8",
+                "> 14",
+                "Elevated LAP / LV filling pressure (> 15 mmHg)"
+              ],
+              [
+                "60/60 Sign (PE)",
+                "PAT > 60 ms",
+                "PAT < 60 ms & TR gradient < 60 mmHg",
+                "Acute RV pressure overload (~94% spec for massive PE)"
+              ]
+            ],
+            "caption": "Core quantitative parameters for DM Critical Care Echocardiography."
+          }
+        },
+        {
+          "h": "Stroke Volume, Cardiac Output & Tamponade Physiology",
+          "b": "• **Stroke Volume & Cardiac Output via LVOT VTI**:\n  - `CSA_LVOT = π × (D / 2)² = 0.785 × D²` (measure D in PLAX mid-systole at aortic annulus).\n  - `SV = CSA_LVOT × LVOT VTI` (normal SV ~60–90 mL; CO = SV × HR).\n  - Tracking **serial VTI change** avoids squaring LVOT diameter measurement error.\n• **Cardiac Tamponade Sequence (Echocardiographic Progression)**:\n  1. Plethoric non-collapsing IVC (> 2.1 cm, < 50% collapse) — **most sensitive** early sign (95%+).\n  2. **RA systolic collapse** lasting > 1/3 of systole.\n  3. **RV diastolic collapse** (inward buckling during early diastole — high specificity ~90%).\n  4. **Respiratory inflow variation** on PW Doppler: **> 25% mitral inflow** and **> 40% tricuspid inflow** variation (echo equivalent of pulsus paradoxus).",
+          "callout": {
+            "type": "pearl",
+            "title": "Differentiating Pericardial vs Pleural Effusion (PLAX)",
+            "text": "Fluid **anterior** to the descending thoracic aorta = **Pericardial effusion**. Fluid **posterior** to the descending thoracic aorta = **Pleural effusion**."
+          }
+        }
+      ],
+      "references": [
+        "ESICM Consensus Statement on Critical Care Echocardiography (Intensive Care Med).",
+        "ASE Guidelines for the Echocardiographic Assessment of the Right Heart (J Am Soc Echocardiogr 2015).",
+        "The Washington Manual of Critical Care, 3rd/4th ed., Ch. 34."
+      ]
+    },
+    {
+      "id": "cc-lung-ultrasound-blue-lus",
+      "cat": "cc_advances",
+      "name": "Lung Ultrasound: BLUE, FALLS, LUS Score & Pleural Effusion",
+      "short": "Lung USG: BLUE, FALLS & LUS",
+      "tags": [
+        "Lung Ultrasound",
+        "BLUE Protocol",
+        "FALLS",
+        "LUS Score",
+        "Shred Sign",
+        "Lung Point",
+        "Balik Formula"
+      ],
+      "tagline": "Artifacts, M-mode signs, consolidation air bronchograms, quantitative LUS score (0–36) for PEEP titration & pleural effusion estimation",
+      "source": "Lichtenstein D. Chest 2008 (BLUE Protocol) & Ann Intensive Care 2014 (FALLS); Bouhemad B. Am J Respir Crit Care Med (LUS Score).",
+      "sections": [
+        {
+          "h": "Core Artifacts, M-Mode Signs & Pneumothorax",
+          "b": "• **Bat Sign**: Two adjacent rib shadows framing the bright hyperechoic pleural line.\n• **Lung Sliding**: Dynamic horizontal shimmering of visceral against parietal pleura (100% NPV for pneumothorax at that intercostal space).\n• **M-Mode Signs**:\n  - **Seashore Sign**: Normal lung sliding (parallel 'waves' above pleura, granular 'sand' below).\n  - **Stratosphere / Barcode Sign**: Absent lung sliding (uniform horizontal lines throughout).\n  - **Lung Point**: Alternating seashore and barcode pattern synchronous with respiration — **100% specific for pneumothorax**.\n• **Consolidation (Tissue-Like / Hepatization Sign)**:\n  - **Shred Sign (Fractal Sign)**: Irregular, shredded deep border between consolidated and aerated lung.\n  - **Dynamic Air Bronchograms**: Hyperechoic punctate/linear air moving > 1 mm centrifugally with inspiration — differentiates **pneumonia** from **resorptive atelectasis** (static bronchograms).",
+          "table": {
+            "headers": [
+              "LUS Score / Zone",
+              "Ultrasound Pattern",
+              "Clinical Interpretation",
+              "Zones Assessed"
+            ],
+            "rows": [
+              [
+                "0 Points",
+                "A-lines or ≤ 2 isolated B-lines",
+                "Normal aeration",
+                "6 zones per hemithorax"
+              ],
+              [
+                "1 Point",
+                "≥ 3 well-spaced B-lines (moderate)",
+                "Moderate loss of aeration",
+                "Anterior, Lateral, Posterior"
+              ],
+              [
+                "2 Points",
+                "Coalescent B-lines ('White Lung')",
+                "Severe loss of aeration",
+                "Upper & Lower each side"
+              ],
+              [
+                "3 Points",
+                "Tissue-like consolidation / C-profile",
+                "Complete loss of aeration",
+                "Total score range: 0–36"
+              ]
+            ],
+            "caption": "12-zone Lung Ultrasound Score (LUS 0–36) used for ARDS recruitment, PEEP titration & SBT weaning prediction."
+          }
+        },
+        {
+          "h": "FALLS Protocol & Pleural Effusion Quantification",
+          "b": "• **FALLS Protocol (Fluid Administration Limited by Lung Sonography)**:\n  - Rules out obstructive shock (tamponade/PE/pneumothorax) → cardiogenic shock (B-profile) → then administers fluids to A-profile shock until **B-lines appear** (indicating excess lung water / fluid tolerance ceiling).\n• **Pleural Effusion Volume Estimation (Balik Formula)**:\n  - Supine patient, probe at posterior axillary line: measure maximal interpleural separation `Sep (mm)` at end-expiration.\n  - **`Volume (mL) = 20 × Sep (mm)`** (good correlation for moderate-to-large effusions; avoid blind tap if < 15 mm separation).\n• **Quad Sign & Sinusoid Sign**: Static effusion boundaries form a quadrilateral (Quad sign); rhythmic inspiratory movement of lung line toward pleura (Sinusoid sign) confirms free-flowing fluid amenable to drainage."
+        }
+      ],
+      "references": [
+        "Lichtenstein DA, Mezière GA. Relevance of lung ultrasound in the diagnosis of acute respiratory failure: the BLUE protocol. Chest 2008; 134:117–125.",
+        "Bouhemad B, et al. Bedside ultrasound assessment of positive end-expiratory pressure-induced lung recruitment. AJRCCM 2011; 183:341–347.",
+        "Balik M, et al. Ultrasound estimation of volume of pleural fluid in mechanically ventilated patients. Intensive Care Med 2006; 32:318–321."
+      ]
+    },
+    {
+      "id": "cc-efast-abdominal-pocus",
+      "cat": "cc_advances",
+      "name": "eFAST & Abdominal POCUS in Trauma & ICU",
+      "short": "eFAST & Abdominal POCUS",
+      "tags": [
+        "eFAST",
+        "Morison Pouch",
+        "Spine Sign",
+        "Curtain Sign",
+        "Hemoperitoneum",
+        "Gastric POCUS"
+      ],
+      "tagline": "Extended Focused Assessment with Sonography in Trauma: 6 standard views, free fluid detection, hemothorax/pneumothorax & bedside abdominal triage",
+      "source": "ATLS 10th ed.; ACEP Emergency Ultrasound Guidelines; Perlas Gastric Ultrasound Validation.",
+      "sections": [
+        {
+          "h": "The 6 Standard eFAST Views & Key Positive Signs",
+          "b": "• **1. RUQ (Morison's Pouch)**: Most sensitive site for free intraperitoneal fluid in supine trauma (~200–250 mL threshold). **Must sweep both the hepatorenal recess AND the caudal liver tip + supradiaphragmatic space**.\n• **2. LUQ (Splenorenal Recess)**: Inspect **perisplenic space above the spleen** (subphrenic) more carefully than splenorenal recess alone, plus left hemithorax.\n• **3. Pelvic (Suprapubic)**: Transverse & sagittal views posterior to bladder (rectovesical pouch / pouch of Douglas).\n• **4. Subxiphoid / Pericardial**: Screen for hemopericardium / tamponade (if poor window, use PLAX).\n• **5 & 6. Bilateral Anterior Thoracic**: High-frequency linear probe at 2nd–4th ICS MCL to detect **absent lung sliding** (pneumothorax).\n• **Hemothorax Signs**:\n  - **Spine Sign**: Vertebral bodies visible **superior** to the diaphragm (normal air blocks ultrasound transmission).\n  - **Loss of Curtain Sign**: Normal descending aerated lung obscures upper abdominal organs on inspiration; fluid replaces the curtain.",
+          "table": {
+            "headers": [
+              "eFAST Window",
+              "Probe",
+              "Most Dependent Target",
+              "Key Pitfall"
+            ],
+            "rows": [
+              [
+                "RUQ (Morison's)",
+                "Curvilinear 2–5 MHz",
+                "Caudal liver tip & hepatorenal recess",
+                "Missing subphrenic or inferior tip fluid"
+              ],
+              [
+                "LUQ (Splenorenal)",
+                "Curvilinear 2–5 MHz",
+                "Left subphrenic (above spleen)",
+                "Rib shadowing obscuring diaphragm"
+              ],
+              [
+                "Pelvic (Suprapubic)",
+                "Curvilinear 2–5 MHz",
+                "Pouch of Douglas / rectovesical",
+                "Empty bladder reduces acoustic window"
+              ],
+              [
+                "Subxiphoid",
+                "Phased Array / Curvilinear",
+                "Pericardial sac",
+                "Pericardial fat pad mimicking fluid"
+              ],
+              [
+                "Anterior Thorax (L/R)",
+                "Linear 7–12 MHz",
+                "Pleural line sliding",
+                "Subcutaneous emphysema or bullae"
+              ]
+            ],
+            "caption": "eFAST scanning windows, probe selection, and common false-negative pitfalls."
+          }
+        },
+        {
+          "h": "Diagnostic Limitations & Integration with Gastric POCUS",
+          "b": "• **eFAST Limitations**: Poor sensitivity for **retroperitoneal haemorrhage**, hollow viscus perforation, and small solid-organ lacerations without free fluid. A negative eFAST **never** rules out injury in stable high-mechanism trauma — proceed to CT.\n• **Bedside Gastric POCUS (Pre-Intubation / Aspiration Risk)**:\n  - Right lateral decubitus (RLD) view of gastric antrum: **Perlas Grade 0** (empty), **Grade 1** (clear fluid visible only in RLD), **Grade 2** (clear fluid in both supine & RLD → high risk).\n  - Quantitative volume > **1.5 mL/kg** or solid/particulate content warrants **RSI / delayed extubation precautions**."
+        }
+      ],
+      "references": [
+        "ATLS Advanced Trauma Life Support, 10th ed., American College of Surgeons.",
+        "ACEP Ultrasound Guidelines: Emergency, Point-of-Care, and Clinical Ultrasound Guidelines in Medicine (Ann Emerg Med).",
+        "Perlas A, et al. Validation of a mathematical model for ultrasound assessment of gastric volume (Anesthesiology 2013)."
+      ]
+    },
+    {
+      "id": "cc-neuro-pocus-onsd-tcd",
+      "cat": "cc_advances",
+      "name": "Neuro-POCUS: Optic Nerve Sheath Diameter (ONSD) & TCD",
+      "short": "Neuro-POCUS: ONSD & TCD",
+      "tags": [
+        "ONSD",
+        "TCD",
+        "Lindegaard Ratio",
+        "Raised ICP",
+        "Vasospasm",
+        "Brain Death",
+        "Pulsatility Index"
+      ],
+      "tagline": "Non-invasive bedside ICP screening via ONSD, Transcranial Doppler vasospasm grading (Lindegaard ratio), PI & cerebral circulatory arrest patterns",
+      "source": "Neurocritical Care Society (NCS) Guidelines; Rajajee V. Neurocrit Care 2011; Robba C. Intensive Care Med 2018.",
+      "sections": [
+        {
+          "h": "Optic Nerve Sheath Diameter (ONSD) Technique & Cutoffs",
+          "b": "• **Physics & Anatomy**: The optic nerve sheath is continuous with the intracranial subarachnoid space; elevated ICP transmits CSF pressure directly to the retrobulbar sheath.\n• **Measurement Technique**:\n  - Closed eyelid, abundant sterile gel, **linear high-frequency probe (7–15 MHz)** with **Ophthalmic / reduced mechanical index (MI < 0.23, TI < 1.0)** (ALARA safety!).\n  - Identify the hypoechoic optic nerve perpendicular to the posterior globe.\n  - Place caliper **3 mm posterior to the retina/globe**, measuring **outer-to-outer hyperechoic sheath diameter** (avoid measuring the inner nerve parenchyma alone).\n  - Take bilateral axial + sagittal average.\n• **Diagnostic Thresholds**:\n  - Normal adult: **< 5.0 mm**.\n  - Elevated ICP (> 20 mmHg) strongly suggested: **> 5.0–5.5 mm** (literature range 5.0–5.9 mm; sensitivity ~90%).",
+          "callout": {
+            "type": "pitfall",
+            "title": "Safety & Measurement Pitfall",
+            "text": "Always switch to the **Ophthalmic preset (MI < 0.23)** before scanning the eye. Do NOT apply probe pressure to the globe, and never scan through suspected ruptured globe trauma."
+          }
+        },
+        {
+          "h": "Transcranial Doppler (TCD): Vasospasm, PI & Brain Death",
+          "b": "• **Acoustic Windows**: Transtemporal (MCA, ACA, PCA — depth 45–65 mm for MCA), Transorbital (ophthalmic artery/ICA siphon), Suboccipital/Foramen Magnum (vertebral/basilar arteries).\n• **Gosling Pulsatility Index (PI)**:\n  - **`PI = (Vs − Vd) / Vm`** (normal **0.6–1.1**).\n  - **PI > 1.2–1.4** suggests increased distal cerebrovascular resistance / raised ICP (correlates with low CPP).\n• **Lindegaard Ratio (MCA MFV / Extracranial ICA MFV)** — distinguishes **SAH vasospasm** from **hyperaemia**:\n  - **< 3.0**: Hyperaemia / hyperdynamic flow.\n  - **3.0 – 6.0**: Mild-to-moderate vasospasm (MCA MFV > 120 cm/s).\n  - **> 6.0**: **Severe vasospasm** (MCA MFV > 200 cm/s).\n• **Cerebral Circulatory Arrest (Brain Death) TCD Progression**:\n  1. High-resistance waveform (falling/absent diastolic flow).\n  2. **Reverberating / Oscillating (biphasic)** flow (net forward flow ≈ 0).\n  3. **Isolated small systolic spikes** (< 50 cm/s, < 200 ms duration).\n  4. Complete absence of signal (only diagnostic if prior signal was present)."
+        }
+      ],
+      "references": [
+        "Robba C, et al. Optic nerve sheath diameter measured sonographically as non-invasive estimator of intracranial pressure. Intensive Care Med 2018; 44:1284–1294.",
+        "Sloan MA, et al. Assessment: Transcranial Doppler ultrasonography (Neurology / AAN).",
+        "Neurocritical Care Society Guidelines for Aneurysmal Subarachnoid Hemorrhage (2023)."
+      ]
+    },
+    {
+      "id": "cc-diaphragm-usg-procedures",
+      "cat": "cc_advances",
+      "name": "Diaphragm Ultrasound & USG-Guided ICU Vascular Access",
+      "short": "Diaphragm USG & Procedures",
+      "tags": [
+        "Diaphragm Ultrasound",
+        "DTF",
+        "Weaning",
+        "Central Line",
+        "IJV",
+        "DNTP",
+        "Vascular Access"
+      ],
+      "tagline": "Weaning prediction (excursion & thickening fraction), dynamic needle tip positioning (DNTP), guidewire confirmation & bedside procedural safety",
+      "source": "ASE/SCA/ESICM Vascular Access Guidelines; Llamas-Álvarez AM. Chest 2017 (Diaphragm Ultrasound Meta-Analysis).",
+      "sections": [
+        {
+          "h": "Diaphragm Ultrasound for Mechanical Ventilation Weaning",
+          "b": "• **1. Diaphragmatic Excursion (DE)** — Subcostal view (liver/spleen window), curvilinear probe (2–5 MHz), M-mode during quiet breathing/SBT:\n  - Normal quiet breathing: **1.0–1.5 cm**; maximal deep inspiration: > 4 cm.\n  - **DE < 1.0–1.1 cm** during SBT predicts weaning failure.\n• **2. Diaphragm Thickening Fraction (DTF)** — Zone of apposition (8th–10th ICS anterior-mid axillary line), linear probe (7–12 MHz):\n  - Measure muscle thickness between the two echogenic layers (pleura & peritoneum) at **end-expiration (`T_exp`)** and **peak inspiration (`T_insp`)**.\n  - **`DTF = [(T_insp − T_exp) / T_exp] × 100%`**.\n  - **DTF < 20–30%** indicates diaphragmatic dysfunction / **high risk of extubation failure** (normal SBT > 30–36%).",
+          "table": {
+            "headers": [
+              "Parameter",
+              "Probe & Window",
+              "Normal Weaning Target",
+              "Failure Cutoff"
+            ],
+            "rows": [
+              [
+                "Diaphragm Excursion (DE)",
+                "Curvilinear, Subcostal (M-mode)",
+                "≥ 1.1–1.4 cm",
+                "< 1.0 cm"
+              ],
+              [
+                "Thickening Fraction (DTF)",
+                "Linear, 8th–10th ICS (Zone of Apposition)",
+                "> 30–36%",
+                "< 20–30%"
+              ],
+              [
+                "End-Expiratory Thickness",
+                "Linear, Zone of Apposition",
+                "1.7–2.2 mm",
+                "< 1.5 mm (atrophy)"
+              ]
+            ],
+            "caption": "Bedside diaphragm ultrasound cutoffs for ICU liberation and SBT assessment."
+          }
+        },
+        {
+          "h": "USG-Guided Vascular Access & Guidewire Confirmation Protocol",
+          "b": "• **Probe & Vessel Identification**: Linear high-frequency probe (7–15 MHz). Distinguish **vein** (compressible, thin-walled, non-pulsatile, collapses with gentle pressure) from **artery** (pulsatile, thick-walled, round, non-compressible). Use colour Doppler if thrombus suspected.\n• **Dynamic Needle Tip Positioning (DNTP — Best Practice for SAX)**:\n  - Advance needle tip slightly → tilt/slide probe forward until tip disappears → advance needle until bright dot reappears → repeat until tip is seen **squarely inside the vessel lumen**.\n• **Mandatory Dual-Plane Guidewire Confirmation (Before Dilation!)**:\n  - Confirm guidewire echogenic line inside the target vein in **BOTH Short-Axis (SAX) AND Long-Axis (LAX)** views down to the brachiocephalic/femoral confluence **before using the scalpel or dilator**.\n  - Prevents catastrophic inadvertent carotid/subclavian arterial dilation."
+        }
+      ],
+      "references": [
+        "Llamas-Álvarez AM, et al. Diaphragm and lung ultrasound to predict weaning outcome: systematic review and meta-analysis. Chest 2017; 152:1140–1150.",
+        "Lamperti M, et al. International evidence-based recommendations on ultrasound-guided vascular access. Intensive Care Med 2012; 38:1105–1117."
       ]
     }
   ],

@@ -5,13 +5,14 @@
 // - Stale-While-Revalidate with safe response cloning for static app shell assets
 // ==========================================================================
 
-const CACHE_NAME = "knockoutnotes-cache-v120";
+const CACHE_NAME = "knockoutnotes-cache-v122";
 
 const PRECACHE_ASSETS = [
   "/",
   "/index.html",
   "/notes.html",
   "/study.html",
+  "/cc-pocus-usg.js",
   "/workspace.html",
   "/dr-knocky.html",
   "/dr-knocky.css",

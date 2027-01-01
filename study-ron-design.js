@@ -423,10 +423,28 @@
     return all.filter((it) => it.cat === catId);
   }
 
+  const TOPIC_ID_ALIASES = {
+    "ecg-basic-interpretation": "ecg-basic",
+    "ecg-normal": "ecg-basic",
+    "ecg-bundle-branch-blocks": "ecg-bbb",
+    "ecg-myocardial-infarction": "ecg-mi",
+    "ecg-heart-blocks": "ecg-blocks",
+    "ecg-ventricular-tachycardia": "ecg-vt",
+    "ecg-ventricular-fibrillation": "ecg-vf",
+    "abg-basic": "abg-interpretation",
+    "abg-basics": "abg-interpretation"
+  };
+
+  function getTotalLibraryCount() {
+    const data = getData();
+    return (data.topics || []).length + (data.drugs || []).length;
+  }
+
   function findItem(id) {
     const data = getData();
-    return (data.topics || []).find((t) => t.id === id) ||
-           (data.drugs || []).find((d) => d.id === id) || null;
+    const resolvedId = TOPIC_ID_ALIASES[id] || id;
+    return (data.topics || []).find((t) => t.id === resolvedId) ||
+           (data.drugs || []).find((d) => d.id === resolvedId) || null;
   }
 
   // ==========================================================================
@@ -510,10 +528,14 @@
     const tools = [];
     const text = (item.name + " " + (item.tags || []).join(" ") + " " + (item.cat || "")).toLowerCase();
 
-    if (text.includes("local") || text.includes("lignocaine") || text.includes("bupivacaine") || text.includes("ropivacaine") || text.includes("nerve")) {
+    if (text.includes("local") || text.includes("lignocaine") || text.includes("bupivacaine") || text.includes("ropivacaine") || text.includes("nerve block") || text.includes("regional")) {
       tools.push({ label: "🧮 Local Anaesthetic Max Dose", url: "calculators.html#calcWeights3d" });
       tools.push({ label: "🚨 Crisis: LAST Protocol", url: "crisis.html#last" });
       tools.push({ label: "🎯 Regional Blocks 3D", url: "regional-anaesthesia.html" });
+    }
+    if (text.includes("pocus") || text.includes("ultrasound") || text.includes("echo") || text.includes("vexus") || text.includes("efast")) {
+      tools.push({ label: "🫀 Echo Expert Pro (POCUS)", url: "echo-expert-pro.html" });
+      tools.push({ label: "⚡ Critical Care Curriculum", url: "critical-care.html" });
     }
     if (text.includes("hyperthermia") || text.includes("succinylcholine") || text.includes("scoline") || text.includes("volatile")) {
       tools.push({ label: "🚨 Malignant Hyperthermia Protocol", url: "crisis.html#mh" });
@@ -527,7 +549,7 @@
       tools.push({ label: "🧮 Estimated Blood Loss & Transfusion", url: "calculators.html#mablCard3d" });
       tools.push({ label: "🧮 Maintenance Fluid & Deficit", url: "calculators.html#calcParkland3d" });
     }
-    if (text.includes("abg") || text.includes("acid") || text.includes("bicarbonate") || text.includes("anion") || text.includes("gas")) {
+    if (/\b(?:abg|acid-base|bicarbonate|anion gap|blood gas)\b/.test(text)) {
       tools.push({ label: "🧮 ABG Anion Gap & Delta Ratio", url: "calculators.html#tabAbg3d" });
     }
     if (text.includes("cvs") || text.includes("cardiac") || text.includes("hypertens") || text.includes("pressure") || text.includes("pressor") || text.includes("vaso") || text.includes("ecg") || text.includes("rhythm") || text.includes("murmur")) {
@@ -1762,7 +1784,7 @@
     const canShowMcqBtn = hasTopicMCQs(it.id) || (mappedChapter && hasChapterMCQs(mappedChapter));
 
     return `
-      <div class="ron-card ron-interactive-topic-card ${has3D ? 'ron-card-has-3d' : ''} ${progState !== 'unstudied' ? 'kn-card-' + progState : ''}" data-topic-id="${it.id}" role="button" tabindex="0" title="Click to open ${esc(it.name)}">
+      <article class="ron-card ron-interactive-topic-card ${has3D ? 'ron-card-has-3d' : ''} ${progState !== 'unstudied' ? 'kn-card-' + progState : ''}" data-topic-id="${it.id}" tabindex="0" aria-label="Open ${esc(it.name)}">
         <div class="ron-card-header">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span class="ron-topic-item-cat ${badgeClass}">${esc(catBadgeText)}</span>
@@ -1812,7 +1834,7 @@
             <span class="ron-card-read-link">Read →</span>
           </div>
         </div>
-      </div>
+      </article>
     `;
   }
 
@@ -1942,7 +1964,7 @@
               <!-- Top Inline Search Input -->
               <div class="ron-inline-search-wrap">
                 <input type="search" id="ronInlineSearchInput" class="ron-inline-search-input"
-                  placeholder="🔍 Search all 308 topics, cases &amp; drugs (e.g. Propofol, CABG, ARDS, TOF)..."
+                  placeholder="Search ${getTotalLibraryCount()} topics, cases &amp; drugs..."
                   value="${esc(searchFilter)}" autocomplete="off">
                 ${searchFilter ? `<button type="button" id="ronInlineSearchClearBtn" class="ron-inline-search-clear-btn" aria-label="Clear search">×</button>` : ""}
               </div>
@@ -1963,7 +1985,7 @@
                   <div>
                     <span style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#38bdf8;">UNIVERSAL STUDY SEARCH</span>
                     <h2 style="font-size:17px; font-weight:700; color:var(--ron-text-primary,#f8fafc); margin:2px 0 0 0;">${items.length} ${items.length === 1 ? 'match' : 'matches'} for "${esc(searchFilter)}"</h2>
-                    <p style="font-size:12px; color:var(--ron-text-secondary,#94a3b8); margin:3px 0 0 0;">Searching across 308 topics, cases &amp; drug monographs.</p>
+                    <p style="font-size:12px; color:var(--ron-text-secondary,#94a3b8); margin:3px 0 0 0;">Searching across ${getTotalLibraryCount()} topics, cases &amp; drug monographs.</p>
                   </div>
                 </div>
                 <button type="button" class="ron-clear-search-btn" id="ronClearSearchBtn" style="padding:8px 16px; background:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.4); color:#f87171; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
@@ -1994,7 +2016,7 @@
                   <div class="ron-vitals-strip">
                     <div class="ron-vital-item">
                       <span class="ron-vital-label">Available Entries</span>
-                      <span class="ron-vital-val">${items.length} <small>topics</small></span>
+                      <span class="ron-vital-val">${items.length} <small>${activeDomain === 'drugs' ? 'drugs' : (activeDomain === 'cases' ? 'cases' : 'topics')}</small></span>
                     </div>
                     <div class="ron-vital-item">
                       <span class="ron-vital-label">Exam Yield</span>
@@ -2108,7 +2130,7 @@
         </div>
         <div class="ron-vital-item">
           <span class="ron-vital-label">Guideline Source</span>
-          <span class="ron-vital-val" style="font-size:13.5px;">Miller / ASA</span>
+          <span class="ron-vital-val" style="font-size:12.5px;" title="${esc(item.source || 'Miller / ASA')}">${esc(item.source ? item.source.split(';')[0].slice(0, 42) + (item.source.split(';')[0].length > 42 ? '…' : '') : 'Miller / ASA')}</span>
         </div>
       `;
     }
@@ -2186,7 +2208,7 @@
               <!-- Top Inline Search Input -->
               <div class="ron-inline-search-wrap">
                 <input type="search" id="ronInlineSearchInput" class="ron-inline-search-input"
-                  placeholder="🔍 Search all 308 topics, cases &amp; drugs (e.g. Propofol, CABG, ARDS, TOF)..."
+                  placeholder="Search ${getTotalLibraryCount()} topics, cases &amp; drugs..."
                   value="${esc(searchFilter)}" autocomplete="off">
                 ${searchFilter ? `<button type="button" id="ronInlineSearchClearBtn" class="ron-inline-search-clear-btn" aria-label="Clear search">×</button>` : ""}
               </div>
@@ -2575,7 +2597,7 @@
           <div class="ron-card ron-notes-card" id="sec-quick-review">
             <div class="ron-card-header">
               <h3 class="ron-card-title" style="text-transform:uppercase; font-size:15px; letter-spacing:0.04em; color:var(--ron-accent); margin:0;">
-                ⚡ Quick Review Sheet — ${esc(item.name)} (ID: ${esc(item.id)})
+                ⚡ Quick Review Sheet — ${esc(item.name)}
               </h3>
               <button type="button" class="kn-drug-mode-btn" data-kn-drug-mode="detailed">Switch to Full 18-Section Notes →</button>
             </div>
@@ -3453,7 +3475,7 @@ function renderTopicsModal() {
               <span style="font-size:24px;">✦</span>
               <div>
                 <h2>Knockout Notes Study Library</h2>
-                <p style="margin:2px 0 0; font-size:12.5px; color:var(--ron-text-empty);">Browse 308 source-cited anaesthesia &amp; critical care topics, clinical case discussions, exams, ECGs, antibiotics, toxicology &amp; drug monographs</p>
+                <p style="margin:2px 0 0; font-size:12.5px; color:var(--ron-text-empty);">Browse ${getTotalLibraryCount()} source-cited anaesthesia &amp; critical care topics, clinical case discussions, exams, ECGs, antibiotics, toxicology &amp; drug monographs</p>
               </div>
             </div>
             <button class="ron-close-btn" id="ronCloseModalBtn" aria-label="Close dialog">
@@ -4118,6 +4140,19 @@ function renderTopicsModal() {
   });
   window.addEventListener("hashchange", () => {
     renderRonBoard();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const chapModal = document.getElementById("ronChaptersModal");
+      if (chapModal && !chapModal.hidden) {
+        closeChaptersModal();
+        return;
+      }
+      const topicsModal = document.getElementById("ronTopicsModal");
+      if (topicsModal && !topicsModal.hidden) {
+        closeTopicsModal();
+      }
+    }
   });
 
   // Theme switch observer (strictly gates on dark class changes; never fires on scroll classes)
