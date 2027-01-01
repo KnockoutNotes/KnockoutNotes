@@ -297,25 +297,48 @@
     return text.replace(HIGHLIGHT_RE, (m) => `<strong><u>${m}</u></strong>`);
   }
 
+  const UNICODE_SUB_MAP = {
+    "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4",
+    "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9",
+    "ₐ": "a", "ₑ": "e", "ᵢ": "i", "ₚ": "p"
+  };
+  const UNICODE_SUP_MAP = {
+    "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4",
+    "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9",
+    "⁺": "+", "⁻": "-", "˙": "."
+  };
+
+  function convertUnicodeSubSupAndSymbols(escapedHtml) {
+    return escapedHtml
+      .replace(/[₀₁₂₃₄₅₆₇₈₉ₐₑᵢₚ]+/g, (m) => `<sub>${m.split("").map((c) => UNICODE_SUB_MAP[c] || c).join("")}</sub>`)
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻˙]+/g, (m) => `<sup>${m.split("").map((c) => UNICODE_SUP_MAP[c] || c).join("")}</sup>`)
+      .replace(/[⇌⇄∝√]/g, (m) => `<span class="ron-sym">${m}</span>`);
+  }
+
   function formatInlineContent(str) {
     if (!str) return "";
+    // Preserve safe <sub>...</sub> and <sup>...</sup> tags using placeholders before escaping
+    const tagTokens = [];
     let clean = String(str)
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<\/?(b|strong)>/gi, "**")
       .replace(/<\/?(i|em)>/gi, "*")
       .replace(/<\/?u>/gi, "")
       .replace(/<\/?span[^>]*>/gi, "")
-      .replace(/<sub>0<\/sub>/gi, "₀").replace(/<sub>1<\/sub>/gi, "₁").replace(/<sub>2<\/sub>/gi, "₂")
-      .replace(/<sub>3<\/sub>/gi, "₃").replace(/<sub>4<\/sub>/gi, "₄").replace(/<sub>5<\/sub>/gi, "₅")
-      .replace(/<sub>i<\/sub>/gi, "ᵢ").replace(/<sub>e<\/sub>/gi, "ₑ").replace(/<sub>a<\/sub>/gi, "ₐ")
-      .replace(/<\/?sub>/gi, "")
-      .replace(/<sup>\+<\/sup>/gi, "⁺").replace(/<sup>-<\/sup>/gi, "⁻").replace(/<sup>2\+<\/sup>/gi, "²⁺")
-      .replace(/<sup>2<\/sup>/gi, "²").replace(/<sup>3<\/sup>/gi, "³")
-      .replace(/<\/?sup>/gi, "");
+      .replace(/<(sub|sup)>([\s\S]*?)<\/\1>/gi, (_, tag, inner) => {
+        const idx = tagTokens.length;
+        tagTokens.push({ tag: tag.toLowerCase(), inner });
+        return `\u0000T${idx}\u0000`;
+      });
     let res = esc(clean);
     res = res.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     res = res.replace(/\*([^*]+)\*/g, "<em>$1</em>");
     res = highlightKeyValues(res);
+    res = convertUnicodeSubSupAndSymbols(res);
+    res = res.replace(/\u0000T(\d+)\u0000/g, (_, idx) => {
+      const tok = tagTokens[Number(idx)];
+      return tok ? `<${tok.tag}>${esc(tok.inner)}</${tok.tag}>` : "";
+    });
     return res;
   }
 
@@ -684,9 +707,10 @@
       id: "critical",
       label: "CRITICAL CARE",
       icon: "🫁",
-      desc: "Complete 16-chapter intensive care syllabus (Washington Manual & consensus guidelines)",
+      desc: "Complete intensive care syllabus — Critical Care Ultrasound (POCUS) Academy + 17 clinical ICU subsections",
       cats: [
-        { id: "all", label: "All Critical Care", icon: "✦", desc: "Complete 16-chapter Critical Care master syllabus (Washington Manual & consensus guidelines)", filter: (it) => (it.cat && it.cat.startsWith("cc_")) || ["shock", "respiratory", "abg", "antibiotics", "antimicrobials", "poisoning"].includes(it.cat) || (it.cat === "pain" && it.id !== "chronic-post-surgical-pain-neuromodulation" && it.id !== "regional-neuraxial-analgesia-catheters") || (it.id && (it.id.includes("sepsis") || it.id.includes("shock") || it.id.includes("ards") || it.id.includes("ventilator"))) },
+        { id: "all", label: "All Critical Care", icon: "✦", desc: "Complete Critical Care master syllabus including POCUS Academy, Washington Manual & consensus guidelines", filter: (it) => (it.cat && it.cat.startsWith("cc_")) || ["shock", "respiratory", "abg", "antibiotics", "antimicrobials", "poisoning"].includes(it.cat) || (it.cat === "pain" && it.id !== "chronic-post-surgical-pain-neuromodulation" && it.id !== "regional-neuraxial-analgesia-catheters") || (it.id && (it.id.includes("sepsis") || it.id.includes("shock") || it.id.includes("ards") || it.id.includes("ventilator"))) },
+        { id: "cc_pocus", label: "Critical Care Ultrasound", icon: "📡", desc: "10 comprehensive bedside ultrasound chapters — from physics & probe basics to Lung, Echo, IVC, VExUS, Abdomen, Diaphragm, Vascular & ICU Protocols", filter: (it) => it.cat === "cc_pocus" },
         { id: "cc_principles", label: "General Principles", icon: "🏛️", desc: "ICU organization, triage, severity scoring systems (APACHE, SOFA, NEWS2), ethics & organ donation", filter: (it) => it.cat === "cc_principles" },
         { id: "cc_airway", label: "Airway Management", icon: "🫁", desc: "Difficult airway in ICU, physiological RSI, video laryngoscopy & percutaneous tracheostomy", filter: (it) => it.cat === "cc_airway" || (it.id && it.id.includes("rsi")) || ((it.name || "").toLowerCase().includes("rsi")) },
         { id: "cc_respiratory", label: "Respiratory Critical Care", icon: "💨", desc: "ARDS, mechanical ventilation modes, APRV, waveforms, asynchrony, severe asthma & PE", filter: (it) => it.cat === "cc_respiratory" || it.cat === "respiratory" },
@@ -1251,12 +1275,16 @@
               <span class="ron-browse-label">Chapters (▾)</span>
             </button>
             <div class="ron-scroll-indicator-wrap" aria-hidden="true">
-              <span class="ron-scroll-hint">Swipe categories</span>
+              <span class="ron-scroll-hint">Scroll / hover edges</span>
               <span class="ron-scroll-arrow">→</span>
             </div>
           </div>
-          <div class="ron-category-single-row ron-cat-animating" id="ronCategorySingleRow" role="tablist" aria-label="${esc(dom.label)} Categories">
-            ${catPillsHTML}
+          <div class="ron-category-scroll-wrap" id="ronCategoryScrollWrap">
+            <button type="button" class="ron-cat-scroll-btn ron-cat-scroll-prev" id="ronCatScrollPrev" aria-label="Scroll chapters left" tabindex="-1">‹</button>
+            <div class="ron-category-single-row ron-cat-animating" id="ronCategorySingleRow" role="tablist" aria-label="${esc(dom.label)} Categories">
+              ${catPillsHTML}
+            </div>
+            <button type="button" class="ron-cat-scroll-btn ron-cat-scroll-next" id="ronCatScrollNext" aria-label="Scroll chapters right" tabindex="-1">›</button>
           </div>
         </div>
       </div>
@@ -1310,12 +1338,15 @@
   // Navigation actions
   function openTopic(id) {
     if (!id) return;
+    if (window.KN_POCUS_ACADEMY && typeof window.KN_POCUS_ACADEMY.recordLastChapter === "function") {
+      window.KN_POCUS_ACADEMY.recordLastChapter(id);
+    }
     const item = findItem(id);
     if (!item) return;
     searchFilter = "";
     activeItem = item;
     activeCat = item.cat;
-    activeDomain = inferDomainFromCat(item.cat, item);
+    activeDomain = inferDomainFromCat(item.cat, activeItem);
 
     try {
       const url = new URL(window.location.href);
@@ -1330,6 +1361,7 @@
     const mount = document.getElementById("ronStudyApp");
     if (mount) mount.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+  window.KN_OPEN_STUDY_TOPIC = openTopic;
 
   function backToCategory(newCatId) {
     teardownScrollReadingMode();
@@ -1881,12 +1913,14 @@
     }
 
     let groupsHTML = "";
+    const totalEntryCount = ((getData().topics || []).length + (getData().drugs || []).length);
+
     if (!items.length) {
       groupsHTML = `
         <div style="grid-column: 1 / -1; background:var(--ron-bg-card); border-radius:24px; padding:36px; text-align:center; color:var(--ron-text-empty);">
           <div style="font-size:32px; margin-bottom:12px;">🔍</div>
           <p style="font-size:17px; font-weight:700;">No items found matching "${esc(searchFilter)}"</p>
-          <p style="font-size:13px; color:var(--ron-text-hint); margin-top:8px;">Try searching for a drug (e.g. <em>Propofol</em>), clinical case (<em>CABG</em>, <em>Posterior Fossa</em>), or topic (<em>PFT</em>, <em>ARDS</em>, <em>Spinal</em>).</p>
+          <p style="font-size:13px; color:var(--ron-text-hint); margin-top:8px;">Try searching for a drug (e.g. <em>Propofol</em>), POCUS topic (<em>VExUS</em>, <em>PPF</em>, <em>B-lines</em>), or case (<em>CABG</em>, <em>ARDS</em>).</p>
           <button type="button" class="ron-clear-search-btn" id="ronClearSearchEmptyBtn" style="margin-top:16px; padding:8px 18px; background:rgba(56, 189, 248, 0.15); border:1px solid rgba(56, 189, 248, 0.4); color:#38bdf8; border-radius:10px; cursor:pointer; font-weight:700;">Clear Search</button>
         </div>
       `;
@@ -1964,7 +1998,7 @@
               <!-- Top Inline Search Input -->
               <div class="ron-inline-search-wrap">
                 <input type="search" id="ronInlineSearchInput" class="ron-inline-search-input"
-                  placeholder="Search ${getTotalLibraryCount()} topics, cases &amp; drugs..."
+                  placeholder="Search ${totalEntryCount} topics, POCUS, cases &amp; drugs..."
                   value="${esc(searchFilter)}" autocomplete="off">
                 ${searchFilter ? `<button type="button" id="ronInlineSearchClearBtn" class="ron-inline-search-clear-btn" aria-label="Clear search">×</button>` : ""}
               </div>
@@ -1985,7 +2019,7 @@
                   <div>
                     <span style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#38bdf8;">UNIVERSAL STUDY SEARCH</span>
                     <h2 style="font-size:17px; font-weight:700; color:var(--ron-text-primary,#f8fafc); margin:2px 0 0 0;">${items.length} ${items.length === 1 ? 'match' : 'matches'} for "${esc(searchFilter)}"</h2>
-                    <p style="font-size:12px; color:var(--ron-text-secondary,#94a3b8); margin:3px 0 0 0;">Searching across ${getTotalLibraryCount()} topics, cases &amp; drug monographs.</p>
+                    <p style="font-size:12px; color:var(--ron-text-secondary,#94a3b8); margin:3px 0 0 0;">Searching across ${totalEntryCount} topics, POCUS chapters, cases &amp; drug monographs.</p>
                   </div>
                 </div>
                 <button type="button" class="ron-clear-search-btn" id="ronClearSearchBtn" style="padding:8px 16px; background:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.4); color:#f87171; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
@@ -2268,7 +2302,16 @@
                       <button type="button" class="kn-drug-mode-btn ${drugViewMode === 'quick' ? 'is-active' : ''}" data-kn-drug-mode="quick">⚡ Quick Review Mode</button>
                       <button type="button" class="kn-drug-mode-btn ${drugViewMode === 'detailed' ? 'is-active' : ''}" data-kn-drug-mode="detailed">📋 Detailed 18-Section Notes</button>
                     </div>
-                  ` : ''}
+                  ` : (item.isPocus ? `
+                    <div class="kn-drug-mode-toggle" role="group" aria-label="POCUS Chapter View Mode">
+                      <button type="button" class="kn-drug-mode-btn ${drugViewMode === 'quick' ? 'is-active' : ''}" data-kn-drug-mode="quick">⚡ Quick Review</button>
+                      <button type="button" class="kn-drug-mode-btn ${drugViewMode === 'detailed' ? 'is-active' : ''}" data-kn-drug-mode="detailed">📋 Detailed 18-Section Study</button>
+                    </div>
+                    <div class="pocus-review-meta" style="margin-bottom:6px;">
+                      <span class="pocus-pill-tag">Module ${String(item.moduleNum || 1).padStart(2, "0")} • Chapter ${item.chapterNum || 1}</span>
+                      <span class="pocus-pill-tag">Last Clinical Review: ${esc(item.lastReviewed || "2026-12-31")}</span>
+                    </div>
+                  ` : '')}
                   ${item.tagline && (!isDrug || item.tagline !== item.classification) ? `<p style="margin:6px 0 0; font-size:14px; color:var(--ron-text-tagline); line-height:1.5;">${esc(item.tagline)}</p>` : ''}
                   <div class="kn-monograph-action-bar">
                     ${(() => {
@@ -2758,6 +2801,10 @@
 
     // Clinical Topics
     if (item.sections && item.sections.length) {
+      if (item.isPocus && drugViewMode === "quick" && window.KN_POCUS_ACADEMY) {
+        const toolHTML = item.interactiveTool ? window.KN_POCUS_ACADEMY.renderInteractiveToolForChapter(item.interactiveTool) : "";
+        return sourceCalloutHTML + window.KN_POCUS_ACADEMY.renderQuickReviewHTML(item) + toolHTML;
+      }
       const cardsHTML = item.sections.map((sec, idx) => {
         // Point-wise body
         let bodyHTML = "";
@@ -2884,6 +2931,20 @@
           `;
         }
 
+        // POCUS Academy Extras (SVG diagrams + verified local media + video portals + MCQs)
+        let pocusExtrasHTML = "";
+        if (window.KN_POCUS_ACADEMY) {
+          if ((sec.pocusMedia && sec.pocusMedia.length) || (sec.pocusDiagrams && sec.pocusDiagrams.length)) {
+            pocusExtrasHTML += window.KN_POCUS_ACADEMY.renderMediaGalleryHTML(sec.pocusMedia, sec.pocusDiagrams);
+          }
+          if (sec.pocusVideoGroup) {
+            pocusExtrasHTML += window.KN_POCUS_ACADEMY.renderVideoLinksHTML(sec.pocusVideoGroup);
+          }
+          if (sec.pocusMcqs && sec.pocusMcqs.length) {
+            pocusExtrasHTML += window.KN_POCUS_ACADEMY.renderMcqBlockHTML(sec.pocusMcqs, `${item.id}-${idx}`);
+          }
+        }
+
         return `
           <div class="ron-card ron-notes-card" id="sec-${idx}">
             <div class="ron-card-header">
@@ -2897,12 +2958,17 @@
               ${bodyHTML}
               ${calloutsHTML}
               ${diagramHTML}
+              ${pocusExtrasHTML}
               ${tableHTML}
               ${crossLinksHTML}
             </div>
           </div>
         `;
       }).join("");
+
+      const pocusToolHTML = (item.isPocus && item.interactiveTool && window.KN_POCUS_ACADEMY)
+        ? window.KN_POCUS_ACADEMY.renderInteractiveToolForChapter(item.interactiveTool)
+        : "";
 
       let exampleCardHTML = "";
       if (item.example) {
@@ -2942,7 +3008,7 @@
         `;
       }
 
-      return sourceCalloutHTML + cardsHTML + exampleCardHTML + refsCardHTML;
+      return sourceCalloutHTML + pocusToolHTML + cardsHTML + exampleCardHTML + refsCardHTML;
     }
 
     return `
@@ -4098,13 +4164,203 @@ function renderTopicsModal() {
 
   });
 
-  // Smooth horizontal wheel scrolling for horizontal category row
-  document.addEventListener("wheel", (e) => {
-    const singleRow = e.target.closest && e.target.closest(".ron-category-single-row");
-    if (singleRow && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      singleRow.scrollLeft += e.deltaY;
+  // Smooth horizontal scrolling for chapters/category bars on PC:
+  // 1) Mouse wheel over bar scrolls chapters horizontally (never scrolls the page)
+  // 2) Moving cursor near left/right edge auto-scrolls smoothly
+  // 3) Clicking left/right arrow buttons scrolls by ~65% width
+  const _hScrollState = new WeakMap();
+
+  function getHorizontalBar(target) {
+    if (!target || !target.closest) return null;
+    const direct = target.closest(".ron-category-single-row, .ron-dock-stream, .ron-chapters-domain-bar");
+    if (direct) return direct;
+    const secBar = target.closest(".ron-secondary-horizontal-bar");
+    if (secBar) return secBar.querySelector(".ron-category-single-row");
+    return null;
+  }
+
+  function updateCatScrollButtons() {
+    const row = document.getElementById("ronCategorySingleRow");
+    const prevBtn = document.getElementById("ronCatScrollPrev");
+    const nextBtn = document.getElementById("ronCatScrollNext");
+    if (!row || !prevBtn || !nextBtn) return;
+    const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+    prevBtn.classList.toggle("is-visible", maxScroll > 4 && row.scrollLeft > 4);
+    nextBtn.classList.toggle("is-visible", maxScroll > 4 && row.scrollLeft < maxScroll - 4);
+  }
+
+  function ensureHScrollState(el) {
+    let st = _hScrollState.get(el);
+    if (!st) {
+      st = { target: el.scrollLeft, wheelRaf: 0, edgeSpeed: 0, edgeRaf: 0 };
+      _hScrollState.set(el, st);
     }
+    return st;
+  }
+
+  function stepWheelScroll(el, st) {
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    st.target = Math.max(0, Math.min(maxScroll, st.target));
+    const diff = st.target - el.scrollLeft;
+    if (Math.abs(diff) < 0.75) {
+      el.scrollLeft = st.target;
+      el.classList.remove("ron-is-js-scrolling");
+      st.wheelRaf = 0;
+      updateCatScrollButtons();
+      return;
+    }
+    el.scrollLeft += diff * 0.24;
+    updateCatScrollButtons();
+    st.wheelRaf = requestAnimationFrame(() => stepWheelScroll(el, st));
+  }
+
+  document.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || e.metaKey) return;
+    const bar = getHorizontalBar(e.target);
+    if (!bar) return;
+    const maxScroll = bar.scrollWidth - bar.clientWidth;
+    if (maxScroll <= 1) return;
+
+    // Prioritize horizontal gesture if larger, otherwise convert vertical wheel to horizontal
+    const useDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (!useDelta) return;
+
+    // Always block vertical page scrolling while cursor is on an overflowing chapters bar
+    e.preventDefault();
+    e.stopPropagation();
+
+    let px = useDelta;
+    if (e.deltaMode === 1) px *= 16; // DOM_DELTA_LINE
+    else if (e.deltaMode === 2) px *= bar.clientWidth; // DOM_DELTA_PAGE
+
+    const st = ensureHScrollState(bar);
+    if (!st.wheelRaf) {
+      st.target = bar.scrollLeft;
+      bar.classList.add("ron-is-js-scrolling");
+    }
+    st.target = Math.max(0, Math.min(maxScroll, st.target + px * 1.15));
+    if (!st.wheelRaf) {
+      st.wheelRaf = requestAnimationFrame(() => stepWheelScroll(bar, st));
+    }
+  }, { passive: false });
+
+  // Edge hover auto-scroll for PC mouse cursor
+  let _activeEdgeBar = null;
+  function stopEdgeScroll(bar) {
+    if (!bar) return;
+    const st = _hScrollState.get(bar);
+    if (st) {
+      st.edgeSpeed = 0;
+      if (st.edgeRaf) {
+        cancelAnimationFrame(st.edgeRaf);
+        st.edgeRaf = 0;
+      }
+      if (!st.wheelRaf) bar.classList.remove("ron-is-js-scrolling");
+    }
+  }
+
+  function stepEdgeScroll(bar, st) {
+    if (!st.edgeSpeed) {
+      st.edgeRaf = 0;
+      if (!st.wheelRaf) bar.classList.remove("ron-is-js-scrolling");
+      return;
+    }
+    const maxScroll = Math.max(0, bar.scrollWidth - bar.clientWidth);
+    const next = Math.max(0, Math.min(maxScroll, bar.scrollLeft + st.edgeSpeed));
+    if (next === bar.scrollLeft) {
+      st.edgeRaf = 0;
+      if (!st.wheelRaf) bar.classList.remove("ron-is-js-scrolling");
+      return;
+    }
+    bar.scrollLeft = next;
+    st.target = next;
+    updateCatScrollButtons();
+    st.edgeRaf = requestAnimationFrame(() => stepEdgeScroll(bar, st));
+  }
+
+  document.addEventListener("mousemove", (e) => {
+    // Only apply hover edge scrolling for mouse pointers (skip touch)
+    const bar = getHorizontalBar(e.target);
+    if (_activeEdgeBar && _activeEdgeBar !== bar) {
+      stopEdgeScroll(_activeEdgeBar);
+      _activeEdgeBar = null;
+    }
+    if (!bar) return;
+    const maxScroll = bar.scrollWidth - bar.clientWidth;
+    if (maxScroll <= 4) {
+      stopEdgeScroll(bar);
+      return;
+    }
+    const rect = bar.getBoundingClientRect();
+    const edgeZone = Math.min(90, Math.max(48, rect.width * 0.14));
+    const x = e.clientX - rect.left;
+    let speed = 0;
+    if (x >= 0 && x < edgeZone && bar.scrollLeft > 0) {
+      const ratio = 1 - x / edgeZone;
+      speed = -(2 + ratio * ratio * 8.5);
+    } else if (x <= rect.width && x > rect.width - edgeZone && bar.scrollLeft < maxScroll) {
+      const ratio = 1 - (rect.width - x) / edgeZone;
+      speed = 2 + ratio * ratio * 8.5;
+    }
+    const st = ensureHScrollState(bar);
+    st.edgeSpeed = speed;
+    if (speed !== 0) {
+      _activeEdgeBar = bar;
+      bar.classList.add("ron-is-js-scrolling");
+      if (!st.edgeRaf) {
+        st.edgeRaf = requestAnimationFrame(() => stepEdgeScroll(bar, st));
+      }
+    } else {
+      stopEdgeScroll(bar);
+    }
+  });
+
+  document.addEventListener("mouseleave", () => {
+    if (_activeEdgeBar) {
+      stopEdgeScroll(_activeEdgeBar);
+      _activeEdgeBar = null;
+    }
+  });
+
+  window.addEventListener("blur", () => {
+    if (_activeEdgeBar) {
+      stopEdgeScroll(_activeEdgeBar);
+      _activeEdgeBar = null;
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const prevBtn = e.target.closest && e.target.closest("#ronCatScrollPrev");
+    const nextBtn = e.target.closest && e.target.closest("#ronCatScrollNext");
+    if (!prevBtn && !nextBtn) return;
+    const row = document.getElementById("ronCategorySingleRow");
+    if (!row) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const step = Math.max(180, Math.round(row.clientWidth * 0.65));
+    row.scrollBy({ left: prevBtn ? -step : step, behavior: "smooth" });
+    setTimeout(updateCatScrollButtons, 280);
+  });
+
+  document.addEventListener("scroll", (e) => {
+    if (e.target && e.target.id === "ronCategorySingleRow") {
+      updateCatScrollButtons();
+    }
+  }, true);
+
+  window.addEventListener("resize", () => {
+    updateCatScrollButtons();
   }, { passive: true });
+
+  // Refresh scroll buttons after initial render and DOM updates
+  setTimeout(updateCatScrollButtons, 150);
+  const _catBtnObserver = new MutationObserver(() => {
+    requestAnimationFrame(updateCatScrollButtons);
+  });
+  const _catStage = document.getElementById("stStage") || document.body;
+  if (_catStage) {
+    _catBtnObserver.observe(_catStage, { childList: true, subtree: true });
+  }
 
   // Real-time search inputs
   document.addEventListener("input", (e) => {

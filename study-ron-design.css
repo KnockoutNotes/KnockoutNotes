@@ -736,6 +736,73 @@ body.dark .ron-domain-tab.active .ron-domain-tab-count {
   user-select: none;
 }
 
+/* Scroll wrapper with subtle edge arrows for PC horizontal navigation */
+.ron-category-scroll-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.ron-cat-scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-54%);
+  z-index: 4;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--ron-border-hover, rgba(148, 163, 184, 0.35));
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ron-text-primary, #0f172a);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, background 0.18s ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.ron-cat-scroll-btn.is-visible {
+  opacity: 0.92;
+  pointer-events: auto;
+}
+
+.ron-cat-scroll-btn:hover {
+  opacity: 1;
+  background: #ffffff;
+  color: var(--ron-accent, #0284c7);
+  transform: translateY(-54%) scale(1.06);
+}
+
+body.dark .ron-cat-scroll-btn {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(56, 189, 248, 0.28);
+  color: #e2e8f0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+body.dark .ron-cat-scroll-btn:hover {
+  background: rgba(30, 41, 59, 0.98);
+  color: #38bdf8;
+}
+
+.ron-cat-scroll-prev { left: 2px; }
+.ron-cat-scroll-next { right: 2px; }
+
+@media (hover: none) and (pointer: coarse) {
+  .ron-cat-scroll-btn {
+    display: none;
+  }
+}
+
 /* Single line horizontal row with smooth scroll! */
 .ron-category-single-row {
   width: 100%;
@@ -744,18 +811,64 @@ body.dark .ron-domain-tab.active .ron-domain-tab-count {
   gap: 8px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 3px 2px 7px 2px;
+  padding: 3px 4px 7px 4px;
   scrollbar-width: none;
   -ms-overflow-style: none;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
+  overscroll-behavior: contain;
   white-space: nowrap;
+}
+
+.ron-category-single-row.ron-is-js-scrolling,
+.ron-dock-stream.ron-is-js-scrolling,
+.ron-chapters-domain-bar.ron-is-js-scrolling {
+  scroll-behavior: auto !important;
+}
+
+.ron-dock-stream,
+.ron-chapters-domain-bar {
+  overscroll-behavior: contain;
 }
 
 .ron-category-single-row::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
+}
+
+/* Accessible typography for chemical/math symbols & super/subscripts */
+.ron-notes-card sub,
+.ron-notes-card sup,
+.ron-point-desc sub,
+.ron-point-desc sup,
+.ron-clinical-table sub,
+.ron-clinical-table sup,
+.ron-card sub,
+.ron-card sup {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.ron-notes-card sup,
+.ron-point-desc sup,
+.ron-clinical-table sup,
+.ron-card sup {
+  top: -0.42em;
+}
+
+.ron-notes-card sub,
+.ron-point-desc sub,
+.ron-clinical-table sub,
+.ron-card sub {
+  bottom: -0.22em;
+}
+
+.ron-sym {
+  font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols 2', 'Noto Sans Math', 'DejaVu Sans', system-ui, sans-serif;
+  font-style: normal;
 }
 
 @keyframes ronSlideReveal {
